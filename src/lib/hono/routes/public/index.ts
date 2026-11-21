@@ -5,6 +5,7 @@ import type { AppEnv } from "@/lib/hono/types";
 
 import { publicAccountLinkRoutes } from "./account-links";
 import { publicLoginSecurityRoutes } from "./login-security";
+import { publicPasskeyRoutes } from "./passkey";
 import { publicQueryRoutes } from "./query";
 import { publicResourceRoutes } from "./resources";
 import { publicSessionRoutes } from "./session";
@@ -12,6 +13,7 @@ import { publicSessionRoutes } from "./session";
 export const publicRoutes = new Hono<AppEnv>();
 
 publicRoutes.route("/session", publicSessionRoutes);
+publicRoutes.route("/passkey", publicPasskeyRoutes);
 publicRoutes.route("/login-security", publicLoginSecurityRoutes);
 publicRoutes.route("/account-links", publicAccountLinkRoutes);
 publicRoutes.use("/share/*", publicApiGate());

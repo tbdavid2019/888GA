@@ -1,3 +1,17 @@
+# 2026-11-22：v0.8.5 - 新增 WebAuthn Passkey 無密碼安全登入與金鑰管理
+
+日期：2026-11-22（Asia/Taipei）。
+
+## 變更
+
+- **Passkey（WebAuthn）無密碼登入**：
+  - 新增 D1 資料表遷移 `migrations/0045_user_passkeys.sql`（`user_passkeys`）與 `passkey-store.ts`。
+  - 實作純 WebCrypto WebAuthn 驗證引擎（`src/lib/edge/auth/passkey.ts`），支援 ES256 (`-7`)、RS256 (`-257`)、Ed25519 (`-8`) 與無狀態 HMAC-SHA256 Challenge Token。
+  - 新增公開登入端點 `/api/public/passkey/options`、`/api/public/passkey/verify`（與密碼登入共用 `if_session` HttpOnly Cookie）及受保護的帳戶金鑰管理端點 `/api/private/passkey/*`。
+  - 於登入頁（`login-form.tsx`）新增「使用 Passkey 登入」按鈕，並於帳戶設定頁（`account-settings-client.tsx`）新增 Passkey 管理卡片（支援註冊、裝置命名與移除）。
+
+---
+
 # 2026-11-22：v0.8.4 - 降低 Durable Objects SQLite 寫入量並預設開啟託管/代理攔截
 
 日期：2026-11-22（Asia/Taipei）。
