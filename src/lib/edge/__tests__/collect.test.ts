@@ -405,13 +405,33 @@ describe("collect route", () => {
     ).toBe(false);
   });
 
+  it("blocks suspected hosting traffic by default when hostingProxyBlockingEnabled is omitted", async () => {
+    const request = makeRuntimeRequest({
+      body: await makePayload(),
+      headers: {
+        "user-agent": CHROME_UA,
+      },
+      cf: { asn: 13335 },
+    });
+
+    const response = await handleCollectRequest(
+      request,
+      env as never,
+      ctx as never,
+      new URL(request.url),
+    );
+
+    expect(response.status).toBe(204);
+    expect(env.INGEST_DO.idFromName).not.toHaveBeenCalled();
+    expect(ctx.waitUntil).not.toHaveBeenCalled();
+  });
+
   it("blocks suspected hosting traffic only when hosting proxy blocking is enabled", async () => {
     readSiteTrackingConfigMock.mockResolvedValue({
       ...baseSettings,
       hostingProxyBlockingEnabled: true,
     });
     const request = makeRuntimeRequest({
-      origin: "https://example.com",
       body: await makePayload(),
       headers: {
         "user-agent": CHROME_UA,
@@ -446,7 +466,6 @@ describe("collect route", () => {
       hostingProxyBlockingEnabled: false,
     });
     const request = makeRuntimeRequest({
-      origin: "https://example.com",
       body: await makePayload(),
       headers: {
         "user-agent": CHROME_UA,

@@ -458,7 +458,7 @@ export function initializeIngestSqlSchema(
   // part of the hot ingest/flush paths.  In a Durable Object every UPDATE of
   // an indexed row also has to maintain the index, so keeping them materially
   // amplifies lifecycle writes.  The remaining indexes cover Alarm selection,
-  // due-row flushing, hidden/timeout status scans, and session/visitor lookup.
+  // due-row flushing, and visitor lookup.
   for (const indexName of [
     "idx_buffered_visits_dirty_updated",
     "idx_buffered_visits_status_last_activity",

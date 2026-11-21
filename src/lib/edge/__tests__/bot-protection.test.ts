@@ -100,7 +100,7 @@ describe("bot protection", () => {
     expect(result.reasons).toContain("cf_verified_bot_category");
   });
 
-  it("classifies configured hosting ASNs as suspected bot traffic", () => {
+  it("keeps hosting ASNs on the main lane when browser provenance is present", () => {
     const result = classifyCollectBotTraffic({
       request: request(
         {
@@ -116,10 +116,35 @@ describe("bot protection", () => {
       origin: "https://example.com",
     });
 
+    expect(result).toEqual({
+      category: "normal",
+      reasons: ["hosting_asn"],
+    });
+    expect(vi.mocked(classifyASN)).toHaveBeenCalledWith(13335);
+  });
+
+  it("classifies hosting ASNs as suspected bot traffic when browser provenance is missing", () => {
+    const result = classifyCollectBotTraffic({
+      request: request(
+        {
+          "user-agent": CHROME_UA,
+        },
+        {
+          asn: 13335,
+          asOrganization: "Cloudflare Inc.",
+        },
+      ),
+      payload,
+      origin: null,
+    });
+
     expect(result).toMatchObject({
       category: "suspected_bot",
     });
-    expect(result.reasons).toContain("hosting_asn");
+    expect(result.reasons).toEqual([
+      "hosting_asn",
+      "missing_browser_provenance",
+    ]);
     expect(vi.mocked(classifyASN)).toHaveBeenCalledWith(13335);
   });
 

@@ -998,6 +998,10 @@ export class IngestDurableObject extends DurableObject {
     let closedDurationMs: number | null = null;
     let closedDurationSource = "";
     let closedExitReason = "";
+    const inlinePerf =
+      visit && record.performance && record.performanceVisitId === visit.visitId
+        ? record.performance
+        : null;
     if (visit) {
       const reportedLeaveAt = Math.max(record.leaveAt, visit.startedAt);
       const hiddenAt =
@@ -1018,10 +1022,6 @@ export class IngestDurableObject extends DurableObject {
       closedDurationSource = durationSource;
       closedExitReason = exitReason;
 
-      const inlinePerf =
-        record.performance && record.performanceVisitId === visit.visitId
-          ? record.performance
-          : null;
       const rowsWritten = this.sqlRun(
         `
           UPDATE buffered_visits
@@ -1137,11 +1137,11 @@ export class IngestDurableObject extends DurableObject {
           longitude: visit.longitude,
           screenWidth: visit.screenWidth,
           screenHeight: visit.screenHeight,
-          perfTtfbMs: record.performance?.ttfb ?? visit.perfTtfbMs,
-          perfFcpMs: record.performance?.fcp ?? visit.perfFcpMs,
-          perfLcpMs: record.performance?.lcp ?? visit.perfLcpMs,
-          perfCls: record.performance?.cls ?? visit.perfCls,
-          perfInpMs: record.performance?.inp ?? visit.perfInpMs,
+          perfTtfbMs: inlinePerf?.ttfb ?? visit.perfTtfbMs,
+          perfFcpMs: inlinePerf?.fcp ?? visit.perfFcpMs,
+          perfLcpMs: inlinePerf?.lcp ?? visit.perfLcpMs,
+          perfCls: inlinePerf?.cls ?? visit.perfCls,
+          perfInpMs: inlinePerf?.inp ?? visit.perfInpMs,
         },
         receivedAt: record.receivedAt,
         endedAt: closedLeaveAt,

@@ -120,11 +120,8 @@ export function classifyCollectBotTraffic(input: {
     return { category: "bot", reasons };
   }
 
-  if (hostedByAsn) {
-    return { category: "suspected_bot", reasons };
-  }
   if (
-    networkServiceAsn &&
+    (hostedByAsn || networkServiceAsn) &&
     (missingBrowserProvenance || reasons.includes("origin_hostname_mismatch"))
   ) {
     return { category: "suspected_bot", reasons };

@@ -7,9 +7,11 @@
 - **降低 Durable Objects SQLite 寫入放大**：
   - 於 `IngestDurableObject`（`src/lib/edge/ingest/schema.ts`）移除非必要二級索引 `idx_buffered_visits_status_hidden_at` 與 `idx_buffered_visits_site_session_status_started`，減少每次 `INSERT`/`UPDATE`/`DELETE` 的索引寫入倍數。
   - 合併 `handleLeave` 與同筆 visit 的 `performance`（Web Vitals）寫入為單一 `UPDATE buffered_visits` 語句。
-  - 略過已記錄 `hidden_at` 的重複 `hidden_pending` 更新，並於 `cleanupBufferedRows` 到期時間未變更時略過 `ingest_schema_metadata` 寫入。
+  - 略過已記錄 `hidden_at` 的重複 `hidden_pending` 更新，並於 `cleanupBufferedRows` 到期時間未變更時略過 `ingest_schema_metadata` 寫入（修正首次寫入後的重複比對並同步更新記憶體快取）。
+  - 修正 `writeTrafficVisitFinalizedFact` 僅在 `performanceVisitId` 吻合時帶入 `inlinePerf`。
 - **預設開啟全套機器人防護**：
   - 將 `DEFAULT_SITE_SCRIPT_SETTINGS.hostingProxyBlockingEnabled` 預設值改為 `true`，並於 `handleCollectRequest` 預設啟用託管/代理網路疑似機器人攔截（與 `botProtectionEnabled` 相同），於進入 `INGEST_DO` 前直接阻斷。
+  - 為 `hosting_asn` 加入與 `network_service_asn` 相同的第二訊號條件（須同時缺少瀏覽器 provenance 或 origin 不符），避免誤擋 iCloud Private Relay、Cloudflare WARP 等真實訪客。
 
 ---
 
