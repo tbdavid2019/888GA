@@ -449,7 +449,9 @@ export async function cleanupBufferedRows(
             recomputedDueAt <= now
           ? Math.min(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS)
           : recomputedDueAt;
-    writeVisitCleanupDueAt(context, nextDueAt);
+    if (nextDueAt !== normalizedCleanupDueAt) {
+      writeVisitCleanupDueAt(context, nextDueAt);
+    }
   }
   if (deletedVisits > 0) {
     context.observability?.info("do.cleanup.visit_rows_deleted");

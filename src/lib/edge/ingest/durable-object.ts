@@ -1018,6 +1018,10 @@ export class IngestDurableObject extends DurableObject {
       closedDurationSource = durationSource;
       closedExitReason = exitReason;
 
+      const inlinePerf =
+        record.performance && record.performanceVisitId === visit.visitId
+          ? record.performance
+          : null;
       const rowsWritten = this.sqlRun(
         `
           UPDATE buffered_visits
@@ -1029,6 +1033,11 @@ export class IngestDurableObject extends DurableObject {
               duration_ms = ?,
               duration_source = ?,
               exit_reason = ?,
+              perf_ttfb_ms = CASE WHEN ? = 1 THEN ? ELSE perf_ttfb_ms END,
+              perf_fcp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_fcp_ms END,
+              perf_lcp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_lcp_ms END,
+              perf_cls = CASE WHEN ? = 1 THEN ? ELSE perf_cls END,
+              perf_inp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_inp_ms END,
               dirty = 1,
               buffer_revision = buffer_revision + 1,
               flush_due_at = CASE
@@ -1048,6 +1057,16 @@ export class IngestDurableObject extends DurableObject {
         durationMs,
         durationSource,
         exitReason,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.ttfb ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.fcp ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.lcp ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.cls ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.inp ?? null,
         flushDueAt,
         flushDueAt,
         flushDueAt,
@@ -1061,7 +1080,10 @@ export class IngestDurableObject extends DurableObject {
       );
     }
 
-    if (record.performance) {
+    if (
+      record.performance &&
+      !(closedVisit && visit && record.performanceVisitId === visit.visitId)
+    ) {
       await this.attachPerformanceToVisit(
         record.siteId,
         record.performanceVisitId,
@@ -1257,10 +1279,8 @@ export class IngestDurableObject extends DurableObject {
             WHERE site_id = ?
               AND visit_id = ?
               AND status = 'hidden_pending'
-              AND (
-                last_activity_at < ?
-                OR (hidden_at IS NULL AND last_activity_at = ?)
-              )
+              AND hidden_at IS NULL
+              AND last_activity_at <= ?
           `,
           record.eventAt,
           record.eventAt,
@@ -1274,7 +1294,6 @@ export class IngestDurableObject extends DurableObject {
           updatedAt,
           record.siteId,
           record.visitId,
-          record.eventAt,
           record.eventAt,
         );
       }

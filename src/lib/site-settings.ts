@@ -49,7 +49,7 @@ export const DEFAULT_SITE_SCRIPT_SETTINGS: SiteScriptSettings = {
   ignoreDoNotTrack: true,
   performanceSampleRate: 100,
   botProtectionEnabled: true,
-  hostingProxyBlockingEnabled: false,
+  hostingProxyBlockingEnabled: true,
 };
 
 const TRUE_VALUES = new Set(["1", "true", "yes", "on"]);

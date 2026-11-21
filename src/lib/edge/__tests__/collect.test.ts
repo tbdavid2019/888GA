@@ -441,6 +441,10 @@ describe("collect route", () => {
   });
 
   it("forwards suspected hosting traffic with the original category when hosting proxy blocking is disabled", async () => {
+    readSiteTrackingConfigMock.mockResolvedValue({
+      ...baseSettings,
+      hostingProxyBlockingEnabled: false,
+    });
     const request = makeRuntimeRequest({
       origin: "https://example.com",
       body: await makePayload(),
