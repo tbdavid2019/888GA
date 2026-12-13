@@ -103,6 +103,57 @@ function requestHostname(request: Request): string {
     return request.headers.get("host")?.split(":")[0]?.trim() || "";
   }
 }
+export function sanitizeNextPath(raw: string): string {
+  const nextPathClean = raw.split("?")[0].replace(/\/+$/, "");
+  const isUnsafe =
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    nextPathClean === "/login" ||
+    nextPathClean.endsWith("/login");
+  return isUnsafe ? "/app" : raw;
+}
+
+export async function buildSessionLoginResponse(
+  request: Request,
+  env: Env,
+  user: {
+    id: string;
+    username: string;
+    name?: string | null;
+    systemRole?: string | null;
+  },
+  nextPath: string,
+): Promise<Response> {
+  const token = await createSessionTokenForEnv(
+    env,
+    {
+      userId: user.id,
+      username: user.username,
+      displayName: user.name || user.username,
+      systemRole: user.systemRole === "admin" ? "admin" : "user",
+    },
+    SESSION_DURATION_SECONDS,
+  );
+
+  const cookieParts = [
+    `${SESSION_COOKIE}=${token}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${SESSION_DURATION_SECONDS}`,
+  ];
+  if (process.env.NODE_ENV === "production") {
+    cookieParts.push("Secure");
+  }
+
+  const response = jsonResponseFor(request, {
+    ok: true,
+    data: { next: sanitizeNextPath(nextPath) },
+  });
+  response.headers.set("set-cookie", cookieParts.join("; "));
+  return response;
+}
+
 export async function handleLegacyAuthLogin(
   request: Request,
   env: Env,
@@ -222,34 +273,7 @@ export async function handleLegacyAuthLogin(
     );
   }
 
-  const token = await createSessionTokenForEnv(
-    env,
-    {
-      userId: user.id,
-      username: user.username,
-      displayName: user.name || user.username,
-      systemRole: user.systemRole === "admin" ? "admin" : "user",
-    },
-    SESSION_DURATION_SECONDS,
-  );
-
-  const cookieParts = [
-    `${SESSION_COOKIE}=${token}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    `Max-Age=${SESSION_DURATION_SECONDS}`,
-  ];
-  if (process.env.NODE_ENV === "production") {
-    cookieParts.push("Secure");
-  }
-
-  const response = jsonResponseFor(request, {
-    ok: true,
-    data: { next: nextPath },
-  });
-  response.headers.set("set-cookie", cookieParts.join("; "));
-  return response;
+  return buildSessionLoginResponse(request, env, user, nextPath);
 }
 export function handleLegacyAuthLogout(request: Request): Response {
   const response = jsonResponseFor(request, {

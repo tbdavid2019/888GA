@@ -998,6 +998,10 @@ export class IngestDurableObject extends DurableObject {
     let closedDurationMs: number | null = null;
     let closedDurationSource = "";
     let closedExitReason = "";
+    const inlinePerf =
+      visit && record.performance && record.performanceVisitId === visit.visitId
+        ? record.performance
+        : null;
     if (visit) {
       const reportedLeaveAt = Math.max(record.leaveAt, visit.startedAt);
       const hiddenAt =
@@ -1029,6 +1033,11 @@ export class IngestDurableObject extends DurableObject {
               duration_ms = ?,
               duration_source = ?,
               exit_reason = ?,
+              perf_ttfb_ms = CASE WHEN ? = 1 THEN ? ELSE perf_ttfb_ms END,
+              perf_fcp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_fcp_ms END,
+              perf_lcp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_lcp_ms END,
+              perf_cls = CASE WHEN ? = 1 THEN ? ELSE perf_cls END,
+              perf_inp_ms = CASE WHEN ? = 1 THEN ? ELSE perf_inp_ms END,
               dirty = 1,
               buffer_revision = buffer_revision + 1,
               flush_due_at = CASE
@@ -1048,6 +1057,16 @@ export class IngestDurableObject extends DurableObject {
         durationMs,
         durationSource,
         exitReason,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.ttfb ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.fcp ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.lcp ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.cls ?? null,
+        inlinePerf ? 1 : 0,
+        inlinePerf?.inp ?? null,
         flushDueAt,
         flushDueAt,
         flushDueAt,
@@ -1061,7 +1080,10 @@ export class IngestDurableObject extends DurableObject {
       );
     }
 
-    if (record.performance) {
+    if (
+      record.performance &&
+      !(closedVisit && visit && record.performanceVisitId === visit.visitId)
+    ) {
       await this.attachPerformanceToVisit(
         record.siteId,
         record.performanceVisitId,
@@ -1115,11 +1137,11 @@ export class IngestDurableObject extends DurableObject {
           longitude: visit.longitude,
           screenWidth: visit.screenWidth,
           screenHeight: visit.screenHeight,
-          perfTtfbMs: record.performance?.ttfb ?? visit.perfTtfbMs,
-          perfFcpMs: record.performance?.fcp ?? visit.perfFcpMs,
-          perfLcpMs: record.performance?.lcp ?? visit.perfLcpMs,
-          perfCls: record.performance?.cls ?? visit.perfCls,
-          perfInpMs: record.performance?.inp ?? visit.perfInpMs,
+          perfTtfbMs: inlinePerf?.ttfb ?? visit.perfTtfbMs,
+          perfFcpMs: inlinePerf?.fcp ?? visit.perfFcpMs,
+          perfLcpMs: inlinePerf?.lcp ?? visit.perfLcpMs,
+          perfCls: inlinePerf?.cls ?? visit.perfCls,
+          perfInpMs: inlinePerf?.inp ?? visit.perfInpMs,
         },
         receivedAt: record.receivedAt,
         endedAt: closedLeaveAt,
@@ -1257,10 +1279,8 @@ export class IngestDurableObject extends DurableObject {
             WHERE site_id = ?
               AND visit_id = ?
               AND status = 'hidden_pending'
-              AND (
-                last_activity_at < ?
-                OR (hidden_at IS NULL AND last_activity_at = ?)
-              )
+              AND hidden_at IS NULL
+              AND last_activity_at <= ?
           `,
           record.eventAt,
           record.eventAt,
@@ -1274,7 +1294,6 @@ export class IngestDurableObject extends DurableObject {
           updatedAt,
           record.siteId,
           record.visitId,
-          record.eventAt,
           record.eventAt,
         );
       }

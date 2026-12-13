@@ -1,3 +1,35 @@
+# 2026-12-14：v0.8.5 - WebAuthn Passkey 無密碼登入、DO SQLite 寫入優化與預設代理攔截
+
+日期：2026-12-14（Asia/Taipei）。
+
+## 變更
+
+- **Passkey（WebAuthn）無密碼登入**：
+  - 新增 D1 資料表遷移 `migrations/0045_user_passkeys.sql`（`user_passkeys`）與 `passkey-store.ts`。
+  - 實作純 WebCrypto WebAuthn 驗證引擎（`src/lib/edge/auth/passkey.ts`），支援 ES256 (`-7`)、RS256 (`-257`)、Ed25519 (`-8`) 與無狀態 HMAC-SHA256 Challenge Token。
+  - 新增公開登入端點 `/api/public/passkey/options`、`/api/public/passkey/verify`（與密碼登入共用 `if_session` HttpOnly Cookie）及受保護的帳戶金鑰管理端點 `/api/private/passkey/*`。
+  - 於登入頁（`login-form.tsx`）新增「使用 Passkey 登入」按鈕，並於帳戶設定頁（`account-settings-client.tsx`）新增 Passkey 管理卡片（支援註冊、裝置命名與移除）。
+- **降低 Durable Objects SQLite 寫入放大**：
+  - 於 `IngestDurableObject`（`src/lib/edge/ingest/schema.ts`）移除非必要二級索引 `idx_buffered_visits_status_hidden_at` 與 `idx_buffered_visits_site_session_status_started`，減少每次 `INSERT`/`UPDATE`/`DELETE` 的索引寫入倍數。
+  - 合併 `handleLeave` 與同筆 visit 的 `performance`（Web Vitals）寫入為單一 `UPDATE buffered_visits` 語句。
+  - 略過已記錄 `hidden_at` 的重複 `hidden_pending` 更新，並於 `cleanupBufferedRows` 到期時間未變更時略過 `ingest_schema_metadata` 寫入（修正首次寫入後的重複比對並同步更新記憶體快取）。
+  - 修正 `writeTrafficVisitFinalizedFact` 僅在 `performanceVisitId` 吻合時帶入 `inlinePerf`。
+- **預設開啟全套機器人防護**：
+  - 將 `DEFAULT_SITE_SCRIPT_SETTINGS.hostingProxyBlockingEnabled` 預設值改為 `true`，並於 `handleCollectRequest` 預設啟用託管/代理網路疑似機器人攔截（與 `botProtectionEnabled` 相同），於進入 `INGEST_DO` 前直接阻斷。
+  - 為 `hosting_asn` 加入與 `network_service_asn` 相同的第二訊號條件（須同時缺少瀏覽器 provenance 或 origin 不符），避免誤擋 iCloud Private Relay、Cloudflare WARP 等真實訪客。
+
+---
+
+# 2026-12-08：v0.8.4 - 相依套件安全性更新
+
+日期：2026-12-08（Asia/Taipei）。
+
+## 變更
+
+- 升級相依套件修補安全性通報：`hono` 4.13.12 -> 4.13.16、`cross-spawn` 7.0.6 -> 7.1.1、`terser` 5.51.2 -> 5.51.3、`minimatch` 10.2.6 -> 11.0.10。
+
+---
+
 # 2026-10-20：v0.8.0 - Clef AI 決策引擎、本機 JetBrains Mono + 源柔黑體與 Demo 示範帳號
 
 日期：2026-10-20（Asia/Taipei）。

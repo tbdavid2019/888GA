@@ -458,13 +458,15 @@ export function initializeIngestSqlSchema(
   // part of the hot ingest/flush paths.  In a Durable Object every UPDATE of
   // an indexed row also has to maintain the index, so keeping them materially
   // amplifies lifecycle writes.  The remaining indexes cover Alarm selection,
-  // due-row flushing, hidden/timeout status scans, and session/visitor lookup.
+  // due-row flushing, and visitor lookup.
   for (const indexName of [
     "idx_buffered_visits_dirty_updated",
     "idx_buffered_visits_status_last_activity",
     "idx_buffered_visits_site_visit_status",
     "idx_buffered_visits_started_at",
     "idx_buffered_visits_ended_at",
+    "idx_buffered_visits_status_hidden_at",
+    "idx_buffered_visits_site_session_status_started",
   ]) {
     sql.exec(`DROP INDEX IF EXISTS ${indexName}`);
   }
@@ -480,14 +482,6 @@ export function initializeIngestSqlSchema(
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_dirty_flush_due
       ON buffered_visits(dirty, flush_due_at, flush_attempts)
-    `);
-  sql.exec(`
-      CREATE INDEX IF NOT EXISTS idx_buffered_visits_status_hidden_at
-      ON buffered_visits(status, hidden_at)
-    `);
-  sql.exec(`
-      CREATE INDEX IF NOT EXISTS idx_buffered_visits_site_session_status_started
-      ON buffered_visits(site_id, session_id, status, started_at)
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_site_visitor_status

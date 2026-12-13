@@ -603,7 +603,7 @@ export async function handleCollectRequest(
 
   if (
     classification.category === "suspected_bot" &&
-    decision.scriptSettings.hostingProxyBlockingEnabled === true &&
+    decision.scriptSettings.hostingProxyBlockingEnabled !== false &&
     (classification.reasons.includes("hosting_asn") ||
       classification.reasons.includes("network_service_asn"))
   ) {

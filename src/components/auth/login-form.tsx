@@ -13,6 +13,7 @@ import { Input } from "@insightflare/ui/input";
 import { Label } from "@insightflare/ui/label";
 import { Spinner } from "@insightflare/ui/spinner";
 import {
+  RiKey2Line,
   RiLoginBoxLine,
   RiRefreshLine,
   RiShieldCrossLine,
@@ -24,6 +25,10 @@ import type { Locale } from "@/lib/i18n/config";
 import { navigateWithTransition } from "@/lib/page-transition";
 import { getQueryClient } from "@/lib/query-client";
 import { useRouter } from "@/lib/router";
+import {
+  authenticateWithPasskey,
+  isPasskeySupported,
+} from "@/lib/webauthn-client";
 
 interface LoginFormProps {
   locale: Locale;
@@ -142,6 +147,36 @@ const DEMO_LOCALIZED_CONTENT: Record<
   },
 };
 
+const PASSKEY_LOCALIZED_CONTENT: Record<
+  Locale,
+  {
+    action: string;
+    verifying: string;
+    failed: string;
+  }
+> = {
+  "zh-tw": {
+    action: "使用 Passkey 登入",
+    verifying: "正在驗證 Passkey...",
+    failed: "Passkey 登入失敗",
+  },
+  zh: {
+    action: "使用 Passkey 登录",
+    verifying: "正在验证 Passkey...",
+    failed: "Passkey 登录失败",
+  },
+  en: {
+    action: "Sign in with Passkey",
+    verifying: "Verifying Passkey...",
+    failed: "Passkey sign-in failed",
+  },
+  ja: {
+    action: "パスキーでログイン",
+    verifying: "パスキーを確認中...",
+    failed: "パスキーでのログインに失敗しました",
+  },
+};
+
 function apiErrorCode(payload: LoginResponse): string {
   if (typeof payload.error === "string") return payload.error;
   if (
@@ -227,7 +262,15 @@ export function LoginForm({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
+  const [passkeyPending, setPasskeyPending] = useState(false);
+  const [passkeySupported, setPasskeySupported] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const passkeyCopy =
+    PASSKEY_LOCALIZED_CONTENT[locale] ?? PASSKEY_LOCALIZED_CONTENT.en;
+
+  useEffect(() => {
+    setPasskeySupported(isPasskeySupported());
+  }, []);
   const [turnstileConfig, setTurnstileConfig] =
     useState<LoginTurnstileClientConfig>({ enabled: false });
   const [turnstileStatus, setTurnstileStatus] =
@@ -419,6 +462,32 @@ export function LoginForm({
     void handleLogin("demo", "demo");
   }
 
+  async function handlePasskeySignIn() {
+    if (passkeyPending || pending || redirecting) return;
+    setPasskeyPending(true);
+    let loginSucceeded = false;
+    try {
+      const result = await authenticateWithPasskey({
+        username: username.trim() || undefined,
+        next: nextPath,
+      });
+      if (!result.ok) {
+        toast.error(result.message || passkeyCopy.failed);
+        return;
+      }
+      loginSucceeded = true;
+      setRedirecting(true);
+      getQueryClient().clear();
+      navigateWithTransition(router, result.next || `/${locale}/app`);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : passkeyCopy.failed;
+      toast.error(message || passkeyCopy.failed);
+    } finally {
+      if (!loginSucceeded) setPasskeyPending(false);
+    }
+  }
+
   const isDemoInput = isDemoCredentials(username, password);
   const securityBlocking =
     !isDemoInput &&
@@ -493,6 +562,29 @@ export function LoginForm({
             )}
           </AutoTransition>
         </Button>
+        {passkeySupported ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={pending || passkeyPending || redirecting}
+            onClick={() => {
+              void handlePasskeySignIn();
+            }}
+          >
+            {passkeyPending ? (
+              <>
+                <Spinner data-icon="inline-start" />
+                {passkeyCopy.verifying}
+              </>
+            ) : (
+              <>
+                <RiKey2Line data-icon="inline-start" />
+                {passkeyCopy.action}
+              </>
+            )}
+          </Button>
+        ) : null}
         {turnstileConfig.enabled ? (
           <div ref={turnstileRef} className="hidden" aria-hidden="true" />
         ) : null}

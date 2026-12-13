@@ -7,6 +7,7 @@ import { privateAdminRoutes } from "./admin";
 import { privateArchiveRoutes } from "./archive";
 import { privateDecisionRoutes } from "./decision";
 import { privateNotificationRoutes } from "./notifications";
+import { privatePasskeyRoutes } from "./passkey";
 import { privateQueryRoutes } from "./query";
 import { privateRealtimeRoutes } from "./realtime";
 import { privateReleaseRoutes } from "./releases";
@@ -17,6 +18,7 @@ export const privateRoutes = new Hono<AppEnv>();
 
 privateRoutes.use("/*", requireSessionMiddleware());
 privateRoutes.route("/session", privateSessionRoutes);
+privateRoutes.route("/passkey", privatePasskeyRoutes);
 privateRoutes.route("/admin", privateAdminRoutes);
 privateRoutes.route("/archive", privateArchiveRoutes);
 privateRoutes.route("/decision", privateDecisionRoutes);

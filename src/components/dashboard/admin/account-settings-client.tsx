@@ -29,7 +29,9 @@ import {
 import { Spinner } from "@insightflare/ui/spinner";
 import {
   RiComputerLine,
+  RiDeleteBinLine,
   RiGlobalLine,
+  RiKey2Line,
   RiLockPasswordLine,
   RiNotification3Line,
   RiSave3Line,
@@ -57,6 +59,100 @@ import {
 import { isValidLocale, type Locale } from "@/lib/i18n/config";
 import type { AppMessages } from "@/lib/i18n/messages";
 import { useRouter } from "@/lib/router";
+import {
+  isPasskeySupported,
+  type PasskeyItem,
+  registerPasskey,
+} from "@/lib/webauthn-client";
+
+const PASSKEY_SETTINGS_COPY: Record<
+  Locale,
+  {
+    title: string;
+    description: string;
+    labelPlaceholder: string;
+    addButton: string;
+    adding: string;
+    empty: string;
+    added: string;
+    addFailed: string;
+    deleted: string;
+    deleteFailed: string;
+    unsupported: string;
+    lastUsed: string;
+    neverUsed: string;
+    deleteButton: string;
+  }
+> = {
+  "zh-tw": {
+    title: "Passkey 安全金鑰",
+    description:
+      "使用裝置生物辨識（Touch ID / Face ID / Windows Hello）或硬體安全金鑰進行無密碼快速登入。",
+    labelPlaceholder: "裝置名稱（例如：MacBook Touch ID）",
+    addButton: "新增 Passkey",
+    adding: "正在註冊...",
+    empty: "尚未註冊任何 Passkey。",
+    added: "已新增 Passkey",
+    addFailed: "註冊 Passkey 失敗",
+    deleted: "已移除 Passkey",
+    deleteFailed: "移除 Passkey 失敗",
+    unsupported: "目前瀏覽器或環境不支援 WebAuthn Passkey。",
+    lastUsed: "上次使用",
+    neverUsed: "尚未使用",
+    deleteButton: "移除",
+  },
+  zh: {
+    title: "Passkey 安全密钥",
+    description:
+      "使用设备生物识别（Touch ID / Face ID / Windows Hello）或硬件安全密钥进行无密码快速登录。",
+    labelPlaceholder: "设备名称（例如：MacBook Touch ID）",
+    addButton: "添加 Passkey",
+    adding: "正在注册...",
+    empty: "尚未注册任何 Passkey。",
+    added: "已添加 Passkey",
+    addFailed: "注册 Passkey 失败",
+    deleted: "已移除 Passkey",
+    deleteFailed: "移除 Passkey 失败",
+    unsupported: "当前浏览器或环境不支持 WebAuthn Passkey。",
+    lastUsed: "上次使用",
+    neverUsed: "尚未使用",
+    deleteButton: "移除",
+  },
+  en: {
+    title: "Passkeys",
+    description:
+      "Sign in securely without typing a password using Touch ID, Face ID, Windows Hello, or a hardware security key.",
+    labelPlaceholder: "Device label (e.g. MacBook Touch ID)",
+    addButton: "Add Passkey",
+    adding: "Registering...",
+    empty: "No passkeys registered yet.",
+    added: "Passkey added",
+    addFailed: "Failed to register passkey",
+    deleted: "Passkey removed",
+    deleteFailed: "Failed to remove passkey",
+    unsupported: "WebAuthn Passkeys are not supported in this browser.",
+    lastUsed: "Last used",
+    neverUsed: "Never used",
+    deleteButton: "Remove",
+  },
+  ja: {
+    title: "パスキー",
+    description:
+      "Touch ID、Face ID、Windows Hello、またはセキュリティキーを使ってパスワードなしで安全にログインできます。",
+    labelPlaceholder: "デバイス名（例: MacBook Touch ID）",
+    addButton: "パスキーを追加",
+    adding: "登録中...",
+    empty: "登録されているパスキーはありません。",
+    added: "パスキーを追加しました",
+    addFailed: "パスキーの登録に失敗しました",
+    deleted: "パスキーを削除しました",
+    deleteFailed: "パスキーの削除に失敗しました",
+    unsupported: "このブラウザは WebAuthn パスキーに対応していません。",
+    lastUsed: "最終利用",
+    neverUsed: "未使用",
+    deleteButton: "削除",
+  },
+};
 interface AccountSettingsClientProps {
   locale: Locale;
   messages: AppMessages;
@@ -112,6 +208,37 @@ export function AccountSettingsClient({
   const [nextPassword, setNextPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passkeyLabel, setPasskeyLabel] = useState("");
+  const [passkeyRegistering, setPasskeyRegistering] = useState(false);
+  const [passkeyDeletingId, setPasskeyDeletingId] = useState<string | null>(
+    null,
+  );
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const passkeyCopy = PASSKEY_SETTINGS_COPY[locale] ?? PASSKEY_SETTINGS_COPY.en;
+
+  useEffect(() => {
+    setPasskeySupported(isPasskeySupported());
+  }, []);
+
+  const passkeysQuery = useQuery({
+    queryKey: ["dashboard", "passkeys", user.id],
+    queryFn: async ({ signal }) => {
+      const response = await fetch("/api/private/passkey", {
+        method: "GET",
+        credentials: "include",
+        signal,
+      });
+      const json = (await response.json()) as {
+        ok?: boolean;
+        data?: { passkeys?: PasskeyItem[] };
+      };
+      if (!response.ok || !json.ok) {
+        return [] as PasskeyItem[];
+      }
+      return json.data?.passkeys ?? [];
+    },
+    enabled: typeof window !== "undefined",
+  });
   const [notificationPreferences, setNotificationPreferences] =
     useState<NotificationPreferencesData | null>(
       initialData?.preferences ?? null,
@@ -1002,6 +1129,132 @@ export function AccountSettingsClient({
                 </Button>
               </div>
             </form>
+          </CardContent>
+        </Card>
+
+        <Card className="h-full overflow-visible lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="inline-flex items-center gap-2">
+              <RiKey2Line className="size-4" />
+              {passkeyCopy.title}
+            </CardTitle>
+            <CardDescription>{passkeyCopy.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!passkeySupported ? (
+              <p className="text-sm text-muted-foreground">
+                {passkeyCopy.unsupported}
+              </p>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Input
+                  value={passkeyLabel}
+                  onChange={(event) => setPasskeyLabel(event.target.value)}
+                  placeholder={passkeyCopy.labelPlaceholder}
+                  disabled={passkeyRegistering}
+                  maxLength={80}
+                />
+                <Button
+                  type="button"
+                  disabled={passkeyRegistering}
+                  onClick={async () => {
+                    setPasskeyRegistering(true);
+                    try {
+                      const result = await registerPasskey(
+                        passkeyLabel.trim() || "Passkey",
+                      );
+                      if (!result.ok) {
+                        toast.error(result.message || passkeyCopy.addFailed);
+                        return;
+                      }
+                      setPasskeyLabel("");
+                      toast.success(passkeyCopy.added);
+                      await passkeysQuery.refetch();
+                    } catch (error) {
+                      toast.error(
+                        error instanceof Error
+                          ? error.message
+                          : passkeyCopy.addFailed,
+                      );
+                    } finally {
+                      setPasskeyRegistering(false);
+                    }
+                  }}
+                >
+                  {passkeyRegistering ? (
+                    <>
+                      <Spinner data-icon="inline-start" />
+                      {passkeyCopy.adding}
+                    </>
+                  ) : (
+                    <>
+                      <RiKey2Line data-icon="inline-start" />
+                      {passkeyCopy.addButton}
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+
+            <div className="divide-y divide-border rounded-none border border-border">
+              {(passkeysQuery.data ?? []).length === 0 ? (
+                <div className="p-3 text-sm text-muted-foreground">
+                  {passkeyCopy.empty}
+                </div>
+              ) : (
+                (passkeysQuery.data ?? []).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 p-3"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="truncate text-sm font-medium">
+                        {item.label}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {passkeyCopy.lastUsed}:{" "}
+                        {item.lastUsedAt
+                          ? new Date(item.lastUsedAt * 1000).toLocaleString(
+                              intlLocale(locale),
+                            )
+                          : passkeyCopy.neverUsed}
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={passkeyDeletingId === item.id}
+                      onClick={async () => {
+                        setPasskeyDeletingId(item.id);
+                        try {
+                          const res = await fetch(
+                            `/api/private/passkey/${encodeURIComponent(item.id)}`,
+                            {
+                              method: "DELETE",
+                              credentials: "include",
+                            },
+                          );
+                          if (!res.ok) {
+                            toast.error(passkeyCopy.deleteFailed);
+                            return;
+                          }
+                          toast.success(passkeyCopy.deleted);
+                          await passkeysQuery.refetch();
+                        } catch {
+                          toast.error(passkeyCopy.deleteFailed);
+                        } finally {
+                          setPasskeyDeletingId(null);
+                        }
+                      }}
+                    >
+                      <RiDeleteBinLine data-icon="inline-start" />
+                      {passkeyCopy.deleteButton}
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

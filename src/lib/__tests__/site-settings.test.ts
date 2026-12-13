@@ -110,7 +110,7 @@ describe("site settings helpers", () => {
       ignoreDoNotTrack: false,
       performanceSampleRate: 0,
       botProtectionEnabled: true,
-      hostingProxyBlockingEnabled: false,
+      hostingProxyBlockingEnabled: true,
     });
 
     expect(
