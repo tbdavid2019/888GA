@@ -53,8 +53,16 @@ function combinedShareTrendRows(value: unknown): ShareTrendQueryRow[] {
       rows: unknown,
       rowType: "top" | "series" | "bucket",
     ) => {
-      if (!Array.isArray(rows)) return;
-      for (const row of rows) {
+      let resolvedRows = rows;
+      if (typeof resolvedRows === "string") {
+        try {
+          resolvedRows = JSON.parse(resolvedRows);
+        } catch {
+          return;
+        }
+      }
+      if (!Array.isArray(resolvedRows)) return;
+      for (const row of resolvedRows) {
         if (row && typeof row === "object" && !Array.isArray(row)) {
           taggedRows.push({ ...row, rowType });
         }

@@ -22,6 +22,7 @@
 - **追蹤收集與全面改名 `888GA`**：
   - `verifyCollectToken` 預設放寬 `requireIpMatch`（維持簽章、過期與 `siteId` 驗證），避免雙棧 IPv4/IPv6 或行動網路切換 IP 的真實訪客被 `collect_token_ip_mismatch` 靜默丟棄。
   - 全專案套件、設定與追蹤腳本改名為 `888ga` / `@888ga/*` / `888ga-db` / `GA888_*` / `__888ga_tracker_v6__` / `window.ga888`，同步避免與舊版追蹤器全域變數衝突（保留既有加密 purpose tag 以相容現有資料庫）。
+  - 相容 SQLite 3.55+ `json_object` 子查詢序列化行為（`combinedShareTrendRows` 解析字串陣列）並修正通知評估與查詢計畫單元測試，確保 `pre-push` 全數驗證通過。
 
 ---
 

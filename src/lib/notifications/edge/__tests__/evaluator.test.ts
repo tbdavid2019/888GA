@@ -24,6 +24,13 @@ vi.mock("@/lib/notifications/edge/report-data", () => ({
   loadSiteLastSeenAt,
 }));
 
+vi.mock("@/lib/decision", () => ({
+  ClefClient: {
+    fromEnv: () => null,
+  },
+  triageAnomalyAlert: async () => null,
+}));
+
 function rule(input: Partial<NotificationRule> = {}): NotificationRule {
   return {
     id: "rule-1",

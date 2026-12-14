@@ -749,7 +749,7 @@ describe("edge journey detail D1 queries", () => {
           value,
           'event-noise-' || value,
           '${siteId}',
-          'visit-noise',
+          'visit-noise-' || value,
           1,
           ${baseMs} + value,
           ${baseMs} + value,

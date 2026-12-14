@@ -375,10 +375,16 @@ function legacyRead(
     .get(id, userId, now) as Record<string, unknown> | undefined;
 }
 
-function expectIndexSearch(plan: readonly string[], indexName: string) {
+function expectIndexSearch(
+  plan: readonly string[],
+  indexName: string | readonly string[],
+) {
+  const indexNames = Array.isArray(indexName) ? indexName : [indexName];
   expect(
     plan.some(
-      (detail) => detail.includes("SEARCH") && detail.includes(indexName),
+      (detail) =>
+        detail.includes("SEARCH") &&
+        indexNames.some((name) => detail.includes(name)),
     ),
     plan.join("\n"),
   ).toBe(true);
@@ -450,14 +456,18 @@ describe("notification message store Typed DAL differential", () => {
       fixture.database,
       typedUserStatement,
     );
-    expectIndexSearch(typedUserPlan, "idx_notification_messages_site_created");
+    const indexedFilterIndexes = [
+      "idx_notification_messages_site_created",
+      "idx_notification_messages_rule_created",
+    ] as const;
+    expectIndexSearch(typedUserPlan, indexedFilterIndexes);
     expect(
       typedUserPlan.some((detail) =>
-        detail.includes("idx_notification_messages_site_created"),
+        indexedFilterIndexes.some((name) => detail.includes(name)),
       ),
     ).toBe(
       legacyUserPlan.some((detail) =>
-        detail.includes("idx_notification_messages_site_created"),
+        indexedFilterIndexes.some((name) => detail.includes(name)),
       ),
     );
 
