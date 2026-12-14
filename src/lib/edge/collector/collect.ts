@@ -24,7 +24,7 @@ import type {
 } from "@/lib/edge/types";
 import type { TrackerPayloadKind } from "@/lib/edge/types";
 import { jsonCloneRecord } from "@/lib/edge/utils";
-import { assertContentSize, BODY_SIZE_LIMITS } from "@/lib/form-helpers";
+import { BODY_SIZE_LIMITS, readTextWithinLimit } from "@/lib/form-helpers";
 import { jsonResponse } from "@/lib/response";
 import { normalizeSiteScriptSettings } from "@/lib/site-settings";
 const CORS_BASE_HEADERS = {
@@ -434,7 +434,12 @@ function normalizeForwardPayload(
 
   if (kind === "custom_event") {
     const eventName = coerceTrimmedString(payload.eventName, 120);
-    if (!eventName) return { payload: null, reason: "missing_event_name" };
+    if (!eventName || eventName === "__presence_leave") {
+      return {
+        payload: null,
+        reason: eventName ? "invalid_event_name" : "missing_event_name",
+      };
+    }
     normalizedPayload.eventName = eventName;
   }
 
@@ -485,11 +490,15 @@ export async function handleCollectRequest(
   url = new URL(request.url),
   logger?: InvocationLogger,
 ): Promise<Response> {
-  // Body 大小限制检查
-  const sizeError = assertContentSize(request, BODY_SIZE_LIMITS.COLLECT);
-  if (sizeError) return sizeError;
-
   const requestWithCf = request;
+  // Body 大小限制检查（同时在读取流时强制限制实际字节數，防止省略 Content-Length）
+  const bodyRead = logger
+    ? await logger.measure("collect.request_body_read", () =>
+        readTextWithinLimit(requestWithCf, BODY_SIZE_LIMITS.COLLECT),
+      )
+    : await readTextWithinLimit(requestWithCf, BODY_SIZE_LIMITS.COLLECT);
+  if (!bodyRead.ok) return bodyRead.response;
+
   const origin = parseOrigin(requestWithCf);
   const trace: IngestTracePayload = {
     id: createTraceId(),
@@ -497,11 +506,7 @@ export async function handleCollectRequest(
     acceptedAt: Date.now(),
   };
 
-  const body = logger
-    ? await logger.measure("collect.request_body_read", () =>
-        requestWithCf.text(),
-      )
-    : await requestWithCf.text();
+  const body = bodyRead.text;
   let payload: TrackerClientPayload | null = null;
   if (body) {
     try {

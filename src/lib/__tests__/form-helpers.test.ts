@@ -5,6 +5,7 @@ import {
   bodyStr,
   parseFormBool,
   parseRequestBody,
+  readTextWithinLimit,
   safeRedirectPath,
 } from "@/lib/form-helpers";
 
@@ -136,6 +137,75 @@ describe("Form Validation and Parser Helpers", () => {
       );
 
       expect(response).toBeNull();
+    });
+  });
+
+  describe("readTextWithinLimit", () => {
+    it("reads streamed bodies within the limit and rejects oversized streams without Content-Length", async () => {
+      const encoder = new TextEncoder();
+      const okStream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(encoder.encode('{"ok":'));
+          controller.enqueue(encoder.encode("true}"));
+          controller.close();
+        },
+      });
+      const okRequest = new Request("https://collector.test/collect", {
+        method: "POST",
+        body: okStream,
+        duplex: "half",
+      } as RequestInit);
+      const okResult = await readTextWithinLimit(okRequest, 64);
+      expect(okResult).toEqual({ ok: true, text: '{"ok":true}' });
+
+      const bigStream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(encoder.encode("x".repeat(40)));
+          controller.enqueue(encoder.encode("y".repeat(40)));
+          controller.close();
+        },
+      });
+      const bigRequest = new Request("https://collector.test/collect", {
+        method: "POST",
+        body: bigStream,
+        duplex: "half",
+      } as RequestInit);
+      const bigResult = await readTextWithinLimit(bigRequest, 64);
+      expect(bigResult.ok).toBe(false);
+      if (!bigResult.ok) {
+        expect(bigResult.response.status).toBe(413);
+      }
+    });
+
+    it("enforces byte limits on fallback text() requests without a stream reader and does not block on cancel()", async () => {
+      const fallbackOver = {
+        headers: new Headers(),
+        text: async () => "你".repeat(20),
+      } as unknown as Request;
+      const result = await readTextWithinLimit(fallbackOver, 32);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.response.status).toBe(413);
+      }
+
+      const encoder = new TextEncoder();
+      const hangingCancelStream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          controller.enqueue(encoder.encode("z".repeat(40)));
+        },
+        cancel() {
+          return new Promise(() => {
+            // Intentionally never settles.
+          });
+        },
+      });
+      const hangingRequest = new Request("https://collector.test/collect", {
+        method: "POST",
+        body: hangingCancelStream,
+        duplex: "half",
+      } as RequestInit);
+      const streamResult = await readTextWithinLimit(hangingRequest, 32);
+      expect(streamResult.ok).toBe(false);
     });
   });
 });

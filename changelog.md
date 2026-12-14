@@ -1,3 +1,19 @@
+# 2026-12-14：v0.8.8 - 六輪三重審查收斂修補：自訂事件索引、游標防餓死、即時快照限流與串流上限防護
+
+日期：2026-12-14（Asia/Taipei）。
+
+## 變更
+
+- **消除剩餘 DO SQLite 掃描與暫存排序**：
+  - 於 `src/lib/edge/ingest/schema.ts` 新增 `idx_buffered_custom_events_visit_occurred` 與局部索引 `idx_buffered_custom_events_waiting_visit`，消除每次 pageview 查詢 `buffered_custom_events` 的全表掃描；將 `idx_buffered_visits_clean_timeout`、`idx_buffered_visits_open_last_activity`、`idx_buffered_visits_hidden_null_activity` 與 `idx_buffered_custom_events_orphan_due` 對齊排序鍵並透過 `ensureIndexColumns` 自動升級既有 DO。
+  - 改寫 `src/lib/edge/ingest/realtime.ts` 的 `readRecentRealtimeEvents`，將 `LIMIT` 下推至各分支並於排序截斷後才以單次 `json_array` 查詢補充 `previousVisit`，同時限制 `/ws` 初始快照上限（`5,000` 筆）並回傳精準 30 分鐘統計與分鐘桶 `omittedViewBuckets`。
+- **清理防餓死、安全游標與邊界防護**：
+  - 修正 `src/lib/edge/ingest/flush.ts` 的 `selectVisitCleanupCandidates` 與 `flushTimeouts` 跨類別公平排序（保留 `last_activity_at, started_at, visit_id` 次序），並為 `cleanupOrphanedCustomEvents` 實作 `ingest_schema_metadata.metadata_text` 持久游標、刪除後推進與續掃 Alarm 排程。
+  - 於 `src/lib/realtime/client.ts` 與 `src/lib/realtime/types.ts` 支援截斷快照分鐘桶平滑過期、防重複計數與多標籤/隱私狀態防護的 `truncatedActiveVisits` 合併。
+  - 於 `src/lib/form-helpers.ts` 與 `src/lib/edge/collector/collect.ts` 新增不依賴 `Content-Length` 且不阻塞 `cancel()` 的串流 48 KiB 防護（`readTextWithinLimit`），並擋下保留事件名稱 `__presence_leave`。
+
+---
+
 # 2026-12-14：v0.8.7 - 消除 Durable Object SQLite 全表與 O(N²) 掃描（解決每日 rows read 爆表）
 
 日期：2026-12-14（Asia/Taipei）。

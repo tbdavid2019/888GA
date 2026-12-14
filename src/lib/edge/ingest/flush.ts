@@ -53,12 +53,33 @@ const VISIT_CLEANUP_META_VERSION = 1;
 // a bounded cleanup pass.
 const VISIT_CLEANUP_BATCH_SIZE = 20;
 const VISIT_CLEANUP_RETRY_MS = 60 * 1000;
+const ORPHAN_CUSTOM_EVENT_SCAN_LIMIT = D1_FLUSH_CUSTOM_EVENT_BATCH_SIZE * 10;
+const ORPHAN_SCAN_CURSOR_KEY = "orphan_custom_event_cursor";
+const ORPHAN_SCAN_CURSOR_VERSION = 1;
+const MIN_SQLITE_SAFE_TIMESTAMP = -9007199254740991;
 interface VisitCleanupMetadataRow {
   metadataValue?: number | null;
+}
+interface OrphanScanCursor {
+  occurredAt: number;
+  createdAt: number;
+  eventId: string;
 }
 interface VisitCleanupCandidate {
   visitId: string;
   bufferRevision: number;
+  cleanupSortAt?: number | null;
+}
+function compareTimestampAndVisitId(
+  leftTimestamp: number,
+  leftVisitId: string,
+  rightTimestamp: number,
+  rightVisitId: string,
+): number {
+  if (leftTimestamp !== rightTimestamp) {
+    return leftTimestamp - rightTimestamp;
+  }
+  return leftVisitId < rightVisitId ? -1 : leftVisitId > rightVisitId ? 1 : 0;
 }
 const FLUSH_RETRY_DELAYS_MS = [
   60 * 1000,
@@ -410,6 +431,7 @@ export async function cleanupBufferedRows(
   }
 
   let deletedVisits = 0;
+  let effectiveCleanupDueAt = nextCleanupDueAt;
   if (nextCleanupDueAt !== null && nextCleanupDueAt <= now) {
     const candidates = selectVisitCleanupCandidates(
       context,
@@ -442,6 +464,7 @@ export async function cleanupBufferedRows(
             recomputedDueAt <= now
           ? Math.min(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS)
           : recomputedDueAt;
+    effectiveCleanupDueAt = nextDueAt;
     if (nextDueAt !== nextCleanupDueAt) {
       writeVisitCleanupDueAt(context, nextDueAt);
     } else {
@@ -462,7 +485,16 @@ export async function cleanupBufferedRows(
   if (deletedEvents > 0) {
     context.observability?.info("do.cleanup.custom_event_rows_deleted");
   }
-  await cleanupOrphanedCustomEvents(context, now);
+  const hasMoreOrphanWork = await cleanupOrphanedCustomEvents(context, now);
+  if (hasMoreOrphanWork) {
+    const nextOrphanAt = now + VISIT_CLEANUP_RETRY_MS;
+    if (
+      effectiveCleanupDueAt === null ||
+      effectiveCleanupDueAt > nextOrphanAt
+    ) {
+      writeVisitCleanupDueAt(context, nextOrphanAt);
+    }
+  }
 }
 function selectVisitCleanupCandidates(
   context: IngestFlushContext,
@@ -471,22 +503,26 @@ function selectVisitCleanupCandidates(
 ): VisitCleanupCandidate[] {
   const timeoutRows = context.sqlAll<VisitCleanupCandidate>(
     `
-      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      SELECT
+        visit_id AS visitId,
+        buffer_revision AS bufferRevision,
+        COALESCE(finalized_at, ended_at, started_at) AS cleanupSortAt
       FROM buffered_visits
       WHERE dirty = 0
         AND status = 'timeout'
+        AND COALESCE(finalized_at, ended_at, started_at) >= ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
       LIMIT ?
     `,
+    MIN_SQLITE_SAFE_TIMESTAMP,
     VISIT_CLEANUP_BATCH_SIZE,
   );
-  if (timeoutRows.length >= VISIT_CLEANUP_BATCH_SIZE) {
-    return timeoutRows;
-  }
-
-  const remainingAfterTimeout = VISIT_CLEANUP_BATCH_SIZE - timeoutRows.length;
   const normalRows = context.sqlAll<VisitCleanupCandidate>(
     `
-      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      SELECT
+        visit_id AS visitId,
+        buffer_revision AS bufferRevision,
+        COALESCE(finalized_at, ended_at, started_at) AS cleanupSortAt
       FROM buffered_visits
       WHERE dirty = 0
         AND status NOT IN ('open', 'hidden_pending', 'timeout')
@@ -497,17 +533,14 @@ function selectVisitCleanupCandidates(
       LIMIT ?
     `,
     visitCutoff,
-    remainingAfterTimeout,
+    VISIT_CLEANUP_BATCH_SIZE,
   );
-  const combined = [...timeoutRows, ...normalRows];
-  if (combined.length >= VISIT_CLEANUP_BATCH_SIZE) {
-    return combined;
-  }
-
-  const remainingAfterNormal = VISIT_CLEANUP_BATCH_SIZE - combined.length;
   const hiddenRows = context.sqlAll<VisitCleanupCandidate>(
     `
-      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      SELECT
+        visit_id AS visitId,
+        buffer_revision AS bufferRevision,
+        COALESCE(finalized_at, ended_at, started_at) AS cleanupSortAt
       FROM buffered_visits
       WHERE dirty = 0
         AND status NOT IN ('open', 'hidden_pending', 'timeout')
@@ -520,9 +553,19 @@ function selectVisitCleanupCandidates(
       LIMIT ?
     `,
     hiddenFallbackCutoff,
-    remainingAfterNormal,
+    VISIT_CLEANUP_BATCH_SIZE,
   );
-  return [...combined, ...hiddenRows];
+  return [...timeoutRows, ...normalRows, ...hiddenRows]
+    .sort((left, right) =>
+      compareTimestampAndVisitId(
+        left.cleanupSortAt ?? Number.NEGATIVE_INFINITY,
+        left.visitId,
+        right.cleanupSortAt ?? Number.NEGATIVE_INFINITY,
+        right.visitId,
+      ),
+    )
+    .slice(0, VISIT_CLEANUP_BATCH_SIZE)
+    .map(({ visitId, bufferRevision }) => ({ visitId, bufferRevision }));
 }
 function readVisitCleanupDueAt(
   context: IngestFlushContext,
@@ -572,14 +615,16 @@ function findEarliestVisitCleanupDueAt(
       FROM buffered_visits
       WHERE dirty = 0
         AND status = 'timeout'
+        AND COALESCE(finalized_at, ended_at, started_at) >= ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
       LIMIT 1
     `,
+    MIN_SQLITE_SAFE_TIMESTAMP,
   );
   if (timeoutRow?.visitId) {
     return now;
   }
 
-  const minTimestampBound = -9007199254740991;
   const normalRow = context.sqlOne<{ eventAt: number | null }>(
     `
       SELECT COALESCE(finalized_at, ended_at, started_at) AS eventAt
@@ -592,7 +637,7 @@ function findEarliestVisitCleanupDueAt(
       ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
       LIMIT 1
     `,
-    minTimestampBound,
+    MIN_SQLITE_SAFE_TIMESTAMP,
   );
   const hiddenRow = context.sqlOne<{ eventAt: number | null }>(
     `
@@ -608,7 +653,7 @@ function findEarliestVisitCleanupDueAt(
       ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
       LIMIT 1
     `,
-    minTimestampBound,
+    MIN_SQLITE_SAFE_TIMESTAMP,
   );
 
   let earliest: number | null = null;
@@ -696,29 +741,37 @@ export async function flushTimeouts(
       FROM buffered_visits
       WHERE status = 'open'
         AND last_activity_at <= ?
+      ORDER BY last_activity_at ASC, started_at ASC, visit_id ASC
       LIMIT ?
     `,
     timeoutCutoff,
     TIMEOUT_FINALIZE_BATCH_SIZE,
   );
-  const remainingBudget = TIMEOUT_FINALIZE_BATCH_SIZE - openRows.length;
-  const hiddenNullRows =
-    remainingBudget > 0
-      ? context.sqlAll<TimedOutVisitCandidate>(
-          `
-            SELECT
-              ${timedOutColumns}
-            FROM buffered_visits
-            WHERE status = 'hidden_pending'
-              AND hidden_at IS NULL
-              AND last_activity_at <= ?
-            LIMIT ?
-          `,
-          timeoutCutoff,
-          remainingBudget,
-        )
-      : [];
-  const rows = [...openRows, ...hiddenNullRows];
+  const hiddenNullRows = context.sqlAll<TimedOutVisitCandidate>(
+    `
+      SELECT
+        ${timedOutColumns}
+      FROM buffered_visits
+      WHERE status = 'hidden_pending'
+        AND hidden_at IS NULL
+        AND last_activity_at <= ?
+      ORDER BY last_activity_at ASC, started_at ASC, visit_id ASC
+      LIMIT ?
+    `,
+    timeoutCutoff,
+    TIMEOUT_FINALIZE_BATCH_SIZE,
+  );
+  const rows = [...openRows, ...hiddenNullRows]
+    .sort((left, right) => {
+      if (left.lastActivityAt !== right.lastActivityAt) {
+        return left.lastActivityAt - right.lastActivityAt;
+      }
+      if (left.startedAt !== right.startedAt) {
+        return left.startedAt - right.startedAt;
+      }
+      return compareTimestampAndVisitId(0, left.visitId, 0, right.visitId);
+    })
+    .slice(0, TIMEOUT_FINALIZE_BATCH_SIZE);
   if (rows.length > 0) {
     context.observability?.info("do.timeout_visits_found");
   }
@@ -1129,39 +1182,147 @@ async function flushVisitRowIndividually(
     markVisitRowsFailed(context, [row], message);
   }
 }
+function readOrphanScanCursor(
+  context: IngestFlushContext,
+): OrphanScanCursor | null {
+  try {
+    const row = context.sqlOne<{ metadataText?: string | null }>(
+      `
+        SELECT metadata_text AS metadataText
+        FROM ingest_schema_metadata
+        WHERE metadata_key = ? AND version = ?
+        LIMIT 1
+      `,
+      ORPHAN_SCAN_CURSOR_KEY,
+      ORPHAN_SCAN_CURSOR_VERSION,
+    );
+    if (!row?.metadataText) return null;
+    const parsed = JSON.parse(row.metadataText) as Partial<OrphanScanCursor>;
+    if (
+      typeof parsed.occurredAt === "number" &&
+      Number.isFinite(parsed.occurredAt) &&
+      typeof parsed.createdAt === "number" &&
+      Number.isFinite(parsed.createdAt) &&
+      typeof parsed.eventId === "string" &&
+      parsed.eventId.length > 0
+    ) {
+      return {
+        occurredAt: Math.trunc(parsed.occurredAt),
+        createdAt: Math.trunc(parsed.createdAt),
+        eventId: parsed.eventId,
+      };
+    }
+  } catch {
+    // Ignore malformed cursor and resume from the oldest pending events.
+  }
+  return null;
+}
+function writeOrphanScanCursor(
+  context: IngestFlushContext,
+  cursor: OrphanScanCursor | null,
+): void {
+  context.sqlRun(
+    `
+      INSERT INTO ingest_schema_metadata (
+        metadata_key, version, metadata_text
+      ) VALUES (?, ?, ?)
+      ON CONFLICT(metadata_key) DO UPDATE SET
+        version = excluded.version,
+        metadata_text = excluded.metadata_text
+    `,
+    ORPHAN_SCAN_CURSOR_KEY,
+    ORPHAN_SCAN_CURSOR_VERSION,
+    cursor ? JSON.stringify(cursor) : null,
+  );
+}
 async function cleanupOrphanedCustomEvents(
   context: IngestFlushContext,
   now: number,
-): Promise<void> {
+): Promise<boolean> {
   const cutoffMs = now - ORPHAN_CUSTOM_EVENT_TIMEOUT_MS;
-  const rows = context.sqlAll<{
-    eventId: string;
-    siteId: string;
-    visitId: string;
-    bufferRevision?: number;
-  }>(
-    `
-      SELECT
-        e.event_id AS eventId,
-        e.site_id AS siteId,
-        e.visit_id AS visitId,
-        e.buffer_revision AS bufferRevision
-      FROM buffered_custom_events e
-      WHERE e.dirty = 1
-        AND e.occurred_at <= ?
-        AND NOT EXISTS (
-          SELECT 1
-          FROM buffered_visits v
-          WHERE v.site_id = e.site_id
-            AND v.visit_id = e.visit_id
-        )
-      ORDER BY e.occurred_at ASC, e.created_at ASC
-      LIMIT ?
-    `,
-    cutoffMs,
-    D1_FLUSH_CUSTOM_EVENT_BATCH_SIZE,
-  );
-  if (rows.length === 0) return;
+  const cursor = readOrphanScanCursor(context);
+  const queryWindow = (after: OrphanScanCursor | null) =>
+    context.sqlAll<{
+      eventId: string;
+      siteId: string;
+      visitId: string;
+      bufferRevision?: number;
+      occurredAt: number;
+      createdAt: number;
+      isOrphan: number;
+    }>(
+      `
+        SELECT
+          e.event_id AS eventId,
+          e.site_id AS siteId,
+          e.visit_id AS visitId,
+          e.buffer_revision AS bufferRevision,
+          e.occurred_at AS occurredAt,
+          e.created_at AS createdAt,
+          CASE
+            WHEN EXISTS (
+              SELECT 1
+              FROM buffered_visits v
+              WHERE v.site_id = e.site_id
+                AND v.visit_id = e.visit_id
+            ) THEN 0
+            ELSE 1
+          END AS isOrphan
+        FROM buffered_custom_events e
+        WHERE e.dirty = 1
+          AND e.occurred_at <= ?
+          ${after ? "AND (e.occurred_at, e.created_at, e.event_id) > (?, ?, ?)" : ""}
+        ORDER BY e.occurred_at ASC, e.created_at ASC, e.event_id ASC
+        LIMIT ?
+      `,
+      ...(after
+        ? [
+            cutoffMs,
+            after.occurredAt,
+            after.createdAt,
+            after.eventId,
+            ORPHAN_CUSTOM_EVENT_SCAN_LIMIT + 1,
+          ]
+        : [cutoffMs, ORPHAN_CUSTOM_EVENT_SCAN_LIMIT + 1]),
+    );
+
+  const initialScanned = queryWindow(cursor);
+  const rawScanned =
+    initialScanned.length === 0 && cursor !== null
+      ? queryWindow(null)
+      : initialScanned;
+  const hasRowsBeyondWindow =
+    rawScanned.length > ORPHAN_CUSTOM_EVENT_SCAN_LIMIT;
+  const scanned = hasRowsBeyondWindow
+    ? rawScanned.slice(0, ORPHAN_CUSTOM_EVENT_SCAN_LIMIT)
+    : rawScanned;
+
+  const orphanCandidates = scanned.filter((row) => row.isOrphan === 1);
+  const rows = orphanCandidates.slice(0, D1_FLUSH_CUSTOM_EVENT_BATCH_SIZE);
+  const hasRemainingOrphansInWindow =
+    orphanCandidates.length > D1_FLUSH_CUSTOM_EVENT_BATCH_SIZE;
+
+  let nextCursor: OrphanScanCursor | null = null;
+  if (hasRowsBeyondWindow) {
+    const boundaryRow = hasRemainingOrphansInWindow
+      ? rows[rows.length - 1]
+      : scanned[scanned.length - 1];
+    if (boundaryRow) {
+      nextCursor = {
+        occurredAt: boundaryRow.occurredAt,
+        createdAt: boundaryRow.createdAt,
+        eventId: boundaryRow.eventId,
+      };
+    }
+  }
+  const hasMoreOrphanWork = hasRowsBeyondWindow || hasRemainingOrphansInWindow;
+
+  if (rows.length === 0) {
+    if (nextCursor !== null || cursor !== null) {
+      writeOrphanScanCursor(context, nextCursor);
+    }
+    return hasMoreOrphanWork;
+  }
 
   const orphanRows: Array<{
     eventId: string;
@@ -1190,19 +1351,25 @@ async function cleanupOrphanedCustomEvents(
     orphanRows.push(row);
   }
 
-  if (orphanRows.length === 0) return;
-  const conditions = orphanRows
-    .map(() => "(event_id = ? AND buffer_revision = ?)")
-    .join(" OR ");
-  const bindings = orphanRows.flatMap((row) => [
-    row.eventId,
-    row.bufferRevision ?? 0,
-  ]);
-  const deleted = context.sqlRun(
-    `DELETE FROM buffered_custom_events WHERE ${conditions}`,
-    ...bindings,
-  );
-  void deleted;
+  if (orphanRows.length > 0) {
+    const conditions = orphanRows
+      .map(() => "(event_id = ? AND buffer_revision = ?)")
+      .join(" OR ");
+    const bindings = orphanRows.flatMap((row) => [
+      row.eventId,
+      row.bufferRevision ?? 0,
+    ]);
+    const deleted = context.sqlRun(
+      `DELETE FROM buffered_custom_events WHERE ${conditions}`,
+      ...bindings,
+    );
+    void deleted;
+    context.observability?.warn("do.cleanup.orphan_custom_events_deleted");
+  }
+
+  if (nextCursor !== null || cursor !== null) {
+    writeOrphanScanCursor(context, nextCursor);
+  }
   void cutoffMs;
-  context.observability?.warn("do.cleanup.orphan_custom_events_deleted");
+  return hasMoreOrphanWork;
 }

@@ -1174,4 +1174,271 @@ describe("realtime client", () => {
       client.getRealtimeChannelState("site-release-before-mock").status,
     ).toBe("disconnected");
   });
+
+  it("preserves exact 30m totals, minute bucket decay, and omitted active visitors on truncated snapshots", async () => {
+    const client = await importClientWithEnv();
+    vi.stubGlobal("WebSocket", FakeSocket);
+    releases.push(client.acquireRealtimeChannel("site-truncated"));
+    const socket = sockets[0]!;
+    socket.open();
+    const now = Date.now();
+    const oldBucket = Math.floor((now - 29 * 60 * 1000) / 60_000) * 60_000;
+    const recentBucket = Math.floor((now - 10 * 60 * 1000) / 60_000) * 60_000;
+
+    socket.message(
+      realtimeMessage("snapshot", {
+        activeNow: 2,
+        visitorsLast30m: 4200,
+        viewsLast30m: 8500,
+        eventsTruncated: true,
+        snapshotWindowStartAt: now - 30 * 60 * 1000,
+        tailCutoffAt: now - 5 * 60 * 1000,
+        omittedViewBuckets: [
+          { bucketAt: oldBucket, views: 300 },
+          { bucketAt: recentBucket, views: 8199 },
+        ],
+        visits: [
+          {
+            visitId: "active-omitted",
+            visitorId: "visitor-omitted-active",
+            sessionId: "sess-omitted",
+            startedAt: now - 4 * 60 * 1000,
+            lastActivityAt: now - 1_000,
+            pathname: "/active",
+            hash: "",
+            title: "",
+            hostname: "example.com",
+            referrerUrl: "",
+            referrerHost: "",
+            country: "TW",
+            region: "",
+            regionCode: "",
+            city: "",
+            continent: "",
+            timezone: "",
+            organization: "",
+            browser: "Chrome",
+            osVersion: "",
+            deviceType: "desktop",
+            language: "zh-TW",
+          },
+        ],
+        events: [
+          {
+            id: "recent-1",
+            eventType: "visit",
+            eventAt: now - 1_000,
+            visitorId: "visitor-a",
+          },
+        ],
+      }),
+    );
+
+    expect(client.getRealtimeChannelState("site-truncated")).toMatchObject({
+      activeNow: 2,
+      visitorsLast30m: 4200,
+      viewsLast30m: 8500,
+    });
+
+    // Returning omitted visitor emits a new custom event: must NOT double-count visitorsLast30m.
+    socket.message(
+      realtimeMessage("event", {
+        id: "live-returning-custom",
+        eventType: "cta_click",
+        eventAt: now,
+        visitorId: "visitor-omitted-baseline",
+      }),
+    );
+    vi.advanceTimersByTime(80);
+    expect(client.getRealtimeChannelState("site-truncated")).toMatchObject({
+      activeNow: 3,
+      visitorsLast30m: 4200,
+      viewsLast30m: 8500,
+    });
+
+    // Advance 2 minutes: the 29-minute-old 300-view bucket expires naturally.
+    vi.advanceTimersByTime(2 * 60 * 1000);
+    const afterTwoMinutes = client.getRealtimeChannelState("site-truncated");
+    expect(afterTwoMinutes.viewsLast30m).toBe(8200);
+    expect(afterTwoMinutes.visitorsLast30m).toBeLessThan(4200);
+
+    // Live visibility:hidden event for the truncated active visit removes it from activeNow (3 -> 2).
+    socket.message(
+      realtimeMessage("event", {
+        id: "live-hide-omitted",
+        eventType: "visibility",
+        eventKind: "visibility",
+        visibilityState: "hidden",
+        eventAt: now + 2 * 60 * 1000,
+        visitId: "active-omitted",
+        visitorId: "visitor-omitted-active",
+      }),
+    );
+    vi.advanceTimersByTime(80);
+    expect(client.getRealtimeChannelState("site-truncated").activeNow).toBe(2);
+
+    // Advance past tailExpiresAt and all live events (> 30m from now + 2m).
+    vi.advanceTimersByTime(31 * 60 * 1000);
+    expect(client.getRealtimeChannelState("site-truncated")).toMatchObject({
+      visitorsLast30m: 0,
+      viewsLast30m: 0,
+      events: [],
+    });
+  });
+
+  it("does not suppress an open truncated visit when the same visitor closed an older visit", async () => {
+    const client = await importClientWithEnv();
+    vi.stubGlobal("WebSocket", FakeSocket);
+    releases.push(client.acquireRealtimeChannel("site-truncated-multi-tab"));
+    const socket = sockets[0]!;
+    socket.open();
+    const now = Date.now();
+
+    socket.message(
+      realtimeMessage("snapshot", {
+        activeNow: 1,
+        visitorsLast30m: 1,
+        viewsLast30m: 2,
+        eventsTruncated: true,
+        snapshotWindowStartAt: now - 30 * 60 * 1000,
+        tailCutoffAt: now - 10_000,
+        visits: [
+          {
+            visitId: "open-tab-2",
+            visitorId: "multi-tab-visitor",
+            sessionId: "sess-multi",
+            startedAt: now - 5_000,
+            lastActivityAt: now - 1_000,
+            pathname: "/tab2",
+            hash: "",
+            title: "",
+            hostname: "example.com",
+            referrerUrl: "",
+            referrerHost: "",
+            country: "TW",
+            region: "",
+            regionCode: "",
+            city: "",
+            continent: "",
+            timezone: "",
+            organization: "",
+            browser: "Chrome",
+            osVersion: "",
+            deviceType: "desktop",
+            language: "zh-TW",
+          },
+        ],
+        events: [
+          {
+            id: "leave:closed-tab-1",
+            eventType: "__presence_leave",
+            eventKind: "leave",
+            eventAt: now - 2_000,
+            visitId: "closed-tab-1",
+            visitorId: "multi-tab-visitor",
+          },
+        ],
+      }),
+    );
+
+    expect(
+      client.getRealtimeChannelState("site-truncated-multi-tab").activeNow,
+    ).toBe(1);
+
+    // Also keep another open truncated visit active even if the closed tab's leave is newer,
+    // and activate a visit whose retained pageview event started >5m ago but whose snapshot visit is active.
+    const releaseLongSession = client.acquireRealtimeChannel(
+      "site-truncated-old-start",
+    );
+    releases.push(releaseLongSession);
+    const longSocket = sockets.at(-1)!;
+    longSocket.open();
+    longSocket.message(
+      realtimeMessage("snapshot", {
+        activeNow: 2,
+        visitorsLast30m: 2,
+        viewsLast30m: 2,
+        eventsTruncated: true,
+        snapshotWindowStartAt: now - 30 * 60 * 1000,
+        tailCutoffAt: now - 10_000,
+        visits: [
+          {
+            visitId: "old-start-active",
+            visitorId: "long-session-visitor",
+            sessionId: "sess-long",
+            startedAt: now - 8 * 60 * 1000,
+            lastActivityAt: now - 30_000,
+            pathname: "/long",
+            hash: "",
+            title: "",
+            hostname: "example.com",
+            referrerUrl: "",
+            referrerHost: "",
+            country: "TW",
+            region: "",
+            regionCode: "",
+            city: "",
+            continent: "",
+            timezone: "",
+            organization: "",
+            browser: "Chrome",
+            osVersion: "",
+            deviceType: "desktop",
+            language: "zh-TW",
+          },
+          {
+            visitId: "tab-open-older-heartbeat",
+            visitorId: "multi-tab-newer-leave-visitor",
+            sessionId: "sess-tab2",
+            startedAt: now - 10_000,
+            lastActivityAt: now - 5_000,
+            pathname: "/open-tab",
+            hash: "",
+            title: "",
+            hostname: "example.com",
+            referrerUrl: "",
+            referrerHost: "",
+            country: "TW",
+            region: "",
+            regionCode: "",
+            city: "",
+            continent: "",
+            timezone: "",
+            organization: "",
+            browser: "Chrome",
+            osVersion: "",
+            deviceType: "desktop",
+            language: "zh-TW",
+          },
+        ],
+        events: [
+          {
+            id: "old-start-active",
+            eventType: "visit",
+            eventKind: "pageview",
+            eventAt: now - 8 * 60 * 1000,
+            visitId: "old-start-active",
+            visitorId: "long-session-visitor",
+          },
+          {
+            id: "leave:closed-tab-newer",
+            eventType: "__presence_leave",
+            eventKind: "leave",
+            eventAt: now - 1_000,
+            visitId: "closed-tab-newer",
+            visitorId: "multi-tab-newer-leave-visitor",
+          },
+        ],
+      }),
+    );
+
+    const longState = client.getRealtimeChannelState(
+      "site-truncated-old-start",
+    );
+    expect(longState.activeNow).toBe(2);
+    expect(
+      longState.visits.find((v) => v.visitId === "old-start-active")
+        ?.lastActivityAt,
+    ).toBe(now - 30_000);
+  });
 });

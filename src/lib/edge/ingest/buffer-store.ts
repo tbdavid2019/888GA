@@ -779,9 +779,10 @@ export async function updateOpenVisitActivity(
 
   // Most activity arrives while the visit is already dirty and its flush is
   // earlier than the lifecycle timeout.  In that state the scheduling keys do
-  // not change, so update only the non-indexed activity fields.  This avoids
-  // rewriting the due indexes for every custom event while preserving the
-  // exact latest activity timestamp and revision used by the flush CAS.
+  // not change, so update only activity/revision fields without rewriting the
+  // next_due_at or dirty flush_due_at scheduling indexes (only the open-visit
+  // partial activity index updates).  This preserves the exact latest activity
+  // timestamp and revision used by the flush CAS.
   const activityOnlyRows = context.sqlRun(
     `
       UPDATE buffered_visits

@@ -1264,4 +1264,53 @@ describe("collect route", () => {
     await expect(ctx.waitUntil.mock.calls[0]?.[0]).resolves.toBeUndefined();
     expect(console.log).not.toHaveBeenCalled();
   });
+
+  it("rejects bodies exceeding the 48 KiB limit even when Content-Length is omitted", async () => {
+    const chunkedStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("x".repeat(50 * 1024)));
+        controller.close();
+      },
+    });
+    const request = new Request("https://collector.test/collect", {
+      method: "POST",
+      headers: {
+        "cf-connecting-ip": "203.0.113.10",
+        "content-type": "application/json",
+      },
+      body: chunkedStream,
+      duplex: "half",
+    } as RequestInit);
+
+    const response = await handleCollectRequest(
+      request,
+      env as never,
+      ctx as never,
+      new URL(request.url),
+    );
+
+    expect(response.status).toBe(413);
+    expect(ctx.waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("rejects custom events using the reserved internal presence-leave event name", async () => {
+    const request = makeRuntimeRequest({
+      origin: "https://example.com",
+      body: await makePayload({
+        kind: "custom_event",
+        eventName: "__presence_leave",
+        eventData: { ok: true },
+      }),
+    });
+
+    const response = await handleCollectRequest(
+      request,
+      env as never,
+      ctx as never,
+      new URL(request.url),
+    );
+
+    expect(response.status).toBe(204);
+    expect(ctx.waitUntil).not.toHaveBeenCalled();
+  });
 });

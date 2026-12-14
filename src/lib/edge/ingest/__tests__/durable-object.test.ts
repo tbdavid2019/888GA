@@ -3175,12 +3175,22 @@ describe("IngestDurableObject", () => {
         isHidden ? "hidden_timeout" : "pagehide",
       );
     }
+    for (let i = 0; i < 20; i += 1) {
+      insertBufferedCustomEvent(ctx.sql, {
+        event_id: `plan-event-${i}`,
+        visit_id: `plan-visit-${i % 10}`,
+        occurred_at: NOW - 10_000 + i,
+        dirty: i < 10 ? 1 : 0,
+        last_flush_error: i < 5 ? "waiting_for_visit" : null,
+      });
+    }
     ctx.sql.db.exec("ANALYZE");
 
     const checkPlan = (
       query: string,
       bindings: Array<string | number>,
       expectedIndex: string,
+      forbiddenDetail?: string,
     ) => {
       const detail = localRows<{ detail: string }>(
         ctx.sql,
@@ -3190,22 +3200,38 @@ describe("IngestDurableObject", () => {
         .map((row) => row.detail)
         .join(" ");
       expect(detail).toContain(expectedIndex);
+      if (forbiddenDetail) {
+        expect(detail).not.toContain(forbiddenDetail);
+      }
     };
 
     checkPlan(
-      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at <= ? LIMIT 200",
-      [NOW],
+      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at >= ? ORDER BY last_activity_at DESC, started_at DESC",
+      [NOW - 60_000],
       "idx_buffered_visits_open_last_activity",
     );
     checkPlan(
-      "SELECT visit_id FROM buffered_visits WHERE status = 'hidden_pending' AND hidden_at IS NULL AND last_activity_at <= ? LIMIT 200",
+      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at <= ? ORDER BY last_activity_at ASC, started_at ASC, visit_id ASC LIMIT 200",
+      [NOW],
+      "idx_buffered_visits_open_last_activity",
+      "USE TEMP B-TREE",
+    );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE status = 'hidden_pending' AND hidden_at IS NULL AND last_activity_at <= ? ORDER BY last_activity_at ASC, started_at ASC, visit_id ASC LIMIT 200",
       [NOW],
       "idx_buffered_visits_hidden_null_activity",
+      "USE TEMP B-TREE",
     );
     checkPlan(
       "SELECT visit_id FROM buffered_visits WHERE status = 'hidden_pending' AND hidden_at IS NOT NULL AND hidden_at <= ? LIMIT 200",
       [NOW],
       "idx_buffered_visits_hidden_due",
+    );
+    checkPlan(
+      "SELECT visit_id, buffer_revision FROM buffered_visits WHERE dirty = 0 AND status = 'timeout' AND COALESCE(finalized_at, ended_at, started_at) >= ? ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC LIMIT 20",
+      [-9007199254740991],
+      "idx_buffered_visits_clean_timeout",
+      "USE TEMP B-TREE",
     );
     checkPlan(
       "SELECT COALESCE(finalized_at, ended_at, started_at) FROM buffered_visits WHERE dirty = 0 AND status NOT IN ('open', 'hidden_pending', 'timeout') AND COALESCE(duration_source, '') != 'hidden' AND COALESCE(exit_reason, '') != 'hidden_timeout' AND COALESCE(finalized_at, ended_at, started_at) >= ? ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC LIMIT 1",
@@ -3218,24 +3244,44 @@ describe("IngestDurableObject", () => {
       "idx_buffered_visits_clean_hidden",
     );
     checkPlan(
-      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at >= ? ORDER BY last_activity_at DESC",
-      [NOW - 60_000],
-      "idx_buffered_visits_open_last_activity",
-    );
-    checkPlan(
-      "SELECT visit_id, pathname FROM buffered_visits WHERE started_at BETWEEN ? AND ?",
+      "SELECT visit_id, pathname FROM buffered_visits WHERE started_at BETWEEN ? AND ? ORDER BY started_at DESC LIMIT 100",
       [NOW - 9_980, NOW - 9_970],
       "idx_buffered_visits_window_started",
+      "USE TEMP B-TREE FOR ORDER BY",
     );
     checkPlan(
-      "SELECT visit_id, pathname FROM buffered_visits WHERE status NOT IN ('open', 'hidden_pending') AND ended_at IS NOT NULL AND ended_at BETWEEN ? AND ?",
+      "SELECT visit_id, pathname FROM buffered_visits WHERE status NOT IN ('open', 'hidden_pending') AND ended_at IS NOT NULL AND ended_at BETWEEN ? AND ? ORDER BY ended_at DESC LIMIT 100",
       [NOW - 8_980, NOW - 8_970],
       "idx_buffered_visits_closed_ended",
+      "USE TEMP B-TREE FOR ORDER BY",
     );
     checkPlan(
       "SELECT visit_id FROM buffered_visits WHERE site_id = ? AND session_id = ? AND started_at < ? ORDER BY started_at DESC, visit_id DESC LIMIT 1",
       ["site-1", "session-1", NOW],
       "idx_buffered_visits_session_started",
+    );
+    checkPlan(
+      "SELECT event_id FROM buffered_custom_events WHERE site_id = ? AND visit_id = ? ORDER BY occurred_at ASC, created_at ASC",
+      ["site-1", "plan-visit-1"],
+      "idx_buffered_custom_events_visit_occurred",
+      "USE TEMP B-TREE FOR ORDER BY",
+    );
+    checkPlan(
+      "UPDATE buffered_custom_events SET flush_attempts = 0 WHERE site_id = ? AND visit_id = ? AND dirty = 1 AND last_flush_error = 'waiting_for_visit'",
+      ["site-1", "plan-visit-1"],
+      "idx_buffered_custom_events_waiting_visit",
+    );
+    checkPlan(
+      "SELECT event_id FROM buffered_custom_events WHERE dirty = 1 AND occurred_at <= ? ORDER BY occurred_at ASC, created_at ASC, event_id ASC LIMIT 100",
+      [NOW],
+      "idx_buffered_custom_events_orphan_due",
+      "USE TEMP B-TREE FOR ORDER BY",
+    );
+    checkPlan(
+      "SELECT event_id FROM buffered_custom_events WHERE dirty = 1 AND occurred_at <= ? AND (occurred_at, created_at, event_id) > (?, ?, ?) ORDER BY occurred_at ASC, created_at ASC, event_id ASC LIMIT 100",
+      [NOW, NOW - 5_000, 1, "plan-event-0"],
+      "idx_buffered_custom_events_orphan_due",
+      "USE TEMP B-TREE FOR ORDER BY",
     );
     checkPlan(
       "DELETE FROM buffered_custom_events WHERE dirty = 0 AND occurred_at < ?",
@@ -3244,13 +3290,238 @@ describe("IngestDurableObject", () => {
     );
 
     // Exercise timeout/normal/hidden cleanup selection across batch cap (20 rows)
-    vi.setSystemTime(NOW + 2 * 60 * 60 * 1000);
+    vi.setSystemTime(NOW + 13 * 60 * 60 * 1000);
     await ctx.object.alarm();
     const remainingCount = localRows<{ c: number }>(
       ctx.sql,
       "SELECT COUNT(*) AS c FROM buffered_visits",
     )[0]!.c;
     expect(remainingCount).toBe(40);
+  });
+
+  it("cleans older normal and hidden visits fairly without starvation when >20 clean timeout rows exist", async () => {
+    const ctx = createTestDo();
+    for (let i = 0; i < 25; i += 1) {
+      insertBufferedVisit(ctx.sql, {
+        visit_id: `clean-timeout-${i}`,
+        session_id: `session-timeout-${i}`,
+        status: "timeout",
+        started_at: NOW - 5_000 + i,
+        ended_at: NOW - 4_000 + i,
+        finalized_at: NOW - 4_000 + i,
+        dirty: 0,
+      });
+    }
+    insertBufferedVisit(ctx.sql, {
+      visit_id: "oldest-normal",
+      session_id: "session-normal",
+      status: "complete",
+      started_at: NOW - 50_000,
+      ended_at: NOW - 49_000,
+      finalized_at: NOW - 49_000,
+      duration_source: "server",
+      exit_reason: "pagehide",
+      dirty: 0,
+    });
+    insertBufferedVisit(ctx.sql, {
+      visit_id: "oldest-hidden",
+      session_id: "session-hidden",
+      status: "complete",
+      started_at: NOW - 60_000,
+      ended_at: NOW - 59_000,
+      finalized_at: NOW - 59_000,
+      duration_source: "hidden",
+      exit_reason: "hidden_timeout",
+      dirty: 0,
+    });
+
+    vi.setSystemTime(NOW + 13 * 60 * 60 * 1000);
+    await ctx.object.alarm();
+
+    const remainingIds = new Set(
+      localRows<{ visit_id: string }>(
+        ctx.sql,
+        "SELECT visit_id FROM buffered_visits",
+      ).map((row) => row.visit_id),
+    );
+    expect(remainingIds.size).toBe(7);
+    expect(remainingIds.has("oldest-normal")).toBe(false);
+    expect(remainingIds.has("oldest-hidden")).toBe(false);
+  });
+
+  it("hydrates previousVisit continuity on bounded /snapshot realtime queries", async () => {
+    const ctx = createTestDo();
+    await postIngest(
+      ctx.object,
+      envelope({
+        visitId: "seq-visit-1",
+        visitorId: "seq-visitor-1",
+        startedAt: NOW - 20_000,
+        timestamp: NOW - 20_000,
+        pathname: "/first",
+      }),
+    );
+    await postIngest(
+      ctx.object,
+      envelope({
+        visitId: "seq-visit-2",
+        visitorId: "seq-visitor-1",
+        startedAt: NOW - 10_000,
+        timestamp: NOW - 10_000,
+        pathname: "/second",
+      }),
+    );
+    await postIngest(
+      ctx.object,
+      envelope({
+        kind: "custom_event",
+        visitId: "seq-visit-2",
+        eventId: "seq-ev-2",
+        eventName: "cta_click",
+        eventData: { label: "buy" },
+        timestamp: NOW - 5_000,
+      }),
+    );
+
+    const snapshot = await ctx.object.fetch(
+      new Request(
+        `https://ingest.internal/snapshot?from=${NOW - 30_000}&to=${NOW}&limit=2`,
+      ),
+    );
+    const body = (await snapshot.json()) as {
+      ok: boolean;
+      events: Array<Record<string, unknown>>;
+    };
+    expect(body.ok).toBe(true);
+    expect(body.events).toHaveLength(2);
+    expect(body.events[0]).toMatchObject({
+      id: "seq-ev-2",
+      visitId: "seq-visit-2",
+      previousVisitId: "seq-visit-1",
+      previousVisitStartedAt: NOW - 20_000,
+    });
+    expect(body.events[1]).toMatchObject({
+      id: "seq-visit-2",
+      visitId: "seq-visit-2",
+      previousVisitId: "seq-visit-1",
+      previousVisitStartedAt: NOW - 20_000,
+    });
+  });
+
+  it("advances orphan custom event cleanup cursor past 100+ attached dirty events without starvation", async () => {
+    const ctx = createTestDo();
+    insertBufferedVisit(ctx.sql, {
+      visit_id: "attached-parent-visit",
+      session_id: "attached-parent-session",
+      status: "open",
+      started_at: NOW - 13 * 60 * 60 * 1000,
+      last_activity_at: NOW,
+      dirty: 1,
+    });
+    const futureRetry = NOW + 24 * 60 * 60 * 1000;
+    for (let i = 0; i < 110; i += 1) {
+      insertBufferedCustomEvent(ctx.sql, {
+        event_id: `attached-event-${String(i).padStart(3, "0")}`,
+        visit_id: "attached-parent-visit",
+        occurred_at: NOW - 13 * 60 * 60 * 1000 + i,
+        dirty: 1,
+        next_due_at: futureRetry,
+        flush_due_at: futureRetry,
+      });
+    }
+    for (let i = 0; i < 2; i += 1) {
+      insertBufferedCustomEvent(ctx.sql, {
+        event_id: `tail-orphan-${i}`,
+        visit_id: `missing-visit-${i}`,
+        occurred_at: NOW - 13 * 60 * 60 * 1000 + 500 + i,
+        dirty: 1,
+        next_due_at: futureRetry,
+        flush_due_at: futureRetry,
+      });
+    }
+
+    await ctx.object.alarm();
+    expect(ctx.getAlarmAt()).toBe(NOW + 60_000);
+    expect(
+      localRows<{ c: number }>(
+        ctx.sql,
+        "SELECT COUNT(*) AS c FROM buffered_custom_events WHERE event_id LIKE 'tail-orphan-%'",
+      )[0]?.c,
+    ).toBe(2);
+
+    vi.setSystemTime(NOW + 60_000);
+    await ctx.object.alarm();
+    expect(
+      localRows<{ c: number }>(
+        ctx.sql,
+        "SELECT COUNT(*) AS c FROM buffered_custom_events WHERE event_id LIKE 'tail-orphan-%'",
+      )[0]?.c,
+    ).toBe(0);
+    expect(
+      localRows<{ metadata_text: string | null }>(
+        ctx.sql,
+        "SELECT metadata_text FROM ingest_schema_metadata WHERE metadata_key = 'orphan_custom_event_cursor'",
+      )[0]?.metadata_text,
+    ).toBeNull();
+  });
+
+  it("schedules follow-up alarms for 11-99 partial orphan batches and stops cleanly at exact 100 attached rows", async () => {
+    const partialCtx = createTestDo();
+    const futureRetry = NOW + 24 * 60 * 60 * 1000;
+    for (let i = 0; i < 15; i += 1) {
+      insertBufferedCustomEvent(partialCtx.sql, {
+        event_id: `partial-orphan-${i}`,
+        visit_id: `missing-partial-${i}`,
+        occurred_at: NOW - 13 * 60 * 60 * 1000 + i,
+        dirty: 1,
+        next_due_at: futureRetry,
+        flush_due_at: futureRetry,
+      });
+    }
+
+    await partialCtx.object.alarm();
+    expect(
+      localRows<{ c: number }>(
+        partialCtx.sql,
+        "SELECT COUNT(*) AS c FROM buffered_custom_events",
+      )[0]?.c,
+    ).toBe(5);
+    expect(partialCtx.getAlarmAt()).toBe(NOW + 60_000);
+
+    vi.setSystemTime(NOW + 60_000);
+    await partialCtx.object.alarm();
+    expect(
+      localRows<{ c: number }>(
+        partialCtx.sql,
+        "SELECT COUNT(*) AS c FROM buffered_custom_events",
+      )[0]?.c,
+    ).toBe(0);
+
+    // Exact 100 attached rows with 0 orphans must NOT schedule an extra wrap-around alarm.
+    vi.setSystemTime(NOW);
+    const exactCtx = createTestDo();
+    insertBufferedVisit(exactCtx.sql, {
+      visit_id: "exact-attached-visit",
+      session_id: "exact-attached-session",
+      status: "open",
+      started_at: NOW - 13 * 60 * 60 * 1000,
+      last_activity_at: NOW,
+      dirty: 0,
+      next_due_at: NOW + 12 * 60 * 60 * 1000,
+      flush_due_at: null,
+    });
+    for (let i = 0; i < 100; i += 1) {
+      insertBufferedCustomEvent(exactCtx.sql, {
+        event_id: `exact-attached-${i}`,
+        visit_id: "exact-attached-visit",
+        occurred_at: NOW - 13 * 60 * 60 * 1000 + i,
+        dirty: 1,
+        next_due_at: futureRetry,
+        flush_due_at: futureRetry,
+      });
+    }
+    await exactCtx.object.alarm();
+    expect(exactCtx.getAlarmAt()).toBe(NOW + 12 * 60 * 60 * 1000);
   });
 
   it("reschedules alarms when dirty custom events remain after the alarm flush budget", async () => {

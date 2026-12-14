@@ -6,6 +6,7 @@ import type {
   RealtimeEvent,
   RealtimeEventKind,
   RealtimeSnapshot,
+  RealtimeViewBucket,
   RealtimeVisit,
   RealtimeVisitorPoint,
 } from "@/lib/realtime/types";
@@ -27,6 +28,15 @@ const SOCKET_STATE = {
   OPEN: 1,
 } as const;
 const USE_REALTIME_MOCK = import.meta.env.VITE_DEMO_MODE === "1";
+const REALTIME_BUCKET_MS = 60_000;
+interface SnapshotSummary {
+  omittedViewBuckets: RealtimeViewBucket[];
+  serverVisitorsLast30m: number | null;
+  tailWindowStartAt: number;
+  tailCutoffAt: number;
+  tailExpiresAt: number;
+  truncatedActiveVisits: RealtimeVisit[];
+}
 interface ChannelContext {
   siteId: string;
   refCount: number;
@@ -38,6 +48,7 @@ interface ChannelContext {
   reconnectFailures: number;
   state: RealtimeChannelState;
   snapshot: RealtimeChannelState;
+  snapshotSummary: SnapshotSummary | null;
   subscribers: Set<() => void>;
   pendingEvents: RealtimeEvent[];
   eventFlushTimer: ReturnType<typeof setTimeout> | null;
@@ -127,6 +138,7 @@ function getOrCreateChannel(siteId: string): ChannelContext {
     reconnectFailures: 0,
     state: createIdleRealtimeChannelState(),
     snapshot: EMPTY_REALTIME_CHANNEL_STATE,
+    snapshotSummary: null,
     subscribers: new Set(),
     pendingEvents: [],
     eventFlushTimer: null,
@@ -327,7 +339,41 @@ function applySnapshot(channel: ChannelContext, payload: unknown): void {
   const now = Date.now();
   const snapshotEvents = resolveSnapshotEvents(snapshot);
 
-  channel.state.events = sortAndPruneEvents(snapshotEvents, now);
+  const nextEvents = sortAndPruneEvents(snapshotEvents, now);
+  if (snapshot.eventsTruncated) {
+    const windowStartAt =
+      snapshot.snapshotWindowStartAt ?? Math.max(0, now - RECORD_WINDOW_MS);
+    const tailCutoffAt = Math.max(windowStartAt, snapshot.tailCutoffAt ?? now);
+    const oldestBucketMs =
+      Math.floor(windowStartAt / REALTIME_BUCKET_MS) * REALTIME_BUCKET_MS;
+    const omittedViewBuckets =
+      snapshot.omittedViewBuckets && snapshot.omittedViewBuckets.length > 0
+        ? snapshot.omittedViewBuckets
+        : snapshot.viewsLast30m !== null && snapshot.viewsLast30m !== undefined
+          ? [
+              {
+                bucketAt: oldestBucketMs,
+                views: Math.max(
+                  0,
+                  snapshot.viewsLast30m -
+                    buildDerivedState(nextEvents, now).viewsLast30m,
+                ),
+              },
+            ]
+          : [];
+    channel.snapshotSummary = {
+      omittedViewBuckets,
+      serverVisitorsLast30m: snapshot.visitorsLast30m ?? null,
+      tailWindowStartAt: windowStartAt,
+      tailCutoffAt,
+      tailExpiresAt: tailCutoffAt + RECORD_WINDOW_MS,
+      truncatedActiveVisits: snapshot.visits,
+    };
+  } else {
+    channel.snapshotSummary = null;
+  }
+
+  channel.state.events = nextEvents;
   channel.state.snapshotActiveNow = snapshot.activeNow;
   recomputeDerivedState(channel, now);
 }
@@ -354,17 +400,70 @@ function flushPendingEvents(channel: ChannelContext): void {
   recomputeDerivedState(channel, Date.now());
   publishChannelState(channel);
 }
-function pruneExpiredChannelState(channel: ChannelContext): void {
-  const events = sortAndPruneEvents(channel.state.events, Date.now());
-  if (events === channel.state.events) return;
+function applyDerivedChannelState(
+  channel: ChannelContext,
+  events: RealtimeEvent[],
+  now: number,
+): void {
+  if (channel.snapshotSummary && now >= channel.snapshotSummary.tailExpiresAt) {
+    channel.snapshotSummary = null;
+  }
+
+  const summary = channel.snapshotSummary;
+  const derived = buildDerivedState(
+    events,
+    now,
+    summary?.truncatedActiveVisits,
+  );
+
+  let viewsLast30m = derived.viewsLast30m;
+  let visitorsLast30m = derived.visitorsLast30m;
+  if (summary) {
+    const viewCutoffBucket =
+      Math.floor((now - RECORD_WINDOW_MS) / REALTIME_BUCKET_MS) *
+      REALTIME_BUCKET_MS;
+    for (const bucket of summary.omittedViewBuckets) {
+      if (bucket.bucketAt >= viewCutoffBucket && bucket.views > 0) {
+        viewsLast30m += bucket.views;
+      }
+    }
+
+    if (summary.serverVisitorsLast30m !== null) {
+      const tailDurationMs = Math.max(
+        1,
+        summary.tailCutoffAt - summary.tailWindowStartAt,
+      );
+      const remainingTailRatio = Math.max(
+        0,
+        Math.min(1, (summary.tailExpiresAt - now) / tailDurationMs),
+      );
+      const decayedFloorVisitors = Math.round(
+        summary.serverVisitorsLast30m * remainingTailRatio,
+      );
+      visitorsLast30m = Math.max(visitorsLast30m, decayedFloorVisitors);
+    }
+    visitorsLast30m = Math.max(visitorsLast30m, derived.activeNow);
+  }
 
   channel.state.events = events;
-  const derived = buildDerivedState(events, Date.now());
   channel.state.activeNow = derived.activeNow;
-  channel.state.visitorsLast30m = derived.visitorsLast30m;
-  channel.state.viewsLast30m = derived.viewsLast30m;
+  channel.state.visitorsLast30m = visitorsLast30m;
+  channel.state.viewsLast30m = viewsLast30m;
   channel.state.points = derived.points;
   channel.state.visits = derived.visits;
+}
+function pruneExpiredChannelState(channel: ChannelContext): void {
+  const now = Date.now();
+  const events = sortAndPruneEvents(channel.state.events, now);
+  const summary = channel.snapshotSummary;
+  const summaryNeedsUpdate =
+    summary !== null &&
+    (now >= summary.tailExpiresAt ||
+      summary.omittedViewBuckets.length > 0 ||
+      summary.serverVisitorsLast30m !== null);
+  if (events === channel.state.events && !summaryNeedsUpdate) return;
+
+  applyDerivedChannelState(channel, events, now);
   publishChannelState(channel);
 }
 function recomputeDerivedState(
@@ -372,14 +471,7 @@ function recomputeDerivedState(
   now = Date.now(),
 ): void {
   const events = sortAndPruneEvents(channel.state.events, now);
-  const derived = buildDerivedState(events, now);
-
-  channel.state.events = events;
-  channel.state.activeNow = derived.activeNow;
-  channel.state.visitorsLast30m = derived.visitorsLast30m;
-  channel.state.viewsLast30m = derived.viewsLast30m;
-  channel.state.points = derived.points;
-  channel.state.visits = derived.visits;
+  applyDerivedChannelState(channel, events, now);
 }
 function setChannelStatus(
   channel: ChannelContext,
@@ -419,57 +511,65 @@ function cloneState(
     visits: copyCollections ? [...state.visits] : state.visits,
   };
 }
+function visitToRealtimeEvent(visit: RealtimeVisit, id: string): RealtimeEvent {
+  return {
+    id,
+    eventType: "visit",
+    eventKind: "pageview",
+    eventAt: visit.lastActivityAt,
+    visitId: visit.visitId,
+    sessionId: visit.sessionId,
+    pathname: visit.pathname,
+    hash: visit.hash,
+    title: visit.title,
+    hostname: visit.hostname,
+    referrerUrl: visit.referrerUrl,
+    referrerHost: visit.referrerHost,
+    visitorId: visit.visitorId,
+    country: visit.country,
+    region: visit.region,
+    regionCode: visit.regionCode,
+    city: visit.city,
+    continent: visit.continent,
+    timezone: visit.timezone,
+    organization: visit.organization,
+    siteId: visit.siteId,
+    queryString: visit.queryString,
+    utmSource: visit.utmSource,
+    utmMedium: visit.utmMedium,
+    utmCampaign: visit.utmCampaign,
+    utmTerm: visit.utmTerm,
+    utmContent: visit.utmContent,
+    userId: visit.userId,
+    userName: visit.userName,
+    isEU: visit.isEU,
+    postalCode: visit.postalCode,
+    metroCode: visit.metroCode,
+    browserVersion: visit.browserVersion,
+    os: visit.os,
+    browser: visit.browser,
+    osVersion: visit.osVersion,
+    deviceType: visit.deviceType,
+    language: visit.language,
+    screenSize: visit.screenSize,
+    screenWidth: visit.screenWidth,
+    screenHeight: visit.screenHeight,
+    latitude: visit.latitude,
+    longitude: visit.longitude,
+  };
+}
 function resolveSnapshotEvents(snapshot: RealtimeSnapshot): RealtimeEvent[] {
   if (snapshot.events.length > 0) {
     return snapshot.events;
   }
 
   if (snapshot.visits.length > 0) {
-    return snapshot.visits.map((visit) => ({
-      id: `snapshot:${visit.visitId}:${visit.lastActivityAt}`,
-      eventType: "visit",
-      eventKind: "pageview",
-      eventAt: visit.lastActivityAt,
-      visitId: visit.visitId,
-      sessionId: visit.sessionId,
-      pathname: visit.pathname,
-      hash: visit.hash,
-      title: visit.title,
-      hostname: visit.hostname,
-      referrerUrl: visit.referrerUrl,
-      referrerHost: visit.referrerHost,
-      visitorId: visit.visitorId,
-      country: visit.country,
-      region: visit.region,
-      regionCode: visit.regionCode,
-      city: visit.city,
-      continent: visit.continent,
-      timezone: visit.timezone,
-      organization: visit.organization,
-      siteId: visit.siteId,
-      queryString: visit.queryString,
-      utmSource: visit.utmSource,
-      utmMedium: visit.utmMedium,
-      utmCampaign: visit.utmCampaign,
-      utmTerm: visit.utmTerm,
-      utmContent: visit.utmContent,
-      userId: visit.userId,
-      userName: visit.userName,
-      isEU: visit.isEU,
-      postalCode: visit.postalCode,
-      metroCode: visit.metroCode,
-      browserVersion: visit.browserVersion,
-      os: visit.os,
-      browser: visit.browser,
-      osVersion: visit.osVersion,
-      deviceType: visit.deviceType,
-      language: visit.language,
-      screenSize: visit.screenSize,
-      screenWidth: visit.screenWidth,
-      screenHeight: visit.screenHeight,
-      latitude: visit.latitude,
-      longitude: visit.longitude,
-    }));
+    return snapshot.visits.map((visit) =>
+      visitToRealtimeEvent(
+        visit,
+        `snapshot:${visit.visitId}:${visit.lastActivityAt}`,
+      ),
+    );
   }
 
   return snapshot.points.map((point) => ({
@@ -505,13 +605,18 @@ function resolveSnapshotEvents(snapshot: RealtimeSnapshot): RealtimeEvent[] {
 function buildDerivedState(
   events: RealtimeEvent[],
   now: number,
+  truncatedActiveVisits?: RealtimeVisit[],
 ): Pick<
   RealtimeChannelState,
   "activeNow" | "visitorsLast30m" | "viewsLast30m" | "points" | "visits"
 > {
   const activeCutoff = now - ACTIVE_WINDOW_MS;
   const latestVisitorEvents = new Map<string, RealtimeEvent>();
-  const latestVisitVisibility = new Map<string, "hidden" | "visible">();
+  const latestVisitVisibility = new Map<
+    string,
+    { state: "hidden" | "visible"; eventAt: number }
+  >();
+  const latestVisitLeaveAt = new Map<string, number>();
   const visitsById = new Map<string, RealtimeVisit>();
   const identityPatches = new Map<
     string,
@@ -525,10 +630,10 @@ function buildDerivedState(
       event.eventKind ?? normalizeRealtimeEventKind(undefined, event.eventType);
     if (eventKind === "visibility") {
       if (event.visitId && !latestVisitVisibility.has(event.visitId)) {
-        latestVisitVisibility.set(
-          event.visitId,
-          event.visibilityState === "visible" ? "visible" : "hidden",
-        );
+        latestVisitVisibility.set(event.visitId, {
+          state: event.visibilityState === "visible" ? "visible" : "hidden",
+          eventAt: event.eventAt,
+        });
       }
       continue;
     }
@@ -540,6 +645,12 @@ function buildDerivedState(
         });
       }
       continue;
+    }
+    if (event.visitId && event.eventType === PRESENCE_LEAVE_EVENT) {
+      const prevLeaveAt = latestVisitLeaveAt.get(event.visitId) ?? -Infinity;
+      if (event.eventAt > prevLeaveAt) {
+        latestVisitLeaveAt.set(event.visitId, event.eventAt);
+      }
     }
     upsertRecentVisit(visitsById, event);
     if (event.visitorId) {
@@ -553,13 +664,73 @@ function buildDerivedState(
       !event.visitorId ||
       event.eventAt < activeCutoff ||
       event.status === "hidden_pending" ||
-      latestVisitVisibility.get(event.visitId) === "hidden"
+      latestVisitVisibility.get(event.visitId)?.state === "hidden"
     ) {
       continue;
     }
     const existing = latestVisitorEvents.get(event.visitorId);
     if (!existing || compareRealtimeEventsDesc(event, existing) < 0) {
       latestVisitorEvents.set(event.visitorId, event);
+    }
+  }
+
+  if (truncatedActiveVisits && truncatedActiveVisits.length > 0) {
+    for (const visit of truncatedActiveVisits) {
+      if (visit.lastActivityAt < activeCutoff) continue;
+      const existingVisit = visitsById.get(visit.visitId);
+      const visibility = latestVisitVisibility.get(visit.visitId);
+      const leaveAt = latestVisitLeaveAt.get(visit.visitId);
+      const isHidden =
+        visibility?.state === "hidden" &&
+        visibility.eventAt >= visit.lastActivityAt;
+      const isLeftByVisit =
+        leaveAt !== undefined && leaveAt >= visit.lastActivityAt;
+
+      if (
+        !existingVisit ||
+        existingVisit.lastActivityAt < visit.lastActivityAt
+      ) {
+        visitsById.set(visit.visitId, {
+          ...existingVisit,
+          ...visit,
+          userId: visit.userId || existingVisit?.userId,
+          userName: visit.userName || existingVisit?.userName,
+          ...(isLeftByVisit ? { endedAt: leaveAt } : {}),
+        });
+      }
+
+      if (isHidden || isLeftByVisit) {
+        continue;
+      }
+
+      const existing = visit.visitorId
+        ? latestVisitorEvents.get(visit.visitorId)
+        : undefined;
+      if (
+        existing &&
+        !existing.visitId &&
+        existing.eventType === PRESENCE_LEAVE_EVENT &&
+        existing.eventAt >= visit.lastActivityAt
+      ) {
+        continue;
+      }
+      if (!visit.visitorId) continue;
+      const syntheticEvent = visitToRealtimeEvent(
+        visit,
+        `active-visit:${visit.visitId}`,
+      );
+      const isOtherVisitLeave =
+        existing !== undefined &&
+        existing.eventType === PRESENCE_LEAVE_EVENT &&
+        Boolean(existing.visitId) &&
+        existing.visitId !== visit.visitId;
+      if (
+        !existing ||
+        isOtherVisitLeave ||
+        compareRealtimeEventsDesc(syntheticEvent, existing) < 0
+      ) {
+        latestVisitorEvents.set(visit.visitorId, syntheticEvent);
+      }
     }
   }
 
@@ -970,8 +1141,69 @@ function normalizeRealtimeSnapshot(payload: unknown): RealtimeSnapshot {
     Number.isFinite(activeNowRaw) && activeNowRaw >= 0
       ? Math.floor(activeNowRaw)
       : null;
+  const visitorsLast30mRaw = Number(record.visitorsLast30m);
+  const visitorsLast30m =
+    record.visitorsLast30m !== null &&
+    record.visitorsLast30m !== undefined &&
+    Number.isFinite(visitorsLast30mRaw) &&
+    visitorsLast30mRaw >= 0
+      ? Math.floor(visitorsLast30mRaw)
+      : null;
+  const viewsLast30mRaw = Number(record.viewsLast30m);
+  const viewsLast30m =
+    record.viewsLast30m !== null &&
+    record.viewsLast30m !== undefined &&
+    Number.isFinite(viewsLast30mRaw) &&
+    viewsLast30mRaw >= 0
+      ? Math.floor(viewsLast30mRaw)
+      : null;
+  const eventsTruncated = record.eventsTruncated === true;
+  const omittedViewBuckets: RealtimeViewBucket[] = Array.isArray(
+    record.omittedViewBuckets,
+  )
+    ? record.omittedViewBuckets
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(item) && typeof item === "object",
+        )
+        .map((item) => ({
+          bucketAt: Number(item.bucketAt),
+          views: Number(item.views),
+        }))
+        .filter(
+          (item) =>
+            Number.isFinite(item.bucketAt) &&
+            Number.isFinite(item.views) &&
+            item.views > 0,
+        )
+    : [];
+  const tailCutoffAtRaw = Number(record.tailCutoffAt);
+  const tailCutoffAt =
+    record.tailCutoffAt !== null &&
+    record.tailCutoffAt !== undefined &&
+    Number.isFinite(tailCutoffAtRaw)
+      ? tailCutoffAtRaw
+      : null;
+  const snapshotWindowStartAtRaw = Number(record.snapshotWindowStartAt);
+  const snapshotWindowStartAt =
+    record.snapshotWindowStartAt !== null &&
+    record.snapshotWindowStartAt !== undefined &&
+    Number.isFinite(snapshotWindowStartAtRaw)
+      ? snapshotWindowStartAtRaw
+      : null;
 
-  return { activeNow, events, points, visits };
+  return {
+    activeNow,
+    visitorsLast30m,
+    viewsLast30m,
+    eventsTruncated,
+    omittedViewBuckets,
+    tailCutoffAt,
+    snapshotWindowStartAt,
+    events,
+    points,
+    visits,
+  };
 }
 function normalizeRealtimePoint(payload: unknown): RealtimeVisitorPoint | null {
   if (!payload || typeof payload !== "object") return null;

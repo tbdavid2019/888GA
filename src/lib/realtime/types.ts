@@ -12,8 +12,19 @@ export type RealtimeEventKind = RealtimeEntityEventKind;
 export type RealtimeEvent = RealtimeEntityEvent;
 export type RealtimeVisit = RealtimeEntityVisit;
 
+export interface RealtimeViewBucket {
+  bucketAt: number;
+  views: number;
+}
+
 export type RealtimeSnapshot = Omit<RealtimeEntitySnapshotData, "activeNow"> & {
   activeNow: number | null;
+  visitorsLast30m?: number | null;
+  viewsLast30m?: number | null;
+  eventsTruncated?: boolean;
+  omittedViewBuckets?: RealtimeViewBucket[];
+  tailCutoffAt?: number | null;
+  snapshotWindowStartAt?: number | null;
   points: RealtimeVisitorPoint[];
 };
 
