@@ -1,24 +1,19 @@
 import { useEffect, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Field, FieldLabel } from "@insightflare/ui/field";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Field, FieldLabel } from "@888ga/ui/field";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { PageHeading } from "@888ga/ui/page-heading";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiMailSendLine, RiRefreshLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";

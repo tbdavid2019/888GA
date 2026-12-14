@@ -9,7 +9,7 @@ import {
   type FunnelVisualizationReadyStep,
   type FunnelVisualizationStepDefinition,
   type FunnelVisualizationSummary,
-} from "@insightflare/product-ui/funnel";
+} from "@888ga/product-ui/funnel";
 
 import { describeFilterExpression } from "@/lib/dashboard/filter-description";
 import type {

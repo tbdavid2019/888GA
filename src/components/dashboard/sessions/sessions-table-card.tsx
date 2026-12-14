@@ -7,10 +7,10 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { AnalyticsTableColumnDefinition } from "@insightflare/product-ui/tables";
-import { ClickableTableCell } from "@insightflare/ui/clickable-table-cell";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+import type { AnalyticsTableColumnDefinition } from "@888ga/product-ui/tables";
+import { ClickableTableCell } from "@888ga/ui/clickable-table-cell";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import { RiArrowDownSLine, RiArrowUpSLine } from "@remixicon/react";
 
 import {
@@ -63,7 +63,7 @@ export const SESSION_TABLE_COLUMN_IDS = [
 export type SessionTableColumnId = (typeof SESSION_TABLE_COLUMN_IDS)[number];
 export type SessionsTableLabels = AppMessages["sessions"];
 export const SESSION_TABLE_COLUMNS_STORAGE_KEY =
-  "insightflare:analytics-table-columns:sessions";
+  "888ga:analytics-table-columns:sessions";
 export function createSessionTableColumnDefinitions(
   labels: SessionsTableLabels,
 ): readonly AnalyticsTableColumnDefinition<SessionTableColumnId>[] {

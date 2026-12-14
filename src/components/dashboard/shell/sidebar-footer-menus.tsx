@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,8 +7,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/dropdown-menu";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiLogoutBoxRLine,
   RiNotification3Line,

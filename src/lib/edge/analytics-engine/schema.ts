@@ -12,9 +12,9 @@ export const ANALYTICS_ENGINE_INDEXES = ["siteId"] as const;
 export const ANALYTICS_ENGINE_INDEX_COUNT =
   ANALYTICS_ENGINE_INDEXES.length as 1;
 
-export const REQUEST_ANALYTICS_DATASET = "insightflare_request_events" as const;
-export const TRAFFIC_ANALYTICS_DATASET = "insightflare_traffic_events" as const;
-export const EVENT_ANALYTICS_DATASET = "insightflare_event_facts" as const;
+export const REQUEST_ANALYTICS_DATASET = "888ga_request_events" as const;
+export const TRAFFIC_ANALYTICS_DATASET = "888ga_traffic_events" as const;
+export const EVENT_ANALYTICS_DATASET = "888ga_event_facts" as const;
 
 export type AnalyticsEngineDatasetName =
   | typeof REQUEST_ANALYTICS_DATASET

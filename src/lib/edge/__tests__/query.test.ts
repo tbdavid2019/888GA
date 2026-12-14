@@ -26,7 +26,7 @@ vi.mock("@/lib/edge/auth/session-auth", () => ({
 vi.mock("@/lib/edge/analytics/composition/dashboard-cache", () => ({
   PUBLIC_QUERY_CACHE_OPTIONS: {
     ttlSeconds: 300,
-    cacheName: "insightflare-public-query",
+    cacheName: "888ga-public-query",
     applyCacheHeadersOnBypass: true,
   },
   withDashboardCache: vi.fn(

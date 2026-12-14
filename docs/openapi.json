@@ -10,7 +10,7 @@
     },
     "license": {
       "name": "MIT",
-      "url": "https://github.com/ravelloh/InsightFlare/blob/main/LICENSE"
+      "url": "https://github.com/tbdavid2019/888GA/blob/main/LICENSE"
     }
   },
   "externalDocs": {
@@ -2213,7 +2213,7 @@
                         },
                         "service": {
                           "type": "string",
-                          "const": "insightflare"
+                          "const": "888ga"
                         },
                         "links": {
                           "type": "object",
@@ -2282,7 +2282,7 @@
                 "example": {
                   "data": {
                     "version": "example",
-                    "service": "insightflare",
+                    "service": "888ga",
                     "links": {
                       "openapi": "example",
                       "skills": "example",

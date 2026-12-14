@@ -1,11 +1,7 @@
 import { memo } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Clickable } from "@insightflare/ui/clickable";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Clickable } from "@888ga/ui/clickable";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import { RiBarChartLine, RiTimeLine, RiUserLine } from "@remixicon/react";
 
 import type {

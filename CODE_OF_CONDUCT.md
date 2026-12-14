@@ -29,7 +29,7 @@ Maintainers may edit, hide, or remove comments, close issues or pull requests, o
 To report a conduct issue, email:
 
 ```text
-contact@insightflare.net
+contact@888ga.net
 ```
 
 Reports should include relevant links, screenshots, and context when possible.

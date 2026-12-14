@@ -294,7 +294,7 @@ async function legacyEnsureBootstrapAdmin(
   }
 
   const username = "admin";
-  const email = `${username}@insightflare.local`;
+  const email = `${username}@888ga.local`;
   const name = "Administrator";
   const { hashPassword } = await import("@/lib/edge/admin/auth");
   const passHash = await hashPassword(password);

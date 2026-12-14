@@ -216,11 +216,11 @@ export function registerTrackingRealtimeScenarios(context: E2eContext) {
         ({ userId }) =>
           (
             window as Window & {
-              insightflare?: {
+              ga888?: {
                 identify: (id: string, options?: { name?: string }) => void;
               };
             }
-          ).insightflare?.identify(userId, { name: "Alice" }),
+          ).ga888?.identify(userId, { name: "Alice" }),
         { userId: aliceId },
       );
       expect((await aliceIdentify).status()).toBe(204);
@@ -244,9 +244,9 @@ export function registerTrackingRealtimeScenarios(context: E2eContext) {
       await identityPage.evaluate(() => {
         (
           window as Window & {
-            insightflare?: { reset: () => void };
+            ga888?: { reset: () => void };
           }
-        ).insightflare?.reset();
+        ).ga888?.reset();
       });
       expect((await resetLeave).status()).toBe(204);
       expect((await resetPageview).status()).toBe(204);
@@ -282,11 +282,11 @@ export function registerTrackingRealtimeScenarios(context: E2eContext) {
         ({ userId }) =>
           (
             window as Window & {
-              insightflare?: {
+              ga888?: {
                 identify: (id: string, options?: { name?: string }) => void;
               };
             }
-          ).insightflare?.identify(userId, { name: "Bob" }),
+          ).ga888?.identify(userId, { name: "Bob" }),
         { userId: bobId },
       );
       expect((await bobIdentify).status()).toBe(204);

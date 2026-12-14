@@ -1,12 +1,7 @@
 import { memo, useMemo } from "react";
-import { ShareBreakdownView } from "@insightflare/product-ui/sharing";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
+import { ShareBreakdownView } from "@888ga/product-ui/sharing";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
 import { RiShareForwardLine } from "@remixicon/react";
 
 import { numberFormat, percentFormat } from "@/lib/dashboard/format";

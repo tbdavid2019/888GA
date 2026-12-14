@@ -1,10 +1,10 @@
-import type { RealtimeTrafficTrendViewProps } from "@insightflare/product-ui/realtime";
+import type { RealtimeTrafficTrendViewProps } from "@888ga/product-ui/realtime";
 
 import dynamic from "@/lib/dynamic";
 
 const RealtimeRollingTrendChart = dynamic<RealtimeTrafficTrendViewProps>(
   () =>
-    import("@insightflare/product-ui/realtime").then(
+    import("@888ga/product-ui/realtime").then(
       (module) => module.RealtimeTrafficTrendView,
     ),
   {

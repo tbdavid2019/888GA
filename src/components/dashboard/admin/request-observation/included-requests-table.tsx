@@ -12,8 +12,8 @@ import {
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/product-ui/tables";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import { RiFileList3Line } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -162,8 +162,7 @@ export const IncludedRequestsTable = memo(function IncludedRequestsTable({
     [copy],
   );
   const tableColumns = useAnalyticsTableColumns({
-    storageKey:
-      "insightflare:analytics-table-columns:request-observation-normal",
+    storageKey: "888ga:analytics-table-columns:request-observation-normal",
     columns: columnDefinitions,
   });
   const headers = useMemo<Record<NormalRequestTableColumnId, ReactNode>>(

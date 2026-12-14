@@ -14,15 +14,15 @@ import { getScheduledTaskDefinition } from "@/lib/edge/scheduled-tasks/registry"
 import { runScheduledTask } from "@/lib/edge/scheduled-tasks/runner";
 import type { AppEnv } from "@/lib/hono/types";
 import { runNotificationTick } from "@/lib/notifications/edge/notification-task";
-const CONTROL_TOKEN_HEADER = "x-insightflare-e2e-token";
+const CONTROL_TOKEN_HEADER = "x-888ga-e2e-token";
 function notFound(): Response {
   return new Response("Not Found", { status: 404 });
 }
 function isAuthorized(request: Request, env: AppEnv["Bindings"]): boolean {
-  const expected = env.INSIGHTFLARE_E2E_CONTROL_TOKEN || "";
+  const expected = env.GA888_E2E_CONTROL_TOKEN || "";
   const received = request.headers.get(CONTROL_TOKEN_HEADER) || "";
   return (
-    env.INSIGHTFLARE_E2E === "1" &&
+    env.GA888_E2E === "1" &&
     expected.length > 0 &&
     timingSafeEqualString(received, expected)
   );

@@ -1,9 +1,9 @@
 export const SYSTEM_ANALYTICS_ENGINE_CONFIG_KEY =
   "system.analytics_engine_reader.v1";
 
-export const REQUEST_ANALYTICS_DATASET = "insightflare_request_events";
-export const TRAFFIC_ANALYTICS_DATASET = "insightflare_traffic_events";
-export const EVENT_ANALYTICS_DATASET = "insightflare_event_facts";
+export const REQUEST_ANALYTICS_DATASET = "888ga_request_events";
+export const TRAFFIC_ANALYTICS_DATASET = "888ga_traffic_events";
+export const EVENT_ANALYTICS_DATASET = "888ga_event_facts";
 
 export interface AnalyticsEngineConfig {
   accountId: string;

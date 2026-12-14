@@ -2,7 +2,7 @@ import {
   type ComponentContract,
   type ComponentFixture,
   defineComponentContract,
-} from "@insightflare/ui/contracts";
+} from "@888ga/ui/contracts";
 
 import type { GoalVisualizationProps } from "./goal-visualization";
 import { GoalVisualization } from "./goal-visualization";

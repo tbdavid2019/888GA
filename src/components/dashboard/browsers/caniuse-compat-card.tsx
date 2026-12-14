@@ -7,8 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Card,
   CardAction,
@@ -16,11 +16,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import { Input } from "@insightflare/ui/input";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { Input } from "@888ga/ui/input";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiArrowLeftLine,
   RiExternalLinkLine,

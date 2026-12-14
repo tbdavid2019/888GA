@@ -6,14 +6,14 @@ import {
   isAnalyticsEngineNotEnabledError,
 } from "./wrangler-env-overrides";
 
-const BASE_CONFIG = `name = "insightflare"
+const BASE_CONFIG = `name = "888ga"
 
 [vars]
 SESSION_WINDOW_MINUTES = "30" # keep comment
 
 [[d1_databases]]
 binding = "DB"
-database_name = "insightflare"
+database_name = "888ga"
 database_id = "YOUR_D1_ID"
 migrations_dir = "./migrations"
 
@@ -23,48 +23,48 @@ id = "YOUR_KV_ID"
 
 [[analytics_engine_datasets]]
 binding = "REQUEST_ANALYTICS"
-dataset = "insightflare_request_events"
+dataset = "888ga_request_events"
 
 [[analytics_engine_datasets]]
 binding = "TRAFFIC_ANALYTICS"
-dataset = "insightflare_traffic_events"
+dataset = "888ga_traffic_events"
 
 [[analytics_engine_datasets]]
 binding = "EVENT_ANALYTICS"
-dataset = "insightflare_event_facts"
+dataset = "888ga_event_facts"
 
 [env.production]
-name = "insightflare-production"
+name = "888ga-production"
 
 [env.production.vars]
 SESSION_WINDOW_MINUTES = "30"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "insightflare"
+database_name = "888ga"
 database_id = "PROD_D1_ID"
 migrations_dir = "./migrations"
 
 [[env.production.analytics_engine_datasets]]
 binding = "REQUEST_ANALYTICS"
-dataset = "insightflare_request_events"
+dataset = "888ga_request_events"
 
 [[env.production.analytics_engine_datasets]]
 binding = "TRAFFIC_ANALYTICS"
-dataset = "insightflare_traffic_events"
+dataset = "888ga_traffic_events"
 
 [[env.production.analytics_engine_datasets]]
 binding = "EVENT_ANALYTICS"
-dataset = "insightflare_event_facts"
+dataset = "888ga_event_facts"
 `;
 
 describe("applyWranglerEnvOverrides", () => {
   it("overrides root vars and resource bindings from environment values", () => {
     const result = applyWranglerEnvOverrides(BASE_CONFIG, {
       SESSION_WINDOW_MINUTES: "45",
-      INSIGHTFLARE_D1_DATABASE_ID: "d1-id",
-      INSIGHTFLARE_SITE_SETTINGS_KV_ID: "kv-id",
-      INSIGHTFLARE_VAR_CUSTOM_FLAG: "enabled",
+      GA888_D1_DATABASE_ID: "d1-id",
+      GA888_SITE_SETTINGS_KV_ID: "kv-id",
+      GA888_VAR_CUSTOM_FLAG: "enabled",
     });
 
     expect(result.applied).toEqual([
@@ -91,12 +91,12 @@ describe("applyWranglerEnvOverrides", () => {
 
   it("overrides root and environment worker names", () => {
     const rootResult = applyWranglerEnvOverrides(BASE_CONFIG, {
-      INSIGHTFLARE_WORKER_NAME: "custom-root",
+      GA888_WORKER_NAME: "custom-root",
     });
     const envResult = applyWranglerEnvOverrides(
       BASE_CONFIG,
       {
-        INSIGHTFLARE_PRODUCTION_WORKER_NAME: "custom-production",
+        GA888_PRODUCTION_WORKER_NAME: "custom-production",
       },
       "production",
     );
@@ -105,15 +105,15 @@ describe("applyWranglerEnvOverrides", () => {
     expect(envResult.content).toContain(
       '[env.production]\nname = "custom-production"',
     );
-    expect(envResult.content).toContain('name = "insightflare"');
+    expect(envResult.content).toContain('name = "888ga"');
   });
 
   it("targets the selected Wrangler environment and supports env-specific names", () => {
     const result = applyWranglerEnvOverrides(
       BASE_CONFIG,
       {
-        INSIGHTFLARE_PRODUCTION_D1_DATABASE_ID: "production-d1-id",
-        INSIGHTFLARE_PRODUCTION_VAR_CUSTOM_FLAG: "prod-enabled",
+        GA888_PRODUCTION_D1_DATABASE_ID: "production-d1-id",
+        GA888_PRODUCTION_VAR_CUSTOM_FLAG: "prod-enabled",
       },
       "production",
     );
@@ -129,8 +129,8 @@ describe("applyWranglerEnvOverrides", () => {
 
   it("creates the optional R2 binding when a bucket name is supplied", () => {
     const result = applyWranglerEnvOverrides(BASE_CONFIG, {
-      INSIGHTFLARE_ARCHIVE_BUCKET_NAME: "archive",
-      INSIGHTFLARE_ARCHIVE_PREVIEW_BUCKET_NAME: "archive-preview",
+      GA888_ARCHIVE_BUCKET_NAME: "archive",
+      GA888_ARCHIVE_PREVIEW_BUCKET_NAME: "archive-preview",
     });
 
     expect(result.content).toContain("[[r2_buckets]]");
@@ -146,9 +146,7 @@ describe("applyWranglerEnvOverrides", () => {
     expect(result.content).toContain(
       "[[env.production.analytics_engine_datasets]]",
     );
-    expect(result.content).toContain(
-      'INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED = "1"',
-    );
+    expect(result.content).toContain('GA888_ANALYTICS_ENGINE_DISABLED = "1"');
   });
 
   it("removes all root Analytics Engine datasets when disabled", () => {
@@ -158,13 +156,9 @@ describe("applyWranglerEnvOverrides", () => {
     expect(rootContent).not.toContain('binding = "REQUEST_ANALYTICS"');
     expect(rootContent).not.toContain('binding = "TRAFFIC_ANALYTICS"');
     expect(rootContent).not.toContain('binding = "EVENT_ANALYTICS"');
-    expect(rootContent).not.toContain(
-      'dataset = "insightflare_request_events"',
-    );
-    expect(rootContent).not.toContain(
-      'dataset = "insightflare_traffic_events"',
-    );
-    expect(rootContent).not.toContain('dataset = "insightflare_event_facts"');
+    expect(rootContent).not.toContain('dataset = "888ga_request_events"');
+    expect(rootContent).not.toContain('dataset = "888ga_traffic_events"');
+    expect(rootContent).not.toContain('dataset = "888ga_event_facts"');
   });
 
   it("targets environment Analytics Engine binding for env deploys", () => {
@@ -182,9 +176,7 @@ describe("applyWranglerEnvOverrides", () => {
     expect(envContent).not.toContain('binding = "TRAFFIC_ANALYTICS"');
     expect(envContent).not.toContain('binding = "EVENT_ANALYTICS"');
     expect(result.content).toContain("[env.production.vars]");
-    expect(result.content).toContain(
-      'INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED = "1"',
-    );
+    expect(result.content).toContain('GA888_ANALYTICS_ENGINE_DISABLED = "1"');
   });
 
   it("recognizes Cloudflare Analytics Engine disabled deploy errors", () => {

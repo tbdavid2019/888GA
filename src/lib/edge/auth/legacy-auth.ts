@@ -205,14 +205,14 @@ export async function handleLegacyAuthLogin(
     }
 
     const result = await verifyTurnstileToken({
-      requireSiteverifyUrl: env.INSIGHTFLARE_E2E === "1",
+      requireSiteverifyUrl: env.GA888_E2E === "1",
       secret,
       token: turnstileToken,
       remoteIp: requestRemoteIp(request),
       expectedHostname: requestHostname(request),
       siteverifyUrl:
-        env.INSIGHTFLARE_E2E === "1"
-          ? env.INSIGHTFLARE_E2E_TURNSTILE_SITEVERIFY_URL
+        env.GA888_E2E === "1"
+          ? env.GA888_E2E_TURNSTILE_SITEVERIFY_URL
           : undefined,
       logger: getInvocationLogger(env),
     });

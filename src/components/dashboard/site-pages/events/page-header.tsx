@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { Button } from "@insightflare/ui/button";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { Button } from "@888ga/ui/button";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { RiArrowLeftLine } from "@remixicon/react";
 
 import type { AppMessages } from "@/lib/i18n/messages";

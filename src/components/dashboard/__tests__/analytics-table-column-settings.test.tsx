@@ -62,9 +62,9 @@ vi.mock("motion/react", async (importOriginal) => {
 import {
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { LayerManagerProvider } from "@insightflare/ui/layer-manager";
-import { TooltipProvider } from "@insightflare/ui/tooltip";
+} from "@888ga/product-ui/tables";
+import { LayerManagerProvider } from "@888ga/ui/layer-manager";
+import { TooltipProvider } from "@888ga/ui/tooltip";
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 describe("useAnalyticsTableColumns", () => {
   let container: HTMLDivElement;

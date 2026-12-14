@@ -2,11 +2,11 @@ import { type ReactNode, useEffect, useRef } from "react";
 import {
   AutoTransition,
   type AutoTransitionProps,
-} from "@insightflare/ui/auto-transition";
+} from "@888ga/ui/auto-transition";
 
 import { cn } from "@/lib/utils";
 type SidebarMenuMode = "root" | "team" | "site";
-const SIDEBAR_MODE_STORAGE_KEY = "insightflare-sidebar-mode";
+const SIDEBAR_MODE_STORAGE_KEY = "888ga-sidebar-mode";
 const MODE_ORDER: Record<SidebarMenuMode, number> = {
   root: 0,
   team: 1,

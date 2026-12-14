@@ -6,10 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Drawer,
   DrawerContent,
@@ -17,10 +17,10 @@ import {
   DrawerHeader,
   DrawerScrollArea,
   DrawerTitle,
-} from "@insightflare/ui/drawer";
-import { JsonTreePanel } from "@insightflare/ui/json-tree";
-import { Separator } from "@insightflare/ui/separator";
-import { Skeleton } from "@insightflare/ui/skeleton";
+} from "@888ga/ui/drawer";
+import { JsonTreePanel } from "@888ga/ui/json-tree";
+import { Separator } from "@888ga/ui/separator";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiExternalLinkLine } from "@remixicon/react";
 
 import {

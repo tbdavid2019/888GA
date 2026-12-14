@@ -1,17 +1,17 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Checkbox } from "@insightflare/ui/checkbox";
-import { Field, FieldLabel } from "@insightflare/ui/field";
-import { Input } from "@insightflare/ui/input";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Checkbox } from "@888ga/ui/checkbox";
+import { Field, FieldLabel } from "@888ga/ui/field";
+import { Input } from "@888ga/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
+} from "@888ga/ui/select";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
 
 import {

@@ -95,8 +95,8 @@ vi.mock("../../../../packages/ui/src/components/ui/data-table-switch", () => ({
       <div data-testid="empty">Empty</div>
     ),
 }));
-vi.mock("@insightflare/ui/use-mobile", () => ({ useIsMobile: () => false }));
-vi.mock("@insightflare/ui/tooltip", () => ({
+vi.mock("@888ga/ui/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@888ga/ui/tooltip", () => ({
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipContent: ({ children }: { children: ReactNode }) => <>{children}</>,

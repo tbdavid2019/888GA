@@ -1,23 +1,16 @@
 import { memo, useMemo, useState } from "react";
-import {
-  DonutChart,
-  type DonutChartDataPoint,
-} from "@insightflare/product-ui/charts";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { DonutChart, type DonutChartDataPoint } from "@888ga/product-ui/charts";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { Spinner } from "@insightflare/ui/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/card";
+import { Spinner } from "@888ga/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import { RiGlobalLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

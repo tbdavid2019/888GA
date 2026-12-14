@@ -1,6 +1,6 @@
 import { normalizeTimeZone } from "@/lib/analytics/time-zone";
 
-export const REPORTING_TIME_ZONE_COOKIE = "insightflare-reporting-time-zone";
+export const REPORTING_TIME_ZONE_COOKIE = "888ga-reporting-time-zone";
 
 const REPORTING_TIME_ZONE_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 

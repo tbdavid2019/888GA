@@ -4,7 +4,7 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import { RiFilter2Line } from "@remixicon/react";
 
 import { FilterEditor } from "@/components/dashboard/filters/filter-editor";

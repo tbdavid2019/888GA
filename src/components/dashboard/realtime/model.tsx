@@ -8,12 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import type { PartialOptions } from "overlayscrollbars";
 
 import { formatPathWithHash } from "@/components/dashboard/journeys/journey-display";
@@ -66,7 +62,7 @@ const PANEL_SCROLLBAR_OPTIONS = {
     y: "scroll",
   },
   scrollbars: {
-    theme: "os-theme-insightflare",
+    theme: "os-theme-888ga",
     autoHide: "move",
     autoHideDelay: 420,
     autoHideSuspend: false,

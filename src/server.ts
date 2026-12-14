@@ -90,7 +90,7 @@ function pageRouteForLog(pathname: string): string {
 }
 function markInternalPageRequest(request: Request): Request {
   const headers = new Headers(request.headers);
-  headers.set("x-insightflare-internal-page-request", "1");
+  headers.set("x-888ga-internal-page-request", "1");
   return new Request(request, { headers });
 }
 export default {
@@ -126,7 +126,7 @@ export default {
             pathname,
             null,
             env.DEMO_MODE === "1",
-            env.INSIGHTFLARE_E2E_TEST_SITE_URL,
+            env.GA888_E2E_TEST_SITE_URL,
           );
           logger.setRequest({
             route: pageRouteForLog(pathname),
@@ -153,7 +153,7 @@ export default {
                 .pathname,
               decision.locale,
               env.DEMO_MODE === "1",
-              env.INSIGHTFLARE_E2E_TEST_SITE_URL,
+              env.GA888_E2E_TEST_SITE_URL,
             )
           : withPageHeaders(
               await logger.measure("page.handler", async () =>
@@ -164,7 +164,7 @@ export default {
               pathname,
               decision.locale,
               env.DEMO_MODE === "1",
-              env.INSIGHTFLARE_E2E_TEST_SITE_URL,
+              env.GA888_E2E_TEST_SITE_URL,
             );
         logger.setRequest({
           route: pageRouteForLog(pathname),

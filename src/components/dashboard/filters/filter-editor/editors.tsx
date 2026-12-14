@@ -1,21 +1,21 @@
 import { useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { Button } from "@insightflare/ui/button";
-import { Checkbox } from "@insightflare/ui/checkbox";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { Button } from "@888ga/ui/button";
+import { Checkbox } from "@888ga/ui/checkbox";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
 import {
   SearchablePopover,
   SearchablePopoverContent,
   SearchablePopoverTrigger,
-} from "@insightflare/ui/searchable-popover";
+} from "@888ga/ui/searchable-popover";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
+} from "@888ga/ui/select";
 import {
   RiAddLine,
   RiArrowDownSLine,

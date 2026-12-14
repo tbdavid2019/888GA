@@ -1,12 +1,8 @@
 import { memo, useEffect, useMemo, useState } from "react";
-import { TrafficPairBarChart } from "@insightflare/product-ui/charts";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  useSidebar,
-} from "@insightflare/ui/sidebar";
-import { Spinner } from "@insightflare/ui/spinner";
+import { TrafficPairBarChart } from "@888ga/product-ui/charts";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { SidebarMenu, SidebarMenuButton, useSidebar } from "@888ga/ui/sidebar";
+import { Spinner } from "@888ga/ui/spinner";
 import { useQuery } from "@tanstack/react-query";
 
 import {

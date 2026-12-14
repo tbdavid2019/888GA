@@ -1,4 +1,4 @@
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { AnalyticsEngineSettingsClient } from "@/components/dashboard/system-settings/analytics-engine-settings-client";

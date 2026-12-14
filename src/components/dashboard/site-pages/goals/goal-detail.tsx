@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@insightflare/ui/tabs";
+} from "@888ga/ui/card";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@888ga/ui/tabs";
 import {
   RiDeleteBinLine,
   RiEditLine,

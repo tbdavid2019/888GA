@@ -92,7 +92,7 @@ function rootResponse(request: Request): Response {
   return jsonSuccess(
     {
       version: API_V1_VERSION,
-      service: "insightflare",
+      service: "888ga",
       links: {
         openapi: "/.well-known/openapi.json",
         skills: "/.well-known/skills.json",

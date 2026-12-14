@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { RiPulseLine, RiRepeat2Line } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

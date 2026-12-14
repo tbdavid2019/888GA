@@ -39,10 +39,10 @@ function resolveMapRelayOrigin(env?: Env): string {
     return DEFAULT_MAP_RELAY_BASE_URL;
   }
 }
-function getInsightFlareVersion(): string {
+function getAppVersion(): string {
   return import.meta.env?.VITE_APP_VERSION || "unknown";
 }
-function getInsightFlareCommit(): string {
+function getAppCommit(): string {
   return import.meta.env?.VITE_COMMIT_SHA || "unknown";
 }
 function getRequestHost(request: Request): string {
@@ -98,8 +98,8 @@ export async function handleMapRelayRequest(
   }
   const relayRequestHeaders = new Headers({
     "x-insightflare-client": MAP_RELAY_CLIENT,
-    "x-insightflare-version": getInsightFlareVersion(),
-    "x-insightflare-commit": getInsightFlareCommit(),
+    "x-insightflare-version": getAppVersion(),
+    "x-insightflare-commit": getAppCommit(),
     "x-insightflare-host": getRequestHost(request),
     "x-insightflare-protocol": requestUrl.protocol.replace(":", ""),
   });

@@ -1,4 +1,4 @@
-import { Toaster } from "@insightflare/ui/sonner";
+import { Toaster } from "@888ga/ui/sonner";
 
 import { useTheme } from "@/components/theme-provider";
 

@@ -20,7 +20,7 @@ export const HORIZONTAL_SCROLLBAR_OPTIONS = {
     y: "hidden",
   },
   scrollbars: {
-    theme: "os-theme-insightflare",
+    theme: "os-theme-888ga",
     autoHide: "move",
     autoHideDelay: 420,
     autoHideSuspend: false,
@@ -33,7 +33,7 @@ export const VERTICAL_SCROLLBAR_OPTIONS = {
     y: "scroll",
   },
   scrollbars: {
-    theme: "os-theme-insightflare",
+    theme: "os-theme-888ga",
     autoHide: "move",
     autoHideDelay: 420,
     autoHideSuspend: false,
@@ -46,7 +46,7 @@ export const BOTH_SCROLLBAR_OPTIONS = {
     y: "scroll",
   },
   scrollbars: {
-    theme: "os-theme-insightflare",
+    theme: "os-theme-888ga",
     autoHide: "move",
     autoHideDelay: 420,
     autoHideSuspend: false,

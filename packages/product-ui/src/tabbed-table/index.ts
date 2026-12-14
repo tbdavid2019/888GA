@@ -26,4 +26,4 @@ export {
   type TabbedDataTableViewState,
   TabbedScrollMaskCard,
   type TabbedScrollMaskCardTab,
-} from "@insightflare/ui/tabbed-table";
+} from "@888ga/ui/tabbed-table";

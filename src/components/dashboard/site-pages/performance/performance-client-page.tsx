@@ -2,16 +2,11 @@ import { useCallback, useMemo, useState } from "react";
 import {
   PerformanceTrendChart,
   type PerformanceTrendChartLabels,
-} from "@insightflare/product-ui/charts";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { PageHeading } from "@insightflare/ui/page-heading";
+} from "@888ga/product-ui/charts";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { RiSpeedUpLine } from "@remixicon/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 

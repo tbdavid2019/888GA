@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { resolveViteBuildMode } from "./deploy-runtime";
 
-const envDir = mkdtempSync(join(tmpdir(), "insightflare-build-mode-"));
+const envDir = mkdtempSync(join(tmpdir(), "888ga-build-mode-"));
 afterAll(() => rmSync(envDir, { recursive: true, force: true }));
 
 describe("Vite build mode", () => {
@@ -18,8 +18,6 @@ describe("Vite build mode", () => {
   ] as const)("maps %s to the supported %s mode", (target, expectedMode) => {
     const mode = resolveViteBuildMode(target);
     expect(mode).toBe(expectedMode);
-    expect(() =>
-      loadEnv(mode, envDir, "INSIGHTFLARE_MODE_TEST_"),
-    ).not.toThrow();
+    expect(() => loadEnv(mode, envDir, "GA888_MODE_TEST_")).not.toThrow();
   });
 });

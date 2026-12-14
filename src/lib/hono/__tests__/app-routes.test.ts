@@ -197,7 +197,7 @@ describe("Hono API app routing", () => {
     expect(response.status).toBe(200);
     expect(body).toMatchObject({
       ok: true,
-      service: "insightflare",
+      service: "888ga",
       bindings: { d1: true, durableObject: true, r2Archive: true },
     });
   });
@@ -261,7 +261,7 @@ describe("Hono API app routing", () => {
     expect(await skills.text()).toContain("http://skills.example.test");
     expect(skillsHead.status).toBe(200);
     expect(security.status).toBe(200);
-    expect(await security.text()).toContain("contact@insightflare.net");
+    expect(await security.text()).toContain("contact@888ga.net");
     expect(securityHead.status).toBe(200);
   });
 
@@ -374,9 +374,9 @@ describe("Hono API app routing", () => {
     vi.mocked(handleOverviewContract).mockResolvedValueOnce(
       new Response("overview", {
         headers: {
-          "x-insightflare-cache": "MISS",
-          "x-insightflare-data-source": "raw",
-          "x-insightflare-d1-rows-read": "42",
+          "x-888ga-cache": "MISS",
+          "x-888ga-data-source": "raw",
+          "x-888ga-d1-rows-read": "42",
         },
       }),
     );

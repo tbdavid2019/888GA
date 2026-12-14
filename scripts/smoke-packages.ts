@@ -22,7 +22,7 @@ const repositoryRoot = path.resolve(
   "..",
 );
 const temporaryRoot = await mkdtemp(
-  path.join(os.tmpdir(), "insightflare-package-smoke-"),
+  path.join(os.tmpdir(), "888ga-package-smoke-"),
 );
 const tarballDirectory = path.join(temporaryRoot, "tarballs");
 const consumerDirectory = path.join(temporaryRoot, "consumer");
@@ -153,12 +153,12 @@ try {
     "package.json",
     JSON.stringify(
       {
-        name: "insightflare-npm-workspace-smoke",
+        name: "888ga-npm-workspace-smoke",
         private: true,
         workspaces: ["packages/*"],
         dependencies: {
-          "@insightflare/ui": "0.7.1",
-          "@insightflare/product-ui": "0.7.1",
+          "@888ga/ui": "0.7.1",
+          "@888ga/product-ui": "0.7.1",
           "@types/react": "^19.0.0",
           "@types/react-dom": "^19.0.0",
           react: "^19.2.8",
@@ -179,13 +179,13 @@ try {
     const installedPath = path.join(
       workspaceDirectory,
       "node_modules",
-      "@insightflare",
+      "@888ga",
       packageName,
     );
     const expectedPath = path.join(workspaceDirectory, "packages", packageName);
     if ((await realpath(installedPath)) !== (await realpath(expectedPath))) {
       throw new Error(
-        "npm did not link @insightflare/" + packageName + " as a workspace",
+        "npm did not link @888ga/" + packageName + " as a workspace",
       );
     }
   }
@@ -258,7 +258,7 @@ try {
   }
 
   const packageJson = {
-    name: "insightflare-external-consumer-smoke",
+    name: "888ga-external-consumer-smoke",
     private: true,
     type: "module",
     scripts: {
@@ -266,9 +266,8 @@ try {
       typecheck: "tsc --noEmit -p tsconfig.json",
     },
     dependencies: {
-      "@insightflare/ui": "file:../tarballs/" + packageArchives.ui,
-      "@insightflare/product-ui":
-        "file:../tarballs/" + packageArchives["product-ui"],
+      "@888ga/ui": "file:../tarballs/" + packageArchives.ui,
+      "@888ga/product-ui": "file:../tarballs/" + packageArchives["product-ui"],
       "@tailwindcss/vite": "4.3.3",
       "@vitejs/plugin-react": "6.1.1",
       react: "^19.2.8",
@@ -311,18 +310,18 @@ try {
     [
       'import { StrictMode } from "react";',
       'import { createRoot } from "react-dom/client";',
-      'import { Button } from "@insightflare/ui/button";',
-      'import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@insightflare/ui/dialog";',
-      'import { Card, CardContent, CardHeader, CardTitle } from "@insightflare/ui/card";',
-      'import { Input } from "@insightflare/ui/input";',
-      'import { LayerManagerProvider } from "@insightflare/ui/layer-manager";',
-      'import { TooltipProvider } from "@insightflare/ui/tooltip";',
-      'import { GoalVisualization, goalVisualizationContract } from "@insightflare/product-ui/goals";',
-      'import { RealtimeTrafficTrendView, realtimeTrafficTrendContract } from "@insightflare/product-ui/realtime";',
-      'import { FunnelVisualization, funnelVisualizationContract } from "@insightflare/product-ui/funnel";',
-      'import { ShareBreakdownView, shareBreakdownContract } from "@insightflare/product-ui/sharing";',
-      'import "@insightflare/ui/styles.css";',
-      'import "@insightflare/product-ui/styles.css";',
+      'import { Button } from "@888ga/ui/button";',
+      'import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@888ga/ui/dialog";',
+      'import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";',
+      'import { Input } from "@888ga/ui/input";',
+      'import { LayerManagerProvider } from "@888ga/ui/layer-manager";',
+      'import { TooltipProvider } from "@888ga/ui/tooltip";',
+      'import { GoalVisualization, goalVisualizationContract } from "@888ga/product-ui/goals";',
+      'import { RealtimeTrafficTrendView, realtimeTrafficTrendContract } from "@888ga/product-ui/realtime";',
+      'import { FunnelVisualization, funnelVisualizationContract } from "@888ga/product-ui/funnel";',
+      'import { ShareBreakdownView, shareBreakdownContract } from "@888ga/product-ui/sharing";',
+      'import "@888ga/ui/styles.css";',
+      'import "@888ga/product-ui/styles.css";',
       "",
       "const goalFixture = goalVisualizationContract.fixtures[0];",
       "const realtimeFixture = realtimeTrafficTrendContract.fixtures[0];",
@@ -389,7 +388,7 @@ try {
     ".grid-cols-2",
     "--background",
     "--chart-secondary",
-    "os-theme-insightflare",
+    "os-theme-888ga",
     "--radius",
     ".font-mono",
     "font-family",
@@ -522,14 +521,14 @@ try {
   const uiDist = path.join(
     consumerDirectory,
     "node_modules",
-    "@insightflare",
+    "@888ga",
     "ui",
     "dist",
   );
   const productDist = path.join(
     consumerDirectory,
     "node_modules",
-    "@insightflare",
+    "@888ga",
     "product-ui",
     "dist",
   );

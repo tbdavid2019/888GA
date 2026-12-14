@@ -1,4 +1,4 @@
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import { RiSettings3Line } from "@remixicon/react";
 
 import { navigateWithTransition } from "@/lib/page-transition";

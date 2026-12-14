@@ -9,7 +9,7 @@ import {
 import { setE2eClock } from "@/lib/edge/runtime/e2e-clock";
 import { collectTokenSigningSecret } from "@/lib/secrets";
 const env = { MAIN_SECRET: "main-secret" };
-const CLOCK_KEY = "__insightflare_e2e_clock__";
+const CLOCK_KEY = "__888ga_e2e_clock__";
 afterEach(() => {
   Reflect.deleteProperty(globalThis, CLOCK_KEY);
 });
@@ -213,6 +213,18 @@ describe("collect token", () => {
         siteId: "site-1",
         ip: "203.0.113.8",
         nowSeconds: 1001,
+      }),
+    ).resolves.toMatchObject({
+      ok: true,
+    });
+    await expect(
+      verifyCollectToken({
+        env,
+        token,
+        siteId: "site-1",
+        ip: "203.0.113.8",
+        nowSeconds: 1001,
+        requireIpMatch: true,
       }),
     ).resolves.toMatchObject({
       ok: false,

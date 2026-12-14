@@ -1,4 +1,4 @@
-import type { RequestObservationTrendPoint } from "@insightflare/product-ui/charts";
+import type { RequestObservationTrendPoint } from "@888ga/product-ui/charts";
 
 import { durationFormat, intlLocale } from "@/lib/dashboard/format";
 import type { Locale } from "@/lib/i18n/config";

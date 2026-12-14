@@ -1,18 +1,18 @@
 import { memo } from "react";
-import type { TabbedDataTableCardProps } from "@insightflare/product-ui/tabbed-table";
+import type { TabbedDataTableCardProps } from "@888ga/product-ui/tabbed-table";
 import {
   TabbedDataTableCardDataController,
   type TabbedDataTablePage,
   type TabbedDataTableQueryOptions,
   type TabbedDataTableRowBase,
-} from "@insightflare/product-ui/tabbed-table";
+} from "@888ga/product-ui/tabbed-table";
 import {
   type InfiniteData,
   type QueryKey,
   useInfiniteQuery,
 } from "@tanstack/react-query";
 
-export type * from "@insightflare/product-ui/tabbed-table";
+export type * from "@888ga/product-ui/tabbed-table";
 
 function useDashboardTableQuery<TRow extends TabbedDataTableRowBase>(
   options: TabbedDataTableQueryOptions<TRow>,

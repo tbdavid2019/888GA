@@ -4,14 +4,9 @@ import {
   createEventTrendChartSeries,
   createEventTrendComparisonChartSeries,
   EventTrendBarChart,
-} from "@insightflare/product-ui/charts";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import type { MetricSummaryItem } from "@insightflare/ui/metric-summary-grid";
+} from "@888ga/product-ui/charts";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import type { MetricSummaryItem } from "@888ga/ui/metric-summary-grid";
 import {
   RiDatabase2Line,
   RiFileList3Line,

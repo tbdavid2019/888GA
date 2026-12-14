@@ -9,7 +9,7 @@ import { createPerformanceTracker } from "./performance";
 import type { UaClientHintsResult } from "./ua-client-hints";
 import { readUaClientHints, withUaClientHints } from "./ua-client-hints";
 
-const TRACKER_RUNTIME_CONFIG_KEY = "__insightflare_tracker_runtime_config__";
+const TRACKER_RUNTIME_CONFIG_KEY = "__888ga_tracker_runtime_config__";
 
 interface TrackerRuntimeConfig {
   siteId: string;
@@ -51,7 +51,7 @@ function takeRuntimeConfig(): TrackerRuntimeConfig {
 }
 
 // ── Static constants ──
-const INSTALL_KEY = "__insightflare_tracker_v6__";
+const INSTALL_KEY = "__888ga_tracker_v6__";
 const ROUTE_SETTLE_DELAY_MS = 300;
 const UA_CLIENT_HINT_TIMEOUT_MS = 200;
 
@@ -103,7 +103,7 @@ const AUTO_TRACK_OUTBOUND_LINKS = runtimeConfig.autoTrackOutboundLinks;
 const PERFORMANCE_SAMPLE_RATE = runtimeConfig.performanceSampleRate;
 const SESSION_WINDOW_MS = runtimeConfig.sessionWindowMs;
 const COLLECT_TOKEN = runtimeConfig.collectToken;
-const VISITOR_KEY = "__insightflare_visitor_" + SITE_ID + "__";
+const VISITOR_KEY = "__888ga_visitor_" + SITE_ID + "__";
 
 if (!IGNORE_DO_NOT_TRACK) {
   const dnt = String(navigator.doNotTrack || "")
@@ -605,4 +605,4 @@ const api = {
   debug,
 };
 (window as any)[INSTALL_KEY] = api;
-(window as any).insightflare = api;
+(window as any).ga888 = api;

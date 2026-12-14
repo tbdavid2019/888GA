@@ -1,17 +1,12 @@
 import type { ComponentType } from "react";
 import { useEffect, useRef, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -21,8 +16,8 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiCheckLine,
   RiCloseLine,

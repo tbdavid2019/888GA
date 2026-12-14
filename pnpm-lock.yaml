@@ -22,6 +22,12 @@ importers:
 
   .:
     dependencies:
+      '@888ga/product-ui':
+        specifier: 0.8.0
+        version: link:packages/product-ui
+      '@888ga/ui':
+        specifier: 0.8.0
+        version: link:packages/ui
       '@deck.gl/core':
         specifier: ^9.3.10
         version: 9.3.10
@@ -40,12 +46,6 @@ importers:
       '@iconify/react':
         specifier: ^6.0.2
         version: 6.0.2(react@19.2.8)
-      '@insightflare/product-ui':
-        specifier: 0.8.0
-        version: link:packages/product-ui
-      '@insightflare/ui':
-        specifier: 0.8.0
-        version: link:packages/ui
       '@noble/hashes':
         specifier: ^2.4.0
         version: 2.4.0
@@ -242,7 +242,7 @@ importers:
 
   packages/product-ui:
     dependencies:
-      '@insightflare/ui':
+      '@888ga/ui':
         specifier: 0.8.0
         version: link:../ui
       '@remixicon/react':

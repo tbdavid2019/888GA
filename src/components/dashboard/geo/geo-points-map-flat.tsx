@@ -2,12 +2,12 @@ import "@/lib/dashboard/maplibre-worker";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map, { type MapRef, useControl } from "react-map-gl/maplibre";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Spinner } from "@888ga/ui/spinner";
 import { MapView, type MapViewState } from "@deck.gl/core";
 import { GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { MapboxOverlay, type MapboxOverlayProps } from "@deck.gl/mapbox";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Spinner } from "@insightflare/ui/spinner";
 import type { Feature, GeoJSON, Geometry } from "geojson";
 import isoCountries from "i18n-iso-countries";
 import { animate, AnimatePresence, motion } from "motion/react";

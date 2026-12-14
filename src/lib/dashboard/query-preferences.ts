@@ -10,8 +10,7 @@ import {
   type TimeWindow,
 } from "./query-state";
 import { REPORTING_TIME_ZONE_COOKIE } from "./time-zone";
-export const DASHBOARD_QUERY_PREFERENCES_COOKIE =
-  "insightflare-dashboard-query";
+export const DASHBOARD_QUERY_PREFERENCES_COOKIE = "888ga-dashboard-query";
 const COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 export interface DashboardQueryPreferences {
   range: RangePreset;

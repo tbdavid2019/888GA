@@ -3,7 +3,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipIndicator,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import { Area, AreaChart, type TooltipProps } from "recharts";
 
 import { createChartTooltipDateFormatter } from "./chart-time";

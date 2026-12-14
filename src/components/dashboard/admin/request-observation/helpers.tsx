@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useMemo } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { TableCell } from "@insightflare/ui/table";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { TableCell } from "@888ga/ui/table";
 
 import {
   type AsyncDimensionBreakdownLabelAppearance,

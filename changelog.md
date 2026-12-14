@@ -19,6 +19,9 @@
   - 為 `hosting_asn` 加入與 `network_service_asn` 相同的第二訊號條件（須同時缺少瀏覽器 provenance 或 origin 不符），避免誤擋 iCloud Private Relay、Cloudflare WARP 等真實訪客。
 - **管理列表建立時間顯示修正**：
   - 將 `epochSecondsToMs` 抽離至共用格式化模組 `src/lib/dashboard/format.ts`（移除重複定義），並修正站點管理、使用者管理、團隊管理列表（`admin-sites-management-client.tsx`、`admin-users-management-client.tsx`、`admin-teams-management-client.tsx`）將 Unix 秒數 `createdAt` 直接當成毫秒格式化導致顯示為 1970 年 1 月 22 日的問題。
+- **追蹤收集與全面改名 `888GA`**：
+  - `verifyCollectToken` 預設放寬 `requireIpMatch`（維持簽章、過期與 `siteId` 驗證），避免雙棧 IPv4/IPv6 或行動網路切換 IP 的真實訪客被 `collect_token_ip_mismatch` 靜默丟棄。
+  - 全專案套件、設定與追蹤腳本改名為 `888ga` / `@888ga/*` / `888ga-db` / `GA888_*` / `__888ga_tracker_v6__` / `window.ga888`，同步避免與舊版追蹤器全域變數衝突（保留既有加密 purpose tag 以相容現有資料庫）。
 
 ---
 

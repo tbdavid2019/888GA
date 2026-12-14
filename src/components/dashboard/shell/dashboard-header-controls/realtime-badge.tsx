@@ -1,10 +1,6 @@
-import { AnimatedNumber } from "@insightflare/ui/animated-number";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+import { AnimatedNumber } from "@888ga/ui/animated-number";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 
 import {
   RealtimeStatusDot,

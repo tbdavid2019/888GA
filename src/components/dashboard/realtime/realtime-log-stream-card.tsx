@@ -1,14 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Spinner } from "@insightflare/ui/spinner";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiPulseLine } from "@remixicon/react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 

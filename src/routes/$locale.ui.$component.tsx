@@ -1,23 +1,13 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
 import {
   AutoTransition,
   type AutoTransitionProps,
-} from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@insightflare/ui/tabs";
+} from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@888ga/ui/tabs";
 import { RiArrowDownSLine, RiArrowUpSLine } from "@remixicon/react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -230,9 +220,7 @@ function UiGalleryDetail() {
   const copy = getUiGalleryCopy(entry, locale);
   const messages = getMessages(locale).uiGallery;
   const installPackage =
-    entry.packageType === "ui"
-      ? "@insightflare/ui"
-      : "@insightflare/product-ui";
+    entry.packageType === "ui" ? "@888ga/ui" : "@888ga/product-ui";
   const installCommands = [
     `npm i ${installPackage}`,
     `pnpm add ${installPackage}`,

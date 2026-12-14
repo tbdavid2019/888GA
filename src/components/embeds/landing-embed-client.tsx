@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { EVENT_TREND_MAX_SERIES } from "@insightflare/product-ui/charts";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { EVENT_TREND_MAX_SERIES } from "@888ga/product-ui/charts";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 
 import { BrowserCrossBreakdownGrid } from "@/components/dashboard/browsers/browser-cross-breakdown-grid";
@@ -884,7 +884,7 @@ export function LandingEmbedClient({
   return (
     <main
       className="min-h-svh bg-background px-4 py-4 text-foreground md:px-6 md:py-6"
-      data-insightflare-landing-embed={embedView}
+      data-888ga-landing-embed={embedView}
     >
       <DashboardQueryProvider
         scopeKey={`landing-embed:${embedView}:${site.siteId}`}

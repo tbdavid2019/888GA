@@ -1,12 +1,8 @@
 import { type ComponentType, memo, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 
 import { numberFormat, percentFormat } from "../number-format";
 import { cn } from "../utils/cn";

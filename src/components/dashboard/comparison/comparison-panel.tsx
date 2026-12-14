@@ -1,17 +1,17 @@
 "use client";
 import * as React from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldLabel,
   FieldTitle,
-} from "@insightflare/ui/field";
-import { Label } from "@insightflare/ui/label";
-import { RadioGroup, RadioGroupItem } from "@insightflare/ui/radio-group";
+} from "@888ga/ui/field";
+import { Label } from "@888ga/ui/label";
+import { RadioGroup, RadioGroupItem } from "@888ga/ui/radio-group";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -19,8 +19,8 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+} from "@888ga/ui/responsive-dialog";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import {
   RiBarChartGroupedLine,
   RiCheckLine,

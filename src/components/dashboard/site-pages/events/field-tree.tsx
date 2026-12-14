@@ -1,4 +1,4 @@
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { Skeleton } from "@888ga/ui/skeleton";
 
 import type { EventField } from "@/lib/dashboard-api/client/edge";
 

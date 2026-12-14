@@ -66,7 +66,7 @@ describe("server demo query runtime", () => {
     });
     expect(response.headers.get("content-type")).toContain("application/json");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(response.headers.get("x-insightflare-data-source")).toBe("mock");
+    expect(response.headers.get("x-888ga-data-source")).toBe("mock");
   });
 
   it("uses canonical side time, filter DSL, scope, and Filter/read ranges", async () => {
@@ -377,7 +377,7 @@ describe("server demo query runtime", () => {
     expect(response.status).toBe(500);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
-    expect(response.headers.get("x-insightflare-data-source")).toBe("mock");
+    expect(response.headers.get("x-888ga-data-source")).toBe("mock");
     expect(await response.json()).toMatchObject({
       ok: false,
       error: { code: "internal_error", message: "generator failed" },
@@ -405,7 +405,7 @@ describe("server demo query runtime", () => {
       "public, max-age=300, s-maxage=300",
     );
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
-    expect(response.headers.get("x-insightflare-data-source")).toBe("mock");
+    expect(response.headers.get("x-888ga-data-source")).toBe("mock");
   });
 
   it("keeps non-public query paths outside the demo public runtime", async () => {

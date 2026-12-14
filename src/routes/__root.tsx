@@ -1,17 +1,17 @@
 import "@/lib/iconify";
 
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { LayerManagerProvider } from "@insightflare/ui/layer-manager";
-import { SCROLLBAR_POLICY_INIT_SCRIPT } from "@insightflare/ui/overlay-scrollbar";
-import { TooltipProvider } from "@insightflare/ui/tooltip";
+} from "@888ga/ui/card";
+import { LayerManagerProvider } from "@888ga/ui/layer-manager";
+import { SCROLLBAR_POLICY_INIT_SCRIPT } from "@888ga/ui/overlay-scrollbar";
+import { TooltipProvider } from "@888ga/ui/tooltip";
 import { RiFileWarningLine, RiGithubLine, RiHome4Line } from "@remixicon/react";
 import {
   createRootRoute,
@@ -33,7 +33,7 @@ import { APP_NAME } from "@/lib/constants";
 import { localeToHtmlLang, resolveLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import Link from "@/lib/router";
-const THEME_INIT_SCRIPT = `(function(){try{var k='insightflare-theme';var t=localStorage.getItem(k)||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`;
+const THEME_INIT_SCRIPT = `(function(){try{var k='888ga-theme';var t=localStorage.getItem(k)||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`;
 const ESBUILD_NAME_HELPER_SCRIPT = `(function(){if(typeof globalThis.__name!=="function"){globalThis.__name=function(target){return target}}})()`;
 const DEMO_ANALYTICS_SCRIPT_SRC =
   "https://insight.ravelloh.com/script.js?siteId=04de9d96-fcec-41b1-b259-56e0dbaa2c5e";

@@ -70,8 +70,7 @@ function visitRow(input: HistorySeedInput, index: number): VisitBindingRow {
     postalCode: "",
     queryString: page === "/pricing" ? "plan=pro" : "",
     referrerHost: index % 3 === 0 ? "google.com" : "",
-    referrerUrl:
-      index % 3 === 0 ? "https://google.com/search?q=insightflare" : "",
+    referrerUrl: index % 3 === 0 ? "https://google.com/search?q=888ga" : "",
     region: "",
     regionCode: "",
     screenHeight: 900,

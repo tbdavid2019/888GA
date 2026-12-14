@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RequestObservationTrendChart } from "@insightflare/product-ui/charts";
-import { ShareBreakdownView } from "@insightflare/product-ui/sharing";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { RequestObservationTrendChart } from "@888ga/product-ui/charts";
+import { ShareBreakdownView } from "@888ga/product-ui/sharing";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/card";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiGlobalLine,
   RiRadarLine,

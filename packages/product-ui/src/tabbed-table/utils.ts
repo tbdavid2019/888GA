@@ -2,7 +2,7 @@ export {
   createTabRecord,
   firstSortableColumnKey,
   getColumnsForTab,
-} from "@insightflare/ui/tabbed-table";
+} from "@888ga/ui/tabbed-table";
 
 import type {
   TabbedDataTableColumn,

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import {
   AnalyticsDataTable as ProductAnalyticsDataTable,
   type AnalyticsDataTableProps as ProductAnalyticsDataTableProps,
-} from "@insightflare/product-ui/tables";
+} from "@888ga/product-ui/tables";
 
 import { AnalyticsTimeTooltipProvider } from "@/components/dashboard/analytics-time-tooltip";
 import type { AppMessages } from "@/lib/i18n/messages";
@@ -10,7 +10,7 @@ import type { AppMessages } from "@/lib/i18n/messages";
 export type {
   AnalyticsDataTableRow,
   AnalyticsDataTableProps as ProductAnalyticsDataTableProps,
-} from "@insightflare/product-ui/tables";
+} from "@888ga/product-ui/tables";
 
 export interface AnalyticsDataTableProps<
   TRow,

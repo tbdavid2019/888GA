@@ -52,8 +52,8 @@ function createEnv(statements: MockStatement[], configured = true) {
     } as unknown as D1Database,
     ...(configured
       ? {
-          INSIGHTFLARE_E2E: "1",
-          INSIGHTFLARE_E2E_CLOUDFLARE_API_URL: "https://cf.test",
+          GA888_E2E: "1",
+          GA888_E2E_CLOUDFLARE_API_URL: "https://cf.test",
         }
       : {}),
   } as Env;
@@ -1192,9 +1192,7 @@ describe("request observation admin reader", () => {
     });
 
     const productionEnv = createEnv([configured()]);
-    delete (productionEnv as unknown as Record<string, unknown>)[
-      "INSIGHTFLARE_E2E"
-    ];
+    delete (productionEnv as unknown as Record<string, unknown>)["GA888_E2E"];
     const productionResponse = await handleRequestObservationAdmin(
       request("/api/private/admin/request-observation?from=0&to=3600000"),
       productionEnv,
@@ -1236,7 +1234,7 @@ describe("request observation admin reader", () => {
 
     const disabledEnv = createEnv([statement({ first: null })]);
     (disabledEnv as unknown as Record<string, unknown>)[
-      "INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED"
+      "GA888_ANALYTICS_ENGINE_DISABLED"
     ] = "1";
     const disabled = await handleRequestObservationAdmin(
       request("/api/private/admin/request-observation"),
@@ -1251,7 +1249,7 @@ describe("request observation admin reader", () => {
 
     const missingMockUrlEnv = createEnv([configuredStatement()]);
     delete (missingMockUrlEnv as unknown as Record<string, unknown>)[
-      "INSIGHTFLARE_E2E_CLOUDFLARE_API_URL"
+      "GA888_E2E_CLOUDFLARE_API_URL"
     ];
     const missingMockUrl = await handleRequestObservationAdmin(
       request("/api/private/admin/request-observation"),

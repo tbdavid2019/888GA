@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clickable } from "@insightflare/ui/clickable";
+import { Clickable } from "@888ga/ui/clickable";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +7,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
+} from "@888ga/ui/dropdown-menu";
 import {
   RiArrowRightSLine,
   RiDeleteBinLine,

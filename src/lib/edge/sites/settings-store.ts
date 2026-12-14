@@ -7,7 +7,7 @@ import {
   type SiteScriptSettings,
   type SiteTrackingConfig,
 } from "@/lib/site-settings";
-const SITE_SETTINGS_CACHE_NAME = "insightflare-site-settings-cache";
+const SITE_SETTINGS_CACHE_NAME = "888ga-site-settings-cache";
 const SITE_SETTINGS_CACHE_TTL_SECONDS = 60 * 60;
 const SITE_SETTINGS_MAX_ID_LENGTH = 120;
 function openCacheStorage(): CacheStorage | null {
@@ -31,7 +31,7 @@ async function openEdgeCache(name: string): Promise<Cache | null> {
 }
 function cacheRequestForSiteSettings(siteId: string): Request {
   return new Request(
-    `https://insightflare.internal/__site-settings/${encodeURIComponent(siteId)}`,
+    `https://888ga.internal/__site-settings/${encodeURIComponent(siteId)}`,
   );
 }
 function cacheResponseForSiteSettings(settings: SiteTrackingConfig): Response {

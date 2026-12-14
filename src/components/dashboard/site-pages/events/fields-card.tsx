@@ -8,19 +8,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { useInfiniteTableSentinel } from "@insightflare/product-ui/tables";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+import { useInfiniteTableSentinel } from "@888ga/product-ui/tables";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -29,15 +24,11 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Spinner } from "@insightflare/ui/spinner";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/responsive-dialog";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Spinner } from "@888ga/ui/spinner";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import {
   RiArrowDownSLine,
   RiCheckLine,

@@ -7,9 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@insightflare/ui/button";
-import { Clickable } from "@insightflare/ui/clickable";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
+import { Button } from "@888ga/ui/button";
+import { Clickable } from "@888ga/ui/clickable";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
 import {
   Dialog,
   DialogContent,
@@ -17,36 +17,32 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
+} from "@888ga/ui/dialog";
 import {
   Drawer,
   DrawerContent,
   DrawerHeader,
   DrawerScrollArea,
   DrawerTitle,
-} from "@insightflare/ui/drawer";
-import { Input } from "@insightflare/ui/input";
+} from "@888ga/ui/drawer";
+import { Input } from "@888ga/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   TabbedDataTableHeader,
   TabbedDataTableRows,
   TabbedDataTableView,
   type TabbedDataTableViewState,
-} from "@insightflare/ui/tabbed-table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
-import { useIsMobile } from "@insightflare/ui/use-mobile";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+} from "@888ga/ui/tabbed-table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
+import { useIsMobile } from "@888ga/ui/use-mobile";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import { RiDownloadLine, RiSearchLine } from "@remixicon/react";
 
 import type {

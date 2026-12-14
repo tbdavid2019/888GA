@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import {
   OverlayScrollbar,
   PERSISTENT_VERTICAL_SCROLLBAR_OPTIONS,
-} from "@insightflare/ui/overlay-scrollbar";
+} from "@888ga/ui/overlay-scrollbar";
 
 export function GlobalScrollbars({ children }: { children: ReactNode }) {
   return (

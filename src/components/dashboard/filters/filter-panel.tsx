@@ -8,8 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@insightflare/ui/alert-dialog";
-import { Button } from "@insightflare/ui/button";
+} from "@888ga/ui/alert-dialog";
+import { Button } from "@888ga/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -18,8 +18,8 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiCheckLine,
   RiDeleteBinLine,

@@ -74,7 +74,7 @@ type ResendMockMode =
 
 const E2E_GITHUB_RELEASES = [
   {
-    author: { login: "insightflare-e2e" },
+    author: { login: "888ga-e2e" },
     body: "E2E mock release notes",
     created_at: "2026-07-13T12:00:00.000Z",
     draft: false,
@@ -149,7 +149,7 @@ function tomlString(value: string): string {
 }
 
 function workerName(id: string): string {
-  return `insightflare-e2e-${id.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
+  return `888ga-e2e-${id.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
 }
 
 function generatedWranglerConfig(input: {
@@ -178,13 +178,13 @@ binding = "ASSETS"
 [vars]
 DEMO_MODE = "0"
 DISABLE_CRON_TASKS = "1"
-INSIGHTFLARE_E2E = "1"
-INSIGHTFLARE_E2E_CONTROL_TOKEN = ${tomlString(input.controlToken)}
-INSIGHTFLARE_E2E_NOW = ${tomlString(String(input.nowMs))}
-INSIGHTFLARE_E2E_TEST_SITE_URL = ${tomlString(input.testSiteURL)}
-INSIGHTFLARE_E2E_CLOUDFLARE_API_URL = ${tomlString(`${input.resendApiUrl.replace("/resend/emails", "/cloudflare/client/v4/accounts")}`)}
-INSIGHTFLARE_E2E_RESEND_API_URL = ${tomlString(input.resendApiUrl)}
-INSIGHTFLARE_E2E_TURNSTILE_SITEVERIFY_URL = ${tomlString(`${input.resendApiUrl.replace("/resend/emails", "/turnstile/siteverify")}`)}
+GA888_E2E = "1"
+GA888_E2E_CONTROL_TOKEN = ${tomlString(input.controlToken)}
+GA888_E2E_NOW = ${tomlString(String(input.nowMs))}
+GA888_E2E_TEST_SITE_URL = ${tomlString(input.testSiteURL)}
+GA888_E2E_CLOUDFLARE_API_URL = ${tomlString(`${input.resendApiUrl.replace("/resend/emails", "/cloudflare/client/v4/accounts")}`)}
+GA888_E2E_RESEND_API_URL = ${tomlString(input.resendApiUrl)}
+GA888_E2E_TURNSTILE_SITEVERIFY_URL = ${tomlString(`${input.resendApiUrl.replace("/resend/emails", "/turnstile/siteverify")}`)}
 MAIN_SECRET = ${tomlString(input.mainSecret)}
 BOOTSTRAP_ADMIN_PASSWORD = ${tomlString(input.adminPassword)}
 SESSION_WINDOW_MINUTES = "30"
@@ -213,15 +213,15 @@ bucket_name = ${tomlString(input.archiveBucketName)}
 
 [[analytics_engine_datasets]]
 binding = "REQUEST_ANALYTICS"
-dataset = "insightflare_e2e_request_events"
+dataset = "888ga_e2e_request_events"
 
 [[analytics_engine_datasets]]
 binding = "TRAFFIC_ANALYTICS"
-dataset = "insightflare_e2e_traffic_events"
+dataset = "888ga_e2e_traffic_events"
 
 [[analytics_engine_datasets]]
 binding = "EVENT_ANALYTICS"
-dataset = "insightflare_e2e_event_facts"
+dataset = "888ga_e2e_event_facts"
 `;
 }
 
@@ -329,7 +329,7 @@ function testSiteHtml(workerURL: string, requestURL: URL): string {
 <html><head><meta charset="utf-8"><title>888GA E2E Test Site</title>
 <script defer src="${scriptURL}"></script></head>
 <body><main><h1>E2E Test Site</h1><a id="product-link" href="/product?siteId=${encodeURIComponent(siteId)}">Product</a>
-<button id="signup" data-insightflare-event="signup_clicked" data-insightflare-event-plan="pro">Sign up</button>
+<button id="signup" data-888ga-event="signup_clicked" data-888ga-event-plan="pro">Sign up</button>
 <button id="spa-route">SPA checkout</button></main>
 <script>document.getElementById('spa-route').addEventListener('click',()=>history.pushState({},'', '/spa/checkout?siteId=${encodeURIComponent(siteId)}&utm_source=e2e'));</script>
 </body></html>`;
@@ -633,7 +633,7 @@ async function startTestSite(
         request.method === "POST" &&
         requestURL.pathname === "/__e2e__/resend/mode"
       ) {
-        if (request.headers["x-insightflare-e2e-token"] !== controlToken) {
+        if (request.headers["x-888ga-e2e-token"] !== controlToken) {
           response.writeHead(403, {
             "content-type": "application/json; charset=utf-8",
           });
@@ -730,7 +730,7 @@ async function startTestSite(
         request.method === "GET" &&
         requestURL.pathname === "/__e2e__/mailbox"
       ) {
-        if (request.headers["x-insightflare-e2e-token"] !== controlToken) {
+        if (request.headers["x-888ga-e2e-token"] !== controlToken) {
           response.writeHead(403, {
             "content-type": "application/json; charset=utf-8",
           });
@@ -1016,7 +1016,7 @@ async function initializeE2eClock(environment: Environment): Promise<void> {
     body: JSON.stringify({ nowMs: environment.nowMs }),
     headers: {
       "content-type": "application/json",
-      "x-insightflare-e2e-token": environment.controlToken,
+      "x-888ga-e2e-token": environment.controlToken,
     },
     method: "POST",
   });
@@ -1043,7 +1043,7 @@ async function verifyTestServices(environment: Environment): Promise<void> {
   const [page, mailbox, releases] = await Promise.all([
     fetchWithTimeout(environment.testSiteURL),
     fetchWithTimeout(`${environment.testSiteURL}/__e2e__/mailbox`, {
-      headers: { "x-insightflare-e2e-token": environment.mockControlToken },
+      headers: { "x-888ga-e2e-token": environment.mockControlToken },
     }),
     fetchWithTimeout(
       `${environment.testSiteURL}/github/repos/tbdavid2019/888GA/releases`,
@@ -1110,10 +1110,10 @@ function workerEnvironment(environment: Environment): NodeJS.ProcessEnv {
     BOOTSTRAP_ADMIN_PASSWORD: environment.adminPassword,
     CLOUDFLARE_CF_FETCH_ENABLED: "false",
     CLOUDFLARE_VITE_WRANGLER_CONFIG_PATH: environment.configPath,
-    INSIGHTFLARE_LOCAL_PERSISTENCE_PATH: environment.persistencePath,
-    INSIGHTFLARE_E2E: "1",
-    INSIGHTFLARE_E2E_GITHUB_API_BASE: `${environment.testSiteURL}/github`,
-    INSIGHTFLARE_PORT: String(environment.port),
+    GA888_LOCAL_PERSISTENCE_PATH: environment.persistencePath,
+    GA888_E2E: "1",
+    GA888_E2E_GITHUB_API_BASE: `${environment.testSiteURL}/github`,
+    GA888_PORT: String(environment.port),
     MAIN_SECRET: environment.mainSecret,
   };
 }
@@ -1145,32 +1145,32 @@ async function runPlaywright(
     args,
     env: {
       ...process.env,
-      INSIGHTFLARE_E2E_ADMIN_PASSWORD: environment.adminPassword,
-      INSIGHTFLARE_E2E_ARCHIVE_BUCKET: environment.archiveBucketName,
-      INSIGHTFLARE_E2E_ARTIFACTS: path.join(
+      GA888_E2E_ADMIN_PASSWORD: environment.adminPassword,
+      GA888_E2E_ARCHIVE_BUCKET: environment.archiveBucketName,
+      GA888_E2E_ARTIFACTS: path.join(
         environment.directory,
         "artifacts",
         "playwright",
       ),
-      INSIGHTFLARE_E2E_REPORTS: path.join(
+      GA888_E2E_REPORTS: path.join(
         environment.directory,
         "artifacts",
         "reports",
       ),
-      INSIGHTFLARE_E2E_CONTROL_TOKEN: environment.controlToken,
-      INSIGHTFLARE_E2E_BASE_URL: environment.baseURL,
-      INSIGHTFLARE_E2E_CONFIG_PATH: environment.configPath,
-      INSIGHTFLARE_E2E_D1_NAME: workerName(environment.id),
-      INSIGHTFLARE_E2E_MANIFEST: path.join(
+      GA888_E2E_CONTROL_TOKEN: environment.controlToken,
+      GA888_E2E_BASE_URL: environment.baseURL,
+      GA888_E2E_CONFIG_PATH: environment.configPath,
+      GA888_E2E_D1_NAME: workerName(environment.id),
+      GA888_E2E_MANIFEST: path.join(
         environment.directory,
         "manifest",
         "seed.json",
       ),
-      INSIGHTFLARE_E2E_PERSISTENCE_PATH: environment.persistencePath,
-      INSIGHTFLARE_E2E_NOW_MS: String(environment.nowMs),
-      INSIGHTFLARE_E2E_MOCK_CONTROL_TOKEN: environment.mockControlToken,
-      INSIGHTFLARE_E2E_RUN_ID: environment.id,
-      INSIGHTFLARE_E2E_TEST_SITE_URL: environment.testSiteURL,
+      GA888_E2E_PERSISTENCE_PATH: environment.persistencePath,
+      GA888_E2E_NOW_MS: String(environment.nowMs),
+      GA888_E2E_MOCK_CONTROL_TOKEN: environment.mockControlToken,
+      GA888_E2E_RUN_ID: environment.id,
+      GA888_E2E_TEST_SITE_URL: environment.testSiteURL,
     },
     logPath: path.join(environment.directory, "logs", "playwright.log"),
     name: "Playwright",

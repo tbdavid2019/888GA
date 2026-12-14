@@ -41,8 +41,8 @@ async function layerSnapshot(page: Page): Promise<LayerSnapshot> {
 }
 
 function artifactPath(name: string): string {
-  const directory = process.env.INSIGHTFLARE_E2E_ARTIFACTS;
-  if (!directory) throw new Error("INSIGHTFLARE_E2E_ARTIFACTS is required.");
+  const directory = process.env.GA888_E2E_ARTIFACTS;
+  if (!directory) throw new Error("GA888_E2E_ARTIFACTS is required.");
   return `${directory}/${name}`;
 }
 

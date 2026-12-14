@@ -23,7 +23,7 @@ function request(path: string, init?: RequestInit) {
 
 function controlRequest(path: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
-  headers.set("x-insightflare-e2e-token", "control-token");
+  headers.set("x-888ga-e2e-token", "control-token");
   return request(path, { ...init, headers });
 }
 
@@ -45,8 +45,8 @@ function createEnv(input?: { exists?: boolean; response?: Response }) {
       get: vi.fn().mockReturnValue(stub),
       idFromName: vi.fn(() => "do-id"),
     },
-    INSIGHTFLARE_E2E: "1",
-    INSIGHTFLARE_E2E_CONTROL_TOKEN: "control-token",
+    GA888_E2E: "1",
+    GA888_E2E_CONTROL_TOKEN: "control-token",
     archive,
     exec,
     statement,
@@ -63,7 +63,7 @@ describe("E2E control routes", () => {
     const env = createEnv();
     const production = await e2eRoutes.fetch(controlRequest("clock"), {
       ...env,
-      INSIGHTFLARE_E2E: "",
+      GA888_E2E: "",
     } as never);
     const invalid = await e2eRoutes.fetch(request("clock"), env as never);
     expect(production.status).toBe(404);

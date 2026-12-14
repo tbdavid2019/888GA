@@ -1,4 +1,4 @@
-import { PERSISTENT_VERTICAL_SCROLLBAR_OPTIONS } from "@insightflare/ui/overlay-scrollbar";
+import { PERSISTENT_VERTICAL_SCROLLBAR_OPTIONS } from "@888ga/ui/overlay-scrollbar";
 import {
   RiApps2Line,
   RiBarChartBoxLine,

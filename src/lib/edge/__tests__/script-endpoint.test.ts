@@ -168,10 +168,10 @@ describe("edge script endpoint", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(script).toMatch(
-      /^"use strict";globalThis\["__insightflare_tracker_runtime_config__"\] = \{"siteId":"site-1","isEUMode":true,"trackQueryParams":false,"trackHash":true,"ignoreDoNotTrack":false,"autoTrackOutboundLinks":true,"performanceSampleRate":100,"sessionWindowMs":1800000,"collectToken":"eyJ/,
+      /^"use strict";globalThis\["__888ga_tracker_runtime_config__"\] = \{"siteId":"site-1","isEUMode":true,"trackQueryParams":false,"trackHash":true,"ignoreDoNotTrack":false,"autoTrackOutboundLinks":true,"performanceSampleRate":100,"sessionWindowMs":1800000,"collectToken":"eyJ/,
     );
     expect(script).toMatch(/\nfull-sdk$/);
-    expect(storage.open).toHaveBeenCalledWith("insightflare-script-cache");
+    expect(storage.open).toHaveBeenCalledWith("888ga-script-cache");
     expect(cache.match).toHaveBeenCalledTimes(1);
     expect(cache.put).toHaveBeenCalledTimes(1);
     const cachedResponse = cache.put.mock.calls[0]![1] as Response;
@@ -179,7 +179,7 @@ describe("edge script endpoint", () => {
       "public, max-age=12, s-maxage=12",
     );
     expect((cache.put.mock.calls[0]![0] as Request).url).toContain(
-      "https://insightflare.internal/__script/site-1?eu=1&fp=",
+      "https://888ga.internal/__script/site-1?eu=1&fp=",
     );
   });
 
@@ -227,7 +227,7 @@ describe("edge script endpoint", () => {
     );
 
     await expect(response.text()).resolves.toMatch(
-      /^globalThis\["__insightflare_tracker_runtime_config__"\] = \{"siteId":"site-1","isEUMode":true,"trackQueryParams":true,"trackHash":false,"ignoreDoNotTrack":true,"autoTrackOutboundLinks":false,"performanceSampleRate":0,"sessionWindowMs":86400000,"collectToken":"eyJ/,
+      /^globalThis\["__888ga_tracker_runtime_config__"\] = \{"siteId":"site-1","isEUMode":true,"trackQueryParams":true,"trackHash":false,"ignoreDoNotTrack":true,"autoTrackOutboundLinks":false,"performanceSampleRate":0,"sessionWindowMs":86400000,"collectToken":"eyJ/,
     );
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });

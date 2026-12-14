@@ -1,9 +1,9 @@
 import { memo } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Card, CardContent } from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent } from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiSpeedUpLine } from "@remixicon/react";
 
 import {

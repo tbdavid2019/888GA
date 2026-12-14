@@ -1,26 +1,22 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Input } from "@insightflare/ui/input";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Input } from "@888ga/ui/input";
 import {
   SearchablePopover,
   SearchablePopoverContent,
   SearchablePopoverTrigger,
-} from "@insightflare/ui/searchable-popover";
+} from "@888ga/ui/searchable-popover";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 

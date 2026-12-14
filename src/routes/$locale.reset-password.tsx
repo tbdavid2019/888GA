@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import { RiLockPasswordLine } from "@remixicon/react";
 import { createFileRoute } from "@tanstack/react-router";
 

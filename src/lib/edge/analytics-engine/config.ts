@@ -12,7 +12,7 @@ function enabledFlag(value: string | undefined): boolean {
 }
 
 export function isAnalyticsEngineDisabled(env: Env): boolean {
-  return enabledFlag(env.INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED);
+  return enabledFlag(env.GA888_ANALYTICS_ENGINE_DISABLED);
 }
 
 export function analyticsEngineAvailability(env: Env): {

@@ -5,7 +5,7 @@ interface AutoTrackOptions {
 
 function extractEventData(el: Element): Record<string, unknown> {
   let data: Record<string, unknown> = {};
-  const rawData = el.getAttribute("data-insightflare-event-data");
+  const rawData = el.getAttribute("data-888ga-event-data");
   if (rawData) {
     try {
       const parsed = JSON.parse(rawData);
@@ -20,8 +20,8 @@ function extractEventData(el: Element): Record<string, unknown> {
   if (ds) {
     for (const key in ds) {
       if (!Object.prototype.hasOwnProperty.call(ds, key)) continue;
-      if (key.indexOf("insightflareEvent") !== 0) continue;
-      const suffix = key.slice(17);
+      if (key.indexOf("888gaEvent") !== 0) continue;
+      const suffix = key.slice(10);
       if (!suffix || suffix === "Trigger" || suffix === "Data") continue;
       const dataKey = suffix.charAt(0).toLowerCase() + suffix.slice(1);
       data[dataKey] = ds[key];
@@ -34,12 +34,11 @@ export function initAutoTrack(options: AutoTrackOptions): void {
   document.addEventListener(
     "click",
     (e) => {
-      const el = (e.target as Element).closest("[data-insightflare-event]");
+      const el = (e.target as Element).closest("[data-888ga-event]");
       if (!el) return;
-      const trigger =
-        el.getAttribute("data-insightflare-event-trigger") || "click";
+      const trigger = el.getAttribute("data-888ga-event-trigger") || "click";
       if (trigger !== "click") return;
-      const eventName = el.getAttribute("data-insightflare-event");
+      const eventName = el.getAttribute("data-888ga-event");
       if (!eventName) return;
       options.track(eventName, extractEventData(el));
     },
@@ -77,10 +76,10 @@ export function initAutoTrack(options: AutoTrackOptions): void {
     "submit",
     (e) => {
       const form = (e.target as Element).closest(
-        '[data-insightflare-event][data-insightflare-event-trigger="submit"]',
+        '[data-888ga-event][data-888ga-event-trigger="submit"]',
       );
       if (!form) return;
-      const eventName = form.getAttribute("data-insightflare-event");
+      const eventName = form.getAttribute("data-888ga-event");
       if (!eventName) return;
       options.track(eventName, extractEventData(form));
     },

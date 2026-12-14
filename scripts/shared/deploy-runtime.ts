@@ -70,17 +70,17 @@ export function parseCommonOptions(argv: string[]): CommonOptions {
   const target = parseTarget(readOption(argv, "target"));
   const config =
     readOption(argv, "config") ??
-    process.env.INSIGHTFLARE_WRANGLER_CONFIG ??
+    process.env.GA888_WRANGLER_CONFIG ??
     (target === "demo" ? "wrangler.demo.toml" : "wrangler.toml");
 
   return {
     config,
     database:
       readOption(argv, "database") ??
-      process.env.INSIGHTFLARE_D1_DATABASE ??
-      "insightflare-db",
+      process.env.GA888_D1_DATABASE ??
+      "888ga-db",
     dryRun: hasFlag(argv, "dry-run"),
-    envName: readOption(argv, "env") ?? process.env.INSIGHTFLARE_ENV,
+    envName: readOption(argv, "env") ?? process.env.GA888_ENV,
     skipPrebuild: hasFlag(argv, "skip-prebuild"),
     skipSdk: hasFlag(argv, "skip-sdk"),
     target,

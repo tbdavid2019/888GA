@@ -3,7 +3,7 @@ import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import { Cell, Pie, PieChart } from "recharts";
 
 import { cn } from "../utils/cn";

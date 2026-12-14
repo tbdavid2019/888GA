@@ -1,14 +1,9 @@
 import { memo, useMemo } from "react";
-import { useDetailDrawerReady } from "@insightflare/product-ui/detail-drawer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { useDetailDrawerReady } from "@888ga/product-ui/detail-drawer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiArrowLeftLine, RiPulseLine } from "@remixicon/react";
 
 import {

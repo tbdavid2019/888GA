@@ -1,4 +1,4 @@
 export {
   TabbedScrollMaskCard,
   type TabbedScrollMaskCardTab,
-} from "@insightflare/product-ui/tabbed-table";
+} from "@888ga/product-ui/tabbed-table";

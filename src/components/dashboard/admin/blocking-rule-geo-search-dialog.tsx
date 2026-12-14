@@ -1,16 +1,16 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
-} from "@insightflare/ui/breadcrumb";
-import { Button } from "@insightflare/ui/button";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+} from "@888ga/ui/breadcrumb";
+import { Button } from "@888ga/ui/button";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -20,7 +20,7 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import { RiArrowLeftLine, RiSearchLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

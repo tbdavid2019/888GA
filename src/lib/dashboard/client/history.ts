@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-const URL_STATE_CHANGE_EVENT = "insightflare:url-state-change";
+const URL_STATE_CHANGE_EVENT = "888ga:url-state-change";
 
 const urlStateSubscribers = new Set<() => void>();
 let urlStateListenersAttached = false;

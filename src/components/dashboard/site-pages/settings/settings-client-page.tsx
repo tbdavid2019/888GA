@@ -10,38 +10,38 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@insightflare/ui/alert-dialog";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+} from "@888ga/ui/alert-dialog";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldLabel,
   FieldTitle,
-} from "@insightflare/ui/field";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { PageHeading } from "@insightflare/ui/page-heading";
-import { RadioGroup, RadioGroupItem } from "@insightflare/ui/radio-group";
+} from "@888ga/ui/field";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { PageHeading } from "@888ga/ui/page-heading";
+import { RadioGroup, RadioGroupItem } from "@888ga/ui/radio-group";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Slider } from "@insightflare/ui/slider";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Slider } from "@888ga/ui/slider";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiArrowRightLine,
   RiBarChartBoxLine,

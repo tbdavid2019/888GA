@@ -1,4 +1,4 @@
-import { SiteScopeSelector } from "@insightflare/product-ui/site-scope-selector";
+import { SiteScopeSelector } from "@888ga/product-ui/site-scope-selector";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,9 +8,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@insightflare/ui/alert-dialog";
-import { Button } from "@insightflare/ui/button";
-import { Field, FieldDescription, FieldLabel } from "@insightflare/ui/field";
+} from "@888ga/ui/alert-dialog";
+import { Button } from "@888ga/ui/button";
+import { Field, FieldDescription, FieldLabel } from "@888ga/ui/field";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -19,8 +19,8 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiCloseLine, RiDeleteBinLine, RiSave3Line } from "@remixicon/react";
 
 import { formatI18nTemplate } from "@/lib/i18n/template";

@@ -8,8 +8,8 @@
 
 import { normalizePath } from "@/lib/demo/generators/utils";
 import type { DemoVisitFact } from "@/lib/demo/realtime/types";
-export const DEMO_EMPTY_HASH_VALUE = "__insightflare_empty_hash__";
-export const DEMO_EMPTY_QUERY_VALUE = "__insightflare_empty_query__";
+export const DEMO_EMPTY_HASH_VALUE = "__888ga_empty_hash__";
+export const DEMO_EMPTY_QUERY_VALUE = "__888ga_empty_query__";
 export function demoStringHash(value: string): number {
   let hash = 0;
   for (let index = 0; index < value.length; index += 1) {

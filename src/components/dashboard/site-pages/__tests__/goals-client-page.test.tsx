@@ -20,7 +20,7 @@ vi.mock("@/lib/dashboard/client/data", () => ({
 vi.mock("@/components/dashboard/site-pages/common/detail-query-param", () => ({
   DETAIL_QUERY_PARAM: "detail",
 }));
-vi.mock("@insightflare/product-ui/detail-drawer", () => ({
+vi.mock("@888ga/product-ui/detail-drawer", () => ({
   DetailDrawer: (props: { children: ReactNode }) =>
     createElement("div", { "data-detail-drawer": true }, props.children),
 }));
@@ -40,7 +40,7 @@ vi.mock("@/components/dashboard/site-pages/goals/goal-card", () => ({
 vi.mock("@/components/dashboard/site-pages/goals/goal-detail", () => ({
   GoalDetail: () => createElement("div", { "data-goal-detail": true }),
 }));
-vi.mock("@insightflare/ui/auto-transition", () => ({
+vi.mock("@888ga/ui/auto-transition", () => ({
   AutoTransition: (props: { children: ReactNode }) =>
     createElement("div", null, props.children),
 }));
@@ -61,7 +61,7 @@ vi.mock("@/components/dashboard/site-pages/goals/goal-editor", () => ({
         )
       : null,
 }));
-import { LayerManagerProvider } from "@insightflare/ui/layer-manager";
+import { LayerManagerProvider } from "@888ga/ui/layer-manager";
 
 import {
   goalDefinitionQueryKey,

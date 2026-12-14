@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   calculateChartYAxisWidth,
   type ChartConfig,
@@ -7,9 +7,9 @@ import {
   ChartTooltip,
   ChartTooltipIndicator,
   createChartNumberFormatter,
-} from "@insightflare/ui/chart";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/chart";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiSearchLine } from "@remixicon/react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 

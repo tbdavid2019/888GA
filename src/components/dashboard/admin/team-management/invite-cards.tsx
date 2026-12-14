@@ -1,30 +1,26 @@
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
+} from "@888ga/ui/card";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import {
   RiAddLine,
   RiDeleteBinLine,

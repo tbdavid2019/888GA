@@ -4,7 +4,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import {
   Area,
   Bar,

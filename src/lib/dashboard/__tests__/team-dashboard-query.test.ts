@@ -245,8 +245,8 @@ describe("team dashboard query helpers", () => {
 describe("dashboard query preferences", () => {
   it("reads a range preference and reporting timezone from cookies", () => {
     const cookie = [
-      "insightflare-dashboard-query=%7B%22range%22%3A%227d%22%2C%22interval%22%3A%22day%22%2C%22customRange%22%3Anull%7D",
-      "insightflare-reporting-time-zone=Asia%2FTokyo",
+      "888ga-dashboard-query=%7B%22range%22%3A%227d%22%2C%22interval%22%3A%22day%22%2C%22customRange%22%3Anull%7D",
+      "888ga-reporting-time-zone=Asia%2FTokyo",
     ].join("; ");
 
     expect(readDashboardQueryPreferences(cookie)).toEqual({
@@ -273,18 +273,16 @@ describe("dashboard query preferences", () => {
       customRange: null,
     });
     expect(
-      readDashboardQueryPreferences(
-        "insightflare-dashboard-query=%7Binvalid-json",
-      ),
+      readDashboardQueryPreferences("888ga-dashboard-query=%7Binvalid-json"),
     ).toEqual({ range: "30d", customRange: null });
     expect(
       readDashboardQueryPreferences(
-        "insightflare-dashboard-query=%7B%22interval%22%3A%22invalid%22%2C%22customRange%22%3A%7B%22from%22%3A10%2C%22to%22%3A5%7D%7D",
+        "888ga-dashboard-query=%7B%22interval%22%3A%22invalid%22%2C%22customRange%22%3A%7B%22from%22%3A10%2C%22to%22%3A5%7D%7D",
       ),
     ).toEqual({ range: "30d", interval: undefined, customRange: null });
     expect(
       readDashboardQueryPreferences(
-        "insightflare-dashboard-query=%7B%22customRange%22%3A%7B%22from%22%3A10%2C%22to%22%3A20%7D%7D",
+        "888ga-dashboard-query=%7B%22customRange%22%3A%7B%22from%22%3A10%2C%22to%22%3A20%7D%7D",
       ),
     ).toEqual({
       range: "30d",
@@ -293,14 +291,16 @@ describe("dashboard query preferences", () => {
     });
     expect(
       readDashboardQueryPreferences(
-        "insightflare-dashboard-query=%7B%22customRange%22%3A%7B%22from%22%3A%22bad%22%2C%22to%22%3A20%7D%7D",
+        "888ga-dashboard-query=%7B%22customRange%22%3A%7B%22from%22%3A%22bad%22%2C%22to%22%3A20%7D%7D",
       ),
     ).toEqual({ range: "30d", interval: undefined, customRange: null });
-    expect(
-      readDashboardQueryPreferences("insightflare-dashboard-query"),
-    ).toEqual({ range: "30d", customRange: null });
-    expect(
-      readDashboardQueryPreferences("insightflare-dashboard-query=%ZZ"),
-    ).toEqual({ range: "30d", customRange: null });
+    expect(readDashboardQueryPreferences("888ga-dashboard-query")).toEqual({
+      range: "30d",
+      customRange: null,
+    });
+    expect(readDashboardQueryPreferences("888ga-dashboard-query=%ZZ")).toEqual({
+      range: "30d",
+      customRange: null,
+    });
   });
 });

@@ -1,9 +1,8 @@
 import { type ReactNode, useMemo } from "react";
-import { Icon } from "@iconify/react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Clickable } from "@insightflare/ui/clickable";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Clickable } from "@888ga/ui/clickable";
 import {
   Drawer,
   DrawerContent,
@@ -11,9 +10,10 @@ import {
   DrawerHeader,
   DrawerScrollArea,
   DrawerTitle,
-} from "@insightflare/ui/drawer";
-import { JsonTreePanel } from "@insightflare/ui/json-tree";
-import { Separator } from "@insightflare/ui/separator";
+} from "@888ga/ui/drawer";
+import { JsonTreePanel } from "@888ga/ui/json-tree";
+import { Separator } from "@888ga/ui/separator";
+import { Icon } from "@iconify/react";
 import {
   RiExternalLinkLine,
   RiGlobalLine,

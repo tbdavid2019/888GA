@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   type ChartConfig,
   ChartContainer,
@@ -14,9 +14,9 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@insightflare/ui/chart";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/chart";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Spinner } from "@888ga/ui/spinner";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { cn } from "../utils/cn";

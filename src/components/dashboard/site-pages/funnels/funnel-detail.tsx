@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import type { MetricSummaryItem } from "@insightflare/ui/metric-summary-grid";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Slider } from "@insightflare/ui/slider";
-import { Switch } from "@insightflare/ui/switch";
+} from "@888ga/ui/card";
+import type { MetricSummaryItem } from "@888ga/ui/metric-summary-grid";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Slider } from "@888ga/ui/slider";
+import { Switch } from "@888ga/ui/switch";
 import {
   RiArrowRightLine,
   RiDeleteBinLine,

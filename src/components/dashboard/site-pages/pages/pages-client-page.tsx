@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAnalyticsTableColumns } from "@insightflare/product-ui/tables";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { useAnalyticsTableColumns } from "@888ga/product-ui/tables";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import {

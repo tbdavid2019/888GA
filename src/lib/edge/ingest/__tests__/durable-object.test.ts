@@ -2000,7 +2000,7 @@ describe("IngestDurableObject", () => {
       ),
     ).toEqual([]);
 
-    const e2e = createTestDo({ INSIGHTFLARE_E2E: "1" });
+    const e2e = createTestDo({ GA888_E2E: "1" });
     await postIngest(e2e.object, envelope());
     await postIngest(
       e2e.object,

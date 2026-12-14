@@ -8,7 +8,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
+} from "@888ga/ui/dropdown-menu";
 import {
   RiCheckLine,
   RiComputerLine,

@@ -1,5 +1,5 @@
-import { Button } from "@insightflare/ui/button";
-import { Input } from "@insightflare/ui/input";
+import { Button } from "@888ga/ui/button";
+import { Input } from "@888ga/ui/input";
 import { RiDeleteBinLine, RiDraggable, RiFilter2Line } from "@remixicon/react";
 import { Reorder, useDragControls } from "motion/react";
 

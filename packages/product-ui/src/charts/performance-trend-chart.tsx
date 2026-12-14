@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   type ChartConfig,
   ChartContainer,
@@ -7,7 +7,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import {
   CartesianGrid,
   Customized,

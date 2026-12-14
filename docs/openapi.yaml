@@ -13,7 +13,7 @@ info:
     url: https://github.com/tbdavid2019/888GA
   license:
     name: MIT
-    url: https://github.com/ravelloh/InsightFlare/blob/main/LICENSE
+    url: https://github.com/tbdavid2019/888GA/blob/main/LICENSE
 externalDocs:
   description: 888GA API documentation
   url: https://insight.ravelloh.com/docs
@@ -1531,7 +1531,7 @@ paths:
                         type: string
                       service:
                         type: string
-                        const: insightflare
+                        const: 888ga
                       links:
                         type: object
                         properties:
@@ -1579,7 +1579,7 @@ paths:
               example:
                 data:
                   version: example
-                  service: insightflare
+                  service: 888ga
                   links:
                     openapi: example
                     skills: example

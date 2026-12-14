@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useCallback, useMemo } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
 import {
   Drawer,
   DrawerContent,
@@ -10,12 +10,12 @@ import {
   DrawerHeader,
   DrawerScrollArea,
   DrawerTitle,
-} from "@insightflare/ui/drawer";
-import { JsonTreePanel } from "@insightflare/ui/json-tree";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { Spinner } from "@insightflare/ui/spinner";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+} from "@888ga/ui/drawer";
+import { JsonTreePanel } from "@888ga/ui/json-tree";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Spinner } from "@888ga/ui/spinner";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import { RiCloseCircleLine, RiFileList3Line } from "@remixicon/react";
 
 import { AnalyticsDataTable } from "@/components/dashboard/common/analytics-data-table";

@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   calculateChartYAxisWidth,
   ChartContainer,
@@ -7,8 +7,8 @@ import {
   ChartLegendContent,
   ChartTooltip,
   createChartNumberFormatter,
-} from "@insightflare/ui/chart";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/chart";
+import { Spinner } from "@888ga/ui/spinner";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { cn } from "../utils/cn";

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { PageHeading } from "@888ga/ui/page-heading";
 
 import { OverviewGeoPointsMapCard } from "@/components/dashboard/geo/overview-geo-points-map-card";
 import { useDashboardQuery } from "@/components/dashboard/shell/dashboard-query-provider";

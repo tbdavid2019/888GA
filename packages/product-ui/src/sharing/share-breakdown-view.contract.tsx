@@ -1,7 +1,7 @@
 import {
   type ComponentFixture,
   defineComponentContract,
-} from "@insightflare/ui/contracts";
+} from "@888ga/ui/contracts";
 
 import {
   ShareBreakdownView,

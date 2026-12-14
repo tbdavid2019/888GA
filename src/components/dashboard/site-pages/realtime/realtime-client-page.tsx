@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatedNumber } from "@insightflare/ui/animated-number";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AnimatedNumber } from "@888ga/ui/animated-number";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 
 import { RealtimeLogStreamCard } from "@/components/dashboard/realtime/realtime-log-stream-card";
 import {

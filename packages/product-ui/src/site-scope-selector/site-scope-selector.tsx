@@ -1,4 +1,4 @@
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import { RiCheckboxBlankCircleLine, RiCheckLine } from "@remixicon/react";
 
 import { cn } from "../utils/cn";

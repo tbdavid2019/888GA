@@ -1,4 +1,4 @@
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { PageHeading } from "@888ga/ui/page-heading";
 
 import { BrowserCrossBreakdownGrid } from "@/components/dashboard/browsers/browser-cross-breakdown-grid";
 import { BrowserEngineShareTrendCard } from "@/components/dashboard/browsers/browser-engine-share-trend-card";

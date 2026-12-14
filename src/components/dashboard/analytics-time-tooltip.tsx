@@ -3,9 +3,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 import {
   AnalyticsTooltipProvider as ProductAnalyticsTooltipProvider,
   AnalyticsTooltipTarget as ProductAnalyticsTooltipTarget,
-} from "@insightflare/product-ui/analytics-tooltip";
-import { Badge } from "@insightflare/ui/badge";
-import { Clickable } from "@insightflare/ui/clickable";
+} from "@888ga/product-ui/analytics-tooltip";
+import { Badge } from "@888ga/ui/badge";
+import { Clickable } from "@888ga/ui/clickable";
 import { RiSearchLine } from "@remixicon/react";
 import { toast } from "sonner";
 

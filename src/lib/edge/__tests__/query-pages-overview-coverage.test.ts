@@ -2973,10 +2973,8 @@ describe("edge overview D1 queries and handlers", () => {
         ],
       },
     });
-    expect(response.headers.get("x-insightflare-data-source")).toBe("raw");
-    expect(response.headers.get("x-insightflare-d1-rows-read")).toBe(
-      "unavailable",
-    );
+    expect(response.headers.get("x-888ga-data-source")).toBe("raw");
+    expect(response.headers.get("x-888ga-d1-rows-read")).toBe("unavailable");
     expect(calls).toHaveLength(3);
     expect(calls.map((call) => call.bindings.at(-1))).toEqual([
       "/pricing",

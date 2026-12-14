@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@insightflare/ui/button";
-import { Input } from "@insightflare/ui/input";
+import { Button } from "@888ga/ui/button";
+import { Input } from "@888ga/ui/input";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -10,8 +10,8 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiCloseLine, RiFilter2Line, RiSave3Line } from "@remixicon/react";
 
 import type { TimeWindow } from "@/lib/dashboard/query-state";

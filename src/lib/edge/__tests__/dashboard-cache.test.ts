@@ -97,7 +97,7 @@ describe("edge dashboard cache wrapper", () => {
     );
 
     expect((match.mock.calls[0]![0] as Request).url).toBe(
-      "https://analytics-cache.insightflare.internal/analytics/v2-analytics-filter-v5/private/site-1/shared/overview?from=1&to=2",
+      "https://analytics-cache.ga888.internal/analytics/v2-analytics-filter-v5/private/site-1/shared/overview?from=1&to=2",
     );
   });
 
@@ -170,9 +170,9 @@ describe("edge dashboard cache wrapper", () => {
       {
         headers: {
           "content-type": "application/json",
-          "x-insightflare-cache-had-dynamic-fields": "1",
-          "x-insightflare-cache-created-at": String(Date.now() - 2_000),
-          "x-insightflare-d1-rows-read": "42",
+          "x-888ga-cache-had-dynamic-fields": "1",
+          "x-888ga-cache-created-at": String(Date.now() - 2_000),
+          "x-888ga-d1-rows-read": "42",
         },
       },
     );
@@ -198,11 +198,9 @@ describe("edge dashboard cache wrapper", () => {
       ok: true,
       requestId: "current-request",
     });
-    expect(response.headers.get("x-insightflare-d1-rows-read")).toBe("0");
-    expect(response.headers.get("x-insightflare-cached-d1-rows-read")).toBe(
-      "42",
-    );
-    expect(response.headers.get("x-insightflare-cache-age")).toBe("2");
+    expect(response.headers.get("x-888ga-d1-rows-read")).toBe("0");
+    expect(response.headers.get("x-888ga-cached-d1-rows-read")).toBe("42");
+    expect(response.headers.get("x-888ga-cache-age")).toBe("2");
   });
 
   it("stores successful misses and marks returned responses as MISS", async () => {
@@ -272,9 +270,7 @@ describe("edge dashboard cache wrapper", () => {
       ok: true,
       data: { views: 2 },
     });
-    expect(cached.headers.get("x-insightflare-cache-had-dynamic-fields")).toBe(
-      "1",
-    );
+    expect(cached.headers.get("x-888ga-cache-had-dynamic-fields")).toBe("1");
   });
 
   it("does not cache non-OK responses and tolerates cache failures", async () => {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { PageHeading } from "@888ga/ui/page-heading";
 import { useQuery } from "@tanstack/react-query";
 
 import type { TabbedDataTableLoader } from "@/components/dashboard/common/tabbed-data-table-card";

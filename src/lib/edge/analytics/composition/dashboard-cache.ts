@@ -10,11 +10,11 @@ import {
   filterFingerprint,
   parseFilterParams,
 } from "@/lib/edge/analytics/contract";
-const DASHBOARD_CACHE_NAME = "insightflare-dashboard-query";
+const DASHBOARD_CACHE_NAME = "888ga-dashboard-query";
 const DEFAULT_TTL_SECONDS = 60;
-const PUBLIC_QUERY_CACHE_NAME = "insightflare-public-query";
+const PUBLIC_QUERY_CACHE_NAME = "888ga-public-query";
 export const PUBLIC_QUERY_CACHE_TTL_SECONDS = 300;
-const CACHE_KEY_ORIGIN = "https://analytics-cache.insightflare.internal";
+const CACHE_KEY_ORIGIN = "https://analytics-cache.ga888.internal";
 const CACHE_SCHEMA_VERSION = `v2-${ANALYTICS_FILTER_REGISTRY_REVISION}`;
 const DYNAMIC_RESPONSE_FIELDS = new Set(["requestId", "timestamp"]);
 export const PUBLIC_QUERY_CACHE_OPTIONS = {
@@ -136,8 +136,8 @@ function withCacheControlHeaders(
   cacheAgeSeconds?: number,
 ): Response {
   const headers = new Headers(response.headers);
-  headers.delete("x-insightflare-cache-created-at");
-  headers.delete("x-insightflare-cache-had-dynamic-fields");
+  headers.delete("x-888ga-cache-created-at");
+  headers.delete("x-888ga-cache-had-dynamic-fields");
   headers.set("cache-control", `${scope}, max-age=${ttlSeconds}`);
   if (scope === "public") {
     headers.set(
@@ -149,18 +149,18 @@ function withCacheControlHeaders(
   headers.delete("vary");
   if (marker) {
     headers.set("x-edge-cache", marker);
-    headers.set("x-insightflare-cache", marker);
-    headers.set("x-insightflare-cache-layer", "response");
-    headers.set("x-insightflare-cache-version", CACHE_SCHEMA_VERSION);
+    headers.set("x-888ga-cache", marker);
+    headers.set("x-888ga-cache-layer", "response");
+    headers.set("x-888ga-cache-version", CACHE_SCHEMA_VERSION);
   }
   if (typeof cacheAgeSeconds === "number") {
-    headers.set("x-insightflare-cache-age", String(cacheAgeSeconds));
+    headers.set("x-888ga-cache-age", String(cacheAgeSeconds));
   }
   if (marker === "HIT") {
-    const generatedRowsRead = headers.get("x-insightflare-d1-rows-read");
+    const generatedRowsRead = headers.get("x-888ga-d1-rows-read");
     if (generatedRowsRead) {
-      headers.set("x-insightflare-cached-d1-rows-read", generatedRowsRead);
-      headers.set("x-insightflare-d1-rows-read", "0");
+      headers.set("x-888ga-cached-d1-rows-read", generatedRowsRead);
+      headers.set("x-888ga-d1-rows-read", "0");
     }
   }
   return new Response(response.body, {
@@ -178,7 +178,7 @@ export interface DashboardCacheOptions {
   request?: Request;
 }
 function cacheCreatedAt(response: Response): number | null {
-  const value = Number(response.headers.get("x-insightflare-cache-created-at"));
+  const value = Number(response.headers.get("x-888ga-cache-created-at"));
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 function cacheAgeSeconds(response: Response): number | undefined {
@@ -228,7 +228,7 @@ async function addDynamicResponseFields(
   request: Request | undefined,
 ): Promise<Response> {
   if (!request) return response;
-  if (response.headers.get("x-insightflare-cache-had-dynamic-fields") !== "1") {
+  if (response.headers.get("x-888ga-cache-had-dynamic-fields") !== "1") {
     return response;
   }
   const contentType = response.headers.get("content-type") || "";
@@ -266,9 +266,9 @@ async function cacheStorageResponse(
 ): Promise<Response> {
   const sanitized = await removeDynamicResponseFields(response);
   const headers = new Headers(sanitized.response.headers);
-  headers.set("x-insightflare-cache-created-at", String(Date.now()));
+  headers.set("x-888ga-cache-created-at", String(Date.now()));
   if (sanitized.hadDynamicFields) {
-    headers.set("x-insightflare-cache-had-dynamic-fields", "1");
+    headers.set("x-888ga-cache-had-dynamic-fields", "1");
   }
   headers.set(
     "cache-control",

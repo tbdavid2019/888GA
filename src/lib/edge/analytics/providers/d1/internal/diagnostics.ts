@@ -54,28 +54,26 @@ export function analyticsDiagnosticHeaders(
   diagnostics: D1ReadDiagnostics,
 ): Record<string, string> {
   return {
-    "x-insightflare-data-source": source,
-    "x-insightflare-d1-rows-read": diagnostics.rowsReadAvailable
+    "x-888ga-data-source": source,
+    "x-888ga-d1-rows-read": diagnostics.rowsReadAvailable
       ? String(diagnostics.rowsRead)
       : "unavailable",
     ...(diagnostics.requestedScope
-      ? { "x-insightflare-scope-requested": diagnostics.requestedScope }
+      ? { "x-888ga-scope-requested": diagnostics.requestedScope }
       : {}),
     ...(diagnostics.resolvedScope
-      ? { "x-insightflare-scope-resolved": diagnostics.resolvedScope }
+      ? { "x-888ga-scope-resolved": diagnostics.resolvedScope }
       : {}),
     ...(diagnostics.requiredSources
       ? {
-          "x-insightflare-scope-required-sources":
+          "x-888ga-scope-required-sources":
             diagnostics.requiredSources.join(","),
         }
       : {}),
     ...(diagnostics.requiresRawSource === undefined
       ? {}
       : {
-          "x-insightflare-scope-requires-raw": String(
-            diagnostics.requiresRawSource,
-          ),
+          "x-888ga-scope-requires-raw": String(diagnostics.requiresRawSource),
         }),
   };
 }

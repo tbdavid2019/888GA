@@ -39,7 +39,7 @@ export function observabilityMiddleware(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     // Page routing can internally dispatch to Hono. That is not an external
     // Worker request, so its outer page invocation owns the single record.
-    if (c.req.header("x-insightflare-internal-page-request") === "1") {
+    if (c.req.header("x-888ga-internal-page-request") === "1") {
       await next();
       return;
     }
@@ -63,13 +63,13 @@ export function observabilityMiddleware(): MiddlewareHandler<AppEnv> {
       const response = c.res;
       const status = response?.status ?? 500;
       const rowsReadHeader =
-        response?.headers.get("x-insightflare-d1-rows-read") ?? null;
+        response?.headers.get("x-888ga-d1-rows-read") ?? null;
       const rowsRead = parseRowsRead(rowsReadHeader);
       const cache = parseCacheState(
-        response?.headers.get("x-insightflare-cache") ?? null,
+        response?.headers.get("x-888ga-cache") ?? null,
       );
       const dataSource = parseDataSource(
-        response?.headers.get("x-insightflare-data-source") ?? null,
+        response?.headers.get("x-888ga-data-source") ?? null,
       );
       logger.setRequest({
         route: routeForLog(c.req.routePath),

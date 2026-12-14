@@ -1,5 +1,5 @@
 {
-  "name": "@insightflare/ui",
+  "name": "@888ga/ui",
   "version": "0.8.0",
   "type": "module",
   "description": "Framework-agnostic UI primitives for 888GA and external consumers.",

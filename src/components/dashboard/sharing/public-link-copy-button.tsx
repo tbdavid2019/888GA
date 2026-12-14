@@ -1,4 +1,4 @@
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import { RiFileCopyLine } from "@remixicon/react";
 import { toast } from "sonner";
 

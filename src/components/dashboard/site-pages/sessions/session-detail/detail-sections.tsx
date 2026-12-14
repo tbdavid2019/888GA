@@ -6,18 +6,18 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { useInfiniteTableSentinel } from "@insightflare/product-ui/tables";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { useInfiniteTableSentinel } from "@888ga/product-ui/tables";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import { Skeleton } from "@insightflare/ui/skeleton";
+} from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { Skeleton } from "@888ga/ui/skeleton";
 import {
   RiCalendarEventLine,
   RiLogoutBoxRLine,

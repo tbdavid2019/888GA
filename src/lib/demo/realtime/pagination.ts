@@ -1,7 +1,7 @@
 import { fnv1a } from "@/lib/demo/generators/utils";
 
 const DEMO_CURSOR_VERSION = 1;
-const DEMO_CURSOR_SECRET = "insightflare-demo-pagination-v1";
+const DEMO_CURSOR_SECRET = "888ga-demo-pagination-v1";
 const MAX_DEMO_CURSOR_LENGTH = 12_288;
 const MAX_DEMO_CURSOR_PAYLOAD_BYTES = 8_192;
 

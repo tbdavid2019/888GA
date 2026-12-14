@@ -6,16 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDetailDrawerReady } from "@insightflare/product-ui/detail-drawer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Clickable } from "@insightflare/ui/clickable";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+import { useDetailDrawerReady } from "@888ga/product-ui/detail-drawer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Clickable } from "@888ga/ui/clickable";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import { RiArrowLeftLine } from "@remixicon/react";
 
 import { LazyGeoCityBreadcrumbLabel } from "@/components/dashboard/geo/lazy-geo-location-label";

@@ -26,7 +26,7 @@ describe("login Turnstile runtime", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearLoginTurnstileRuntimeCache();
-    delete process.env.INSIGHTFLARE_LOGIN_TURNSTILE_DISABLED;
+    delete process.env.GA888_LOGIN_TURNSTILE_DISABLED;
   });
 
   it("returns null for missing KV binding, misses, and invalid JSON", async () => {
@@ -76,7 +76,7 @@ describe("login Turnstile runtime", () => {
       }),
     );
     const testEnv = env(store, {
-      INSIGHTFLARE_LOGIN_TURNSTILE_DISABLED: "1",
+      GA888_LOGIN_TURNSTILE_DISABLED: "1",
     });
 
     await expect(

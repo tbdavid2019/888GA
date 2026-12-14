@@ -3,9 +3,9 @@ import type { FilterDocument } from "./filters";
 export type FilterScope = "event" | "session" | "visitor";
 export type FilterScopePreference = FilterScope | "auto";
 
-const FILTER_SCOPE_PREFERENCE = Symbol("insightflare.filter-scope-preference");
+const FILTER_SCOPE_PREFERENCE = Symbol("888ga.filter-scope-preference");
 const SAVED_FILTER_SCOPE_PREFERENCE = Symbol(
-  "insightflare.saved-filter-scope-preference",
+  "888ga.saved-filter-scope-preference",
 );
 
 type ScopedFilterDocument = FilterDocument & {

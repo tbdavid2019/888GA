@@ -1,14 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { Icon } from "@iconify/react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Skeleton } from "@insightflare/ui/skeleton";
 import { RiMapPin2Line } from "@remixicon/react";
 import { AnimatePresence, motion } from "motion/react";
 

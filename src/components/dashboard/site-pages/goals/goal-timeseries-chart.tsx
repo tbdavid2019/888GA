@@ -6,8 +6,8 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipIndicator,
-} from "@insightflare/ui/chart";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/chart";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   Area,
   AreaChart,

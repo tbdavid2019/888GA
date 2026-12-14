@@ -261,7 +261,7 @@ describe("Hono API v1 routes", () => {
     );
 
     await expect(response.json()).resolves.toMatchObject({
-      data: { service: "insightflare" },
+      data: { service: "888ga" },
     });
     expect(authenticateApiKey).not.toHaveBeenCalled();
   });

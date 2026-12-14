@@ -10,14 +10,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { LayerPortal } from "@insightflare/ui/layer-portal";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { LayerPortal } from "@888ga/ui/layer-portal";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/tooltip";
 
 import { cn } from "../utils/cn";
 

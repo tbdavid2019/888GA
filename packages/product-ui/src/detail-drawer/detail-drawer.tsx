@@ -8,13 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppOverlay } from "@insightflare/ui/app-overlay";
-import {
-  OverlayFrame,
-  useOverlayStackState,
-} from "@insightflare/ui/layer-manager";
-import { LayerPortal } from "@insightflare/ui/layer-portal";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+import { AppOverlay } from "@888ga/ui/app-overlay";
+import { OverlayFrame, useOverlayStackState } from "@888ga/ui/layer-manager";
+import { LayerPortal } from "@888ga/ui/layer-portal";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import type { PartialOptions } from "overlayscrollbars";
 
 import { cn } from "../utils/cn";
@@ -38,7 +35,7 @@ const DETAIL_DRAWER_SCROLLBAR_OPTIONS = {
     y: "scroll",
   },
   scrollbars: {
-    theme: "os-theme-insightflare",
+    theme: "os-theme-888ga",
     autoHide: "never",
     autoHideSuspend: false,
   },

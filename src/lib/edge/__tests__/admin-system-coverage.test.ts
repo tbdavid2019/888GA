@@ -489,7 +489,7 @@ describe("admin system handlers coverage", () => {
       [statement({ first: { id: "site-1" } })],
       ingestDo,
     );
-    env.INSIGHTFLARE_E2E = "1";
+    env.GA888_E2E = "1";
     const url = new URL("https://edge.test/api/private/admin/e2e/flush");
     const denied = await handleE2eFlushAdmin(
       new Request(url, {
@@ -522,7 +522,7 @@ describe("admin system handlers coverage", () => {
   it("handles E2E flush actor, method, input, missing-site, and DO failures", async () => {
     const url = new URL("https://edge.test/api/private/admin/e2e/flush");
     const { env: baseEnv } = createEnv();
-    baseEnv.INSIGHTFLARE_E2E = "1";
+    baseEnv.GA888_E2E = "1";
     const actorResponse = new Response(null, { status: 401 });
     await expect(
       handleE2eFlushAdmin(
@@ -545,7 +545,7 @@ describe("admin system handlers coverage", () => {
     ).resolves.toMatchObject({ status: 400 });
 
     const { env: missingEnv } = createEnv([statement({ first: null })]);
-    missingEnv.INSIGHTFLARE_E2E = "1";
+    missingEnv.GA888_E2E = "1";
     await expect(
       handleE2eFlushAdmin(
         new Request(url, {
@@ -567,7 +567,7 @@ describe("admin system handlers coverage", () => {
       [statement({ first: { id: "site-1" } })],
       failingDo,
     );
-    failingEnv.INSIGHTFLARE_E2E = "1";
+    failingEnv.GA888_E2E = "1";
     await expect(
       handleE2eFlushAdmin(
         new Request(url, {

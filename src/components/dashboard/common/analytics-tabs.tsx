@@ -10,7 +10,7 @@ import {
 import {
   HORIZONTAL_SCROLLBAR_OPTIONS,
   OverlayScrollbar,
-} from "@insightflare/ui/overlay-scrollbar";
+} from "@888ga/ui/overlay-scrollbar";
 import {
   RiComputerLine,
   RiDashboardLine,

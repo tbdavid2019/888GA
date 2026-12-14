@@ -4,7 +4,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipIndicator,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import {
   PolarAngleAxis,
   PolarGrid,

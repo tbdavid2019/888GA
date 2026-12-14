@@ -625,7 +625,7 @@ export async function handleE2eFlushAdmin(
   _url: URL,
   requireActor: AdminActorResolver,
 ): Promise<Response> {
-  if (env.INSIGHTFLARE_E2E !== "1") return nf();
+  if (env.GA888_E2E !== "1") return nf();
   const actor = await requireActor(env, req);
   if (actor instanceof Response) return actor;
   if (!actor.isAdmin)

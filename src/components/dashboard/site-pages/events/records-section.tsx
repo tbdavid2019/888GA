@@ -12,10 +12,10 @@ import {
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { Input } from "@insightflare/ui/input";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/product-ui/tables";
+import { Input } from "@888ga/ui/input";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import {
   RiArrowDownSLine,
   RiArrowUpSLine,
@@ -638,7 +638,7 @@ export const EventRecordsSection = memo(function EventRecordsSection({
     [labels],
   );
   const eventColumns = useAnalyticsTableColumns({
-    storageKey: "insightflare:analytics-table-columns:events",
+    storageKey: "888ga:analytics-table-columns:events",
     columns: eventColumnDefinitions,
   });
   const filtersKey = useMemo(() => filterQueryKey(filters), [filters]);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 
 import { cn } from "@/lib/utils";
 

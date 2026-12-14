@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,7 +8,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@insightflare/ui/breadcrumb";
+} from "@888ga/ui/breadcrumb";
 import {
   Sidebar,
   SidebarContent,
@@ -22,13 +22,9 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
   SidebarTrigger,
-} from "@insightflare/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+} from "@888ga/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import { RiArrowLeftLine } from "@remixicon/react";
 
 import { AppShellLayout } from "@/components/app-shell-layout";
@@ -607,7 +603,7 @@ export function DashboardShell({
                     <>
                       <SidebarMenuStage
                         mode={routeState.mode}
-                        storageKey="insightflare-sidebar-team-mode"
+                        storageKey="888ga-sidebar-team-mode"
                       >
                         {routeState.mode === "team" ? (
                           <>

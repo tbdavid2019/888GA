@@ -198,6 +198,7 @@ export async function verifyCollectToken(input: {
   siteId: string;
   ip: string;
   nowSeconds?: number;
+  requireIpMatch?: boolean;
 }): Promise<CollectTokenVerificationResult> {
   const token = String(input.token || "").trim();
   if (!token) return { ok: false, reason: "missing_collect_token" };
@@ -244,7 +245,7 @@ export async function verifyCollectToken(input: {
   if (payload.siteId !== input.siteId) {
     return { ok: false, reason: "collect_token_site_mismatch" };
   }
-  if (payload.ip !== normalizeIp(input.ip)) {
+  if (input.requireIpMatch && payload.ip !== normalizeIp(input.ip)) {
     return { ok: false, reason: "collect_token_ip_mismatch" };
   }
 

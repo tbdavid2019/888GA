@@ -8,17 +8,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
 import {
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { ClickableTableCell } from "@insightflare/ui/clickable-table-cell";
-import { Input } from "@insightflare/ui/input";
-import { PageHeading } from "@insightflare/ui/page-heading";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/product-ui/tables";
+import { ClickableTableCell } from "@888ga/ui/clickable-table-cell";
+import { Input } from "@888ga/ui/input";
+import { PageHeading } from "@888ga/ui/page-heading";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import {
   RiArrowDownSLine,
   RiArrowUpSLine,
@@ -72,7 +72,7 @@ export type VisitorRow = VisitorsData["data"]["items"][number];
 export const VISITOR_PAGE_SIZE = 50;
 export const VISITOR_SKELETON_ROWS = VISITOR_PAGE_SIZE;
 export const VISITOR_TABLE_COLUMNS_STORAGE_KEY =
-  "insightflare:analytics-table-columns:visitors";
+  "888ga:analytics-table-columns:visitors";
 export type SortDirection = "asc" | "desc";
 export type VisitorSortKey =
   "firstSeenAt" | "lastSeenAt" | "sessions" | "views";

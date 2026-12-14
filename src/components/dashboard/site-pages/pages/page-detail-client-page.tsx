@@ -1,9 +1,9 @@
 import { memo, useMemo } from "react";
-import { useDetailDrawerClose } from "@insightflare/product-ui/detail-drawer";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { useDetailDrawerClose } from "@888ga/product-ui/detail-drawer";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiCloseLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

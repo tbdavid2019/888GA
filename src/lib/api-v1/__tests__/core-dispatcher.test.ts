@@ -42,7 +42,7 @@ describe("API v1 core dispatcher", () => {
       env: createEnv(),
     });
     expect(response.status).toBe(200);
-    expect((await payload(response)).data.service).toBe("insightflare");
+    expect((await payload(response)).data.service).toBe("888ga");
   });
 
   it("implements token discovery and visible team usage without the legacy executor", async () => {

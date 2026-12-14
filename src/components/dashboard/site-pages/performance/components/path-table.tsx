@@ -1,11 +1,6 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiRouteLine } from "@remixicon/react";
 
 import {

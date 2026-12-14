@@ -33,7 +33,7 @@ export function createE2eControlClient(input: {
       data: body,
       headers: {
         ...(body ? { "content-type": "application/json" } : {}),
-        "x-insightflare-e2e-token": token,
+        "x-888ga-e2e-token": token,
       },
       method,
     });
@@ -47,7 +47,7 @@ export function createE2eControlClient(input: {
 
   async function readMockMailbox(): Promise<MockEmail[]> {
     const response = await fetch(`${input.testSiteURL}/__e2e__/mailbox`, {
-      headers: { "x-insightflare-e2e-token": input.mockControlToken },
+      headers: { "x-888ga-e2e-token": input.mockControlToken },
     });
     if (!response.ok) {
       throw new Error(`Unable to read E2E mailbox: ${response.status}`);
@@ -61,7 +61,7 @@ export function createE2eControlClient(input: {
       body: JSON.stringify({ mode }),
       headers: {
         "content-type": "application/json",
-        "x-insightflare-e2e-token": input.mockControlToken,
+        "x-888ga-e2e-token": input.mockControlToken,
       },
       method: "POST",
     });

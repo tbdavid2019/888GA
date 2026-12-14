@@ -10,4 +10,4 @@ export {
   getColumnsForTab,
   sanitizeCsvFilename,
   sortLocalTableRows,
-} from "@insightflare/product-ui/tabbed-table";
+} from "@888ga/product-ui/tabbed-table";

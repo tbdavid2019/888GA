@@ -1,4 +1,4 @@
-import { type PerformanceTrendChartPoint } from "@insightflare/product-ui/charts";
+import { type PerformanceTrendChartPoint } from "@888ga/product-ui/charts";
 import {
   RiArrowDownLine,
   RiArrowUpLine,

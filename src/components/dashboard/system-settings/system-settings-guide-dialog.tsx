@@ -1,4 +1,4 @@
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -7,7 +7,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import { RiBookOpenLine } from "@remixicon/react";
 
 interface SystemSettingsGuideDialogProps {

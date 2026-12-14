@@ -1,4 +1,4 @@
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +8,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
+} from "@888ga/ui/dropdown-menu";
 import {
   RiArrowDownSLine,
   RiCheckLine,

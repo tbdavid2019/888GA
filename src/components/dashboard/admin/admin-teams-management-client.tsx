@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
-import { PageHeading } from "@insightflare/ui/page-heading";
-import { Spinner } from "@insightflare/ui/spinner";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+} from "@888ga/ui/card";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
+import { PageHeading } from "@888ga/ui/page-heading";
+import { Spinner } from "@888ga/ui/spinner";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import {
   RiAddLine,
   RiArrowRightLine,

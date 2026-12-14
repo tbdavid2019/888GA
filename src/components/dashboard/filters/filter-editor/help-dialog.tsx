@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -7,8 +7,8 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+} from "@888ga/ui/responsive-dialog";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import { RiInformationLine } from "@remixicon/react";
 
 import {

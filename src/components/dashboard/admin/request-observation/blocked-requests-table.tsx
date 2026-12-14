@@ -12,8 +12,8 @@ import {
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/product-ui/tables";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import { RiFileList3Line } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -238,8 +238,7 @@ export const BlockedRequestsTable = memo(function BlockedRequestsTable({
     [copy],
   );
   const tableColumns = useAnalyticsTableColumns({
-    storageKey:
-      "insightflare:analytics-table-columns:request-observation-abnormal",
+    storageKey: "888ga:analytics-table-columns:request-observation-abnormal",
     columns: columnDefinitions,
   });
   const headers = useMemo<Record<BlockedRequestTableColumnId, ReactNode>>(

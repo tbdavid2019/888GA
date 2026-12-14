@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { useInfiniteTableSentinel } from "@insightflare/product-ui/tables";
+import { useInfiniteTableSentinel } from "@888ga/product-ui/tables";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

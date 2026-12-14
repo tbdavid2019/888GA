@@ -195,8 +195,7 @@ export class IngestDurableObject extends DurableObject {
 
     if (url.pathname === "/flush" && request.method === "POST") {
       const force =
-        this.doEnv.INSIGHTFLARE_E2E === "1" &&
-        url.searchParams.get("force") === "1";
+        this.doEnv.GA888_E2E === "1" && url.searchParams.get("force") === "1";
       logger.info("do.flush.manual_started");
       await this.runMaintenance(logger, force);
       await this.reconcileAlarm(logger, true);

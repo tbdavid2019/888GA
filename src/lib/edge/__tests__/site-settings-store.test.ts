@@ -95,7 +95,7 @@ describe("edge site settings store", () => {
     });
     expect(cache.put).toHaveBeenCalledTimes(1);
     expect((cache.put.mock.calls[0]![0] as Request).url).toBe(
-      "https://insightflare.internal/__site-settings/site-1",
+      "https://888ga.internal/__site-settings/site-1",
     );
   });
 
@@ -238,7 +238,7 @@ describe("edge site settings store", () => {
     expect(kv.delete).toHaveBeenCalledWith("site/1");
     expect(cache.delete).toHaveBeenCalledTimes(1);
     expect((cache.delete.mock.calls[0]![0] as Request).url).toBe(
-      "https://insightflare.internal/__site-settings/site%2F1",
+      "https://888ga.internal/__site-settings/site%2F1",
     );
   });
 });

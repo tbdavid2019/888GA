@@ -1,7 +1,7 @@
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { LayerManagerProvider } from "@insightflare/ui/layer-manager";
-import { TooltipProvider } from "@insightflare/ui/tooltip";
+import { LayerManagerProvider } from "@888ga/ui/layer-manager";
+import { TooltipProvider } from "@888ga/ui/tooltip";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {

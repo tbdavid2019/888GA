@@ -1,12 +1,12 @@
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+} from "@888ga/ui/card";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   RiErrorWarningLine,
   RiExternalLinkLine,

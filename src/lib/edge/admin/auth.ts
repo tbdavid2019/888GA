@@ -398,10 +398,10 @@ export async function ensureBootstrapAdmin(env: Env): Promise<UserRow> {
     return admin;
   }
   const username = "admin";
-  const email = normE(`${username}@insightflare.local`);
+  const email = normE(`${username}@888ga.local`);
   const name = "Administrator";
   const passHash = await hashPassword(
-    String(env.BOOTSTRAP_ADMIN_PASSWORD || "insightflare"),
+    String(env.BOOTSTRAP_ADMIN_PASSWORD || "888ga"),
   );
   const found = await byIdentifier(env, username);
   if (found) {

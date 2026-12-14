@@ -1,8 +1,8 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { Button } from "@insightflare/ui/button";
-import { Input } from "@insightflare/ui/input";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { Button } from "@888ga/ui/button";
+import { Input } from "@888ga/ui/input";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -11,15 +11,15 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiAddLine, RiCloseLine, RiSave3Line } from "@remixicon/react";
 import { Reorder } from "motion/react";
 

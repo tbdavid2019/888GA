@@ -6,7 +6,7 @@ import type {
   TabbedDataTableRowContext,
   TabbedDataTableSortState,
   TabbedDataTableTab,
-} from "@insightflare/ui/tabbed-table";
+} from "@888ga/ui/tabbed-table";
 
 export type {
   TabbedDataTableColumn,
@@ -16,7 +16,7 @@ export type {
   TabbedDataTableSortDirection,
   TabbedDataTableSortState,
   TabbedDataTableTab,
-} from "@insightflare/ui/tabbed-table";
+} from "@888ga/ui/tabbed-table";
 
 type NonEmptyArray<T> = readonly [T, ...T[]];
 

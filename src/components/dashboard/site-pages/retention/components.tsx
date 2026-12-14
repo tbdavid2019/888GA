@@ -1,15 +1,15 @@
 import { memo } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import type { MetricSummaryItem } from "@insightflare/ui/metric-summary-grid";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { Skeleton } from "@insightflare/ui/skeleton";
+} from "@888ga/ui/card";
+import type { MetricSummaryItem } from "@888ga/ui/metric-summary-grid";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { Skeleton } from "@888ga/ui/skeleton";
 import {
   type RemixiconComponentType,
   RiCalendarLine,

@@ -15,8 +15,8 @@ describe("analytics query diagnostics", () => {
     recordD1RowsRead(diagnostics, { meta: { rows_read: 8 } });
 
     expect(analyticsDiagnosticHeaders("rollup", diagnostics)).toEqual({
-      "x-insightflare-data-source": "rollup",
-      "x-insightflare-d1-rows-read": "20",
+      "x-888ga-data-source": "rollup",
+      "x-888ga-d1-rows-read": "20",
     });
   });
 
@@ -27,8 +27,8 @@ describe("analytics query diagnostics", () => {
     recordD1RowsRead(diagnostics, {});
 
     expect(analyticsDiagnosticHeaders("raw", diagnostics)).toEqual({
-      "x-insightflare-data-source": "raw",
-      "x-insightflare-d1-rows-read": "unavailable",
+      "x-888ga-data-source": "raw",
+      "x-888ga-d1-rows-read": "unavailable",
     });
   });
 
@@ -50,10 +50,10 @@ describe("analytics query diagnostics", () => {
     });
 
     expect(analyticsDiagnosticHeaders("raw", diagnostics)).toMatchObject({
-      "x-insightflare-scope-requested": "auto",
-      "x-insightflare-scope-resolved": "visitor",
-      "x-insightflare-scope-required-sources": "event,payload",
-      "x-insightflare-scope-requires-raw": "true",
+      "x-888ga-scope-requested": "auto",
+      "x-888ga-scope-resolved": "visitor",
+      "x-888ga-scope-required-sources": "event,payload",
+      "x-888ga-scope-requires-raw": "true",
     });
   });
 });

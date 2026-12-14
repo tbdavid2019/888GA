@@ -1,11 +1,6 @@
-import { Badge } from "@insightflare/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { Badge } from "@888ga/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { PageHeading } from "@888ga/ui/page-heading";
 import {
   Table,
   TableBody,
@@ -13,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@insightflare/ui/table";
+} from "@888ga/ui/table";
 import { RiExternalLinkLine, RiLinksLine } from "@remixicon/react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 

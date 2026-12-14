@@ -136,8 +136,8 @@ function runtimeBoundaryPackageTarget(specifier: string): string | null {
 }
 
 const WORKSPACE_PACKAGES = {
-  "@insightflare/ui": "packages/ui",
-  "@insightflare/product-ui": "packages/product-ui",
+  "@888ga/ui": "packages/ui",
+  "@888ga/product-ui": "packages/product-ui",
 } as const;
 
 type WorkspacePackageName = keyof typeof WORKSPACE_PACKAGES;
@@ -510,7 +510,7 @@ function workspaceBoundaryViolations(
         "The shared UI package must not depend on root application source or its @/ alias.",
       );
     if (
-      workspaceImport?.packageName === "@insightflare/product-ui" ||
+      workspaceImport?.packageName === "@888ga/product-ui" ||
       targetIsProductUiSource
     )
       add(
@@ -567,22 +567,22 @@ function workspaceBoundaryViolations(
         "product-ui-package-app-feature-import",
         "Product UI must not depend on API, query, client, or runtime code.",
       );
-    if (targetIsUiSource && workspaceImport?.packageName !== "@insightflare/ui")
+    if (targetIsUiSource && workspaceImport?.packageName !== "@888ga/ui")
       add(
         "product-ui-package-private-ui-import",
-        "Product UI may depend on UI only through a public @insightflare/ui/* subpath.",
+        "Product UI may depend on UI only through a public @888ga/ui/* subpath.",
       );
     if (
       targetIsUiSource &&
       (!workspaceImport ||
-        workspaceImport.packageName !== "@insightflare/ui" ||
+        workspaceImport.packageName !== "@888ga/ui" ||
         workspaceImport.subpath === "." ||
-        !resolveExportPath(root, "@insightflare/ui", workspaceImport.subpath)
+        !resolveExportPath(root, "@888ga/ui", workspaceImport.subpath)
           .publicSubpath)
     )
       add(
         "product-ui-package-public-ui-subpath",
-        "Product UI must import an exported @insightflare/ui/* public subpath.",
+        "Product UI must import an exported @888ga/ui/* public subpath.",
       );
   }
 
@@ -594,7 +594,7 @@ function workspaceBoundaryViolations(
     if (workspaceImport.subpath === ".")
       add(
         "app-package-public-subpath",
-        "Root application imports must use public @insightflare/ui/* or @insightflare/product-ui/* subpaths.",
+        "Root application imports must use public @888ga/ui/* or @888ga/product-ui/* subpaths.",
       );
     else if (
       !resolveExportPath(

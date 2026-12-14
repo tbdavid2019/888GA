@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { type MetricAreaPoint } from "@insightflare/product-ui/charts";
+import { type MetricAreaPoint } from "@888ga/product-ui/charts";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { fetchOverview, fetchTrend } from "@/lib/dashboard/client/data/index";

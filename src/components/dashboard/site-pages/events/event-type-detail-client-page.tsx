@@ -1,13 +1,8 @@
 import { memo, useMemo } from "react";
-import { TrafficPairBarChart } from "@insightflare/product-ui/charts";
-import { useDetailModalClose } from "@insightflare/product-ui/detail-drawer";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
+import { TrafficPairBarChart } from "@888ga/product-ui/charts";
+import { useDetailModalClose } from "@888ga/product-ui/detail-drawer";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
 import { RiPulseLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
+} from "@888ga/ui/dialog";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
 import {
   Select,
   SelectContent,
@@ -21,8 +21,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiAddLine, RiCloseLine } from "@remixicon/react";
 import { toast } from "sonner";
 

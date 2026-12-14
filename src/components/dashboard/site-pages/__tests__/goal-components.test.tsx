@@ -49,7 +49,7 @@ vi.mock(
       ),
   }),
 );
-import { LayerManagerProvider } from "@insightflare/ui/layer-manager";
+import { LayerManagerProvider } from "@888ga/ui/layer-manager";
 
 import { FunnelStepFilterDialog } from "@/components/dashboard/site-pages/funnels/funnel-step-filter-dialog";
 import {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -9,7 +9,7 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import {
   RiCheckLine,
   RiCodeSSlashLine,
@@ -85,8 +85,7 @@ export function TrackingSnippetDialog({
     (typeof window !== "undefined" && window.location.origin
       ? window.location.origin
       : "");
-  const displayOrigin =
-    effectiveOrigin || "https://insightflare.ai360.workers.dev";
+  const displayOrigin = effectiveOrigin || "https://888ga.workers.dev";
   const safeSiteId = encodeURIComponent(site.id).replace(/["'<>\s]/g, "");
   const scriptSrc = `${displayOrigin}/script.js?siteId=${safeSiteId}`;
   const scriptSnippet = `<script defer src="${scriptSrc}"></script>`;

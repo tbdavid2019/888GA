@@ -1,12 +1,12 @@
 import { type MutableRefObject, useEffect, useRef, useState } from "react";
-import { Icon } from "@iconify/react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
-} from "@insightflare/ui/breadcrumb";
+} from "@888ga/ui/breadcrumb";
+import { Icon } from "@iconify/react";
 
 import {
   type GeoStateTranslationBundle,

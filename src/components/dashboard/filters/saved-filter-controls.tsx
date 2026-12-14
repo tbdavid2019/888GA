@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
 import {
   Select,
   SelectContent,
@@ -12,7 +12,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
+} from "@888ga/ui/select";
 import { RiUserLine } from "@remixicon/react";
 
 import type { TimeWindow } from "@/lib/dashboard/query-state";

@@ -4,11 +4,11 @@
  */
 type E2eClockState = { nowMs: number };
 
-const CLOCK_KEY = "__insightflare_e2e_clock__";
+const CLOCK_KEY = "__888ga_e2e_clock__";
 
 type E2eClockEnv = {
-  INSIGHTFLARE_E2E?: string;
-  INSIGHTFLARE_E2E_NOW?: string;
+  GA888_E2E?: string;
+  GA888_E2E_NOW?: string;
 };
 
 function globalState(): E2eClockState | null {
@@ -27,8 +27,8 @@ export function e2eClockNow(): number | null {
 }
 
 export function initializeE2eClock(env: E2eClockEnv): void {
-  if (env.INSIGHTFLARE_E2E !== "1" || globalState()) return;
-  const nowMs = Number(env.INSIGHTFLARE_E2E_NOW);
+  if (env.GA888_E2E !== "1" || globalState()) return;
+  const nowMs = Number(env.GA888_E2E_NOW);
   if (Number.isFinite(nowMs) && nowMs >= 0) setE2eClock(nowMs);
 }
 

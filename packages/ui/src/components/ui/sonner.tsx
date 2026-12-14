@@ -15,7 +15,7 @@ import { cn } from "../../lib/utils";
 export type ToasterProps = Omit<SonnerToasterProps, "theme"> & {
   theme?: SonnerToasterProps["theme"];
 };
-export type InsightFlareToasterProps = ToasterProps;
+export type Ga888ToasterProps = ToasterProps;
 
 const Toaster = ({
   className,

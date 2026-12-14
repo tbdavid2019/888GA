@@ -1,13 +1,8 @@
 import { type ComponentType, memo, useMemo } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiDonutChartLine } from "@remixicon/react";
 
 import { numberFormat, percentFormat } from "../number-format";

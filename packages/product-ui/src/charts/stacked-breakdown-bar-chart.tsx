@@ -4,7 +4,7 @@ import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
-} from "@insightflare/ui/chart";
+} from "@888ga/ui/chart";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
 
 import { cn } from "../utils/cn";

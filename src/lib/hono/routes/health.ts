@@ -8,7 +8,7 @@ function healthResponse(env: AppEnv["Bindings"]): Response {
   return new Response(
     JSON.stringify({
       ok: true,
-      service: "insightflare",
+      service: "888ga",
       now: new Date().toISOString(),
       bindings: {
         d1: Boolean(env.DB),

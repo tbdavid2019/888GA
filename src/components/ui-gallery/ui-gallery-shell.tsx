@@ -6,7 +6,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@insightflare/ui/breadcrumb";
+} from "@888ga/ui/breadcrumb";
 import {
   Sidebar,
   SidebarContent,
@@ -21,8 +21,8 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
   SidebarTrigger,
-} from "@insightflare/ui/sidebar";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+} from "@888ga/ui/sidebar";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import {
   type RemixiconComponentType,
   RiAlarmWarningLine,

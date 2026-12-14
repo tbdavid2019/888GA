@@ -1,7 +1,4 @@
-import {
-  type ChartConfig,
-  ChartTooltipIndicator,
-} from "@insightflare/ui/chart";
+import { type ChartConfig, ChartTooltipIndicator } from "@888ga/ui/chart";
 import type { TooltipProps } from "recharts";
 
 import { intlLocale } from "./chart-format";

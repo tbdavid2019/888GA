@@ -1,13 +1,13 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { SiteTrafficStackChart } from "@insightflare/product-ui/charts";
-import { TrafficPairBarChart } from "@insightflare/product-ui/charts";
+import { SiteTrafficStackChart } from "@888ga/product-ui/charts";
+import { TrafficPairBarChart } from "@888ga/product-ui/charts";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import {
   RiArrowDownLine,
   RiArrowRightSLine,

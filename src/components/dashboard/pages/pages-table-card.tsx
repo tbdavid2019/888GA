@@ -4,15 +4,15 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import { TrafficPairBarChart } from "@insightflare/product-ui/charts";
+import { TrafficPairBarChart } from "@888ga/product-ui/charts";
 import {
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
   type AnalyticsTableColumnSettingsLabels,
-} from "@insightflare/product-ui/tables";
-import { Input } from "@insightflare/ui/input";
-import { Skeleton } from "@insightflare/ui/skeleton";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/product-ui/tables";
+import { Input } from "@888ga/ui/input";
+import { Skeleton } from "@888ga/ui/skeleton";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import {
   RiArrowDownLine,
   RiArrowDownSLine,
@@ -65,9 +65,9 @@ const CHANGE_COLUMN_METRICS: Record<PagesChangeColumnId, PagesDashboardMetric> =
     avgDurationMsChange: "avgDurationMs",
   };
 export const PAGES_TABLE_COLUMNS_STORAGE_KEY =
-  "insightflare:analytics-table-columns:pages:v2";
+  "888ga:analytics-table-columns:pages:v2";
 export const LEGACY_PAGES_TABLE_COLUMNS_STORAGE_KEY =
-  "insightflare:analytics-table-columns:pages";
+  "888ga:analytics-table-columns:pages";
 const PAGES_PER_SESSION_FORMATTERS = new Map<Locale, Intl.NumberFormat>();
 const CHANGE_FORMATTERS = new Map<Locale, Intl.NumberFormat>();
 export type PagesSortState = {

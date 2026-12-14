@@ -1,6 +1,6 @@
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Skeleton } from "@888ga/ui/skeleton";
 import { RiArrowDownLine, RiArrowUpLine } from "@remixicon/react";
 
 export interface GoalMetricComparisonDisplay {

@@ -9,26 +9,23 @@ import {
 import {
   AnalyticsTooltipProvider,
   AnalyticsTooltipTarget,
-} from "@insightflare/product-ui/analytics-tooltip";
-import {
-  DonutChart,
-  TrafficPairBarChart,
-} from "@insightflare/product-ui/charts";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
-import { funnelVisualizationContract } from "@insightflare/product-ui/funnel";
-import { goalVisualizationContract } from "@insightflare/product-ui/goals";
-import { realtimeTrafficTrendContract } from "@insightflare/product-ui/realtime";
-import { shareBreakdownContract } from "@insightflare/product-ui/sharing";
-import type { SiteScopeSelectorProps } from "@insightflare/product-ui/site-scope-selector";
-import { SiteScopeSelector } from "@insightflare/product-ui/site-scope-selector";
+} from "@888ga/product-ui/analytics-tooltip";
+import { DonutChart, TrafficPairBarChart } from "@888ga/product-ui/charts";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
+import { funnelVisualizationContract } from "@888ga/product-ui/funnel";
+import { goalVisualizationContract } from "@888ga/product-ui/goals";
+import { realtimeTrafficTrendContract } from "@888ga/product-ui/realtime";
+import { shareBreakdownContract } from "@888ga/product-ui/sharing";
+import type { SiteScopeSelectorProps } from "@888ga/product-ui/site-scope-selector";
+import { SiteScopeSelector } from "@888ga/product-ui/site-scope-selector";
 import {
   AnalyticsDataTable,
   type AnalyticsTableColumnDefinition,
   AnalyticsTableColumnSettings,
-} from "@insightflare/product-ui/tables";
-import { Button } from "@insightflare/ui/button";
-import { ClickableTableCell } from "@insightflare/ui/clickable-table-cell";
-import type { ComponentContract } from "@insightflare/ui/contracts";
+} from "@888ga/product-ui/tables";
+import { Button } from "@888ga/ui/button";
+import { ClickableTableCell } from "@888ga/ui/clickable-table-cell";
+import type { ComponentContract } from "@888ga/ui/contracts";
 import {
   alertDialogContract,
   animatedNumberContract,
@@ -75,16 +72,16 @@ import {
   toasterContract,
   tooltipContract,
   verticalScrollMaskContract,
-} from "@insightflare/ui/contracts";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
+} from "@888ga/ui/contracts";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-} from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+} from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import { RiAddLine, RiMore2Line } from "@remixicon/react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
@@ -1516,7 +1513,7 @@ const galleryContracts = {
           options: {
             overflow: { x: "scroll", y: "hidden" },
             scrollbars: {
-              theme: "os-theme-insightflare",
+              theme: "os-theme-888ga",
               autoHide: "move",
               autoHideDelay: 420,
               autoHideSuspend: false,
@@ -1532,7 +1529,7 @@ const galleryContracts = {
           options: {
             overflow: { x: "scroll", y: "hidden" },
             scrollbars: {
-              theme: "os-theme-insightflare",
+              theme: "os-theme-888ga",
               autoHide: "never",
               autoHideDelay: 420,
               autoHideSuspend: false,
@@ -1660,7 +1657,7 @@ const galleryContracts = {
           scrollbarOptions: {
             overflow: { x: "hidden", y: "scroll" },
             scrollbars: {
-              theme: "os-theme-insightflare",
+              theme: "os-theme-888ga",
               autoHide: "move",
               autoHideDelay: 420,
               autoHideSuspend: false,
@@ -1676,7 +1673,7 @@ const galleryContracts = {
           scrollbarOptions: {
             overflow: { x: "hidden", y: "scroll" },
             scrollbars: {
-              theme: "os-theme-insightflare",
+              theme: "os-theme-888ga",
               autoHide: "never",
               autoHideDelay: 420,
               autoHideSuspend: false,
@@ -2596,200 +2593,200 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "button",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/button",
+    apiEntry: "@888ga/ui/button",
     contract: galleryContracts.button,
   },
   {
     slug: "button-group",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/button-group",
+    apiEntry: "@888ga/ui/button-group",
     contract: galleryContracts.buttonGroup,
   },
   {
     slug: "badge",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/badge",
+    apiEntry: "@888ga/ui/badge",
     contract: galleryContracts.badge,
   },
   {
     slug: "async-content",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/async-content",
+    apiEntry: "@888ga/ui/async-content",
     contract: galleryContracts.asyncContent,
   },
   {
     slug: "calendar",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/calendar",
+    apiEntry: "@888ga/ui/calendar",
     contract: galleryContracts.calendar,
   },
   {
     slug: "checkbox",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/checkbox",
+    apiEntry: "@888ga/ui/checkbox",
     contract: galleryContracts.checkbox,
   },
   {
     slug: "clickable",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/clickable",
+    apiEntry: "@888ga/ui/clickable",
     contract: galleryContracts.clickable,
   },
   {
     slug: "field",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/field",
+    apiEntry: "@888ga/ui/field",
     contract: galleryContracts.field,
   },
   {
     slug: "input",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/input",
+    apiEntry: "@888ga/ui/input",
     contract: galleryContracts.input,
   },
   {
     slug: "label",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/label",
+    apiEntry: "@888ga/ui/label",
     contract: galleryContracts.label,
   },
   {
     slug: "radio-group",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/radio-group",
+    apiEntry: "@888ga/ui/radio-group",
     contract: galleryContracts.radioGroup,
   },
   {
     slug: "separator",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/separator",
+    apiEntry: "@888ga/ui/separator",
     contract: galleryContracts.separator,
   },
   {
     slug: "skeleton",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/skeleton",
+    apiEntry: "@888ga/ui/skeleton",
     contract: galleryContracts.skeleton,
   },
   {
     slug: "slider",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/slider",
+    apiEntry: "@888ga/ui/slider",
     contract: galleryContracts.slider,
   },
   {
     slug: "spinner",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/spinner",
+    apiEntry: "@888ga/ui/spinner",
     contract: galleryContracts.spinner,
   },
   {
     slug: "switch",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/switch",
+    apiEntry: "@888ga/ui/switch",
     contract: galleryContracts.switch,
   },
   {
     slug: "tabs",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/tabs",
+    apiEntry: "@888ga/ui/tabs",
     contract: galleryContracts.tabs,
   },
   {
     slug: "breadcrumb",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/breadcrumb",
+    apiEntry: "@888ga/ui/breadcrumb",
     contract: galleryContracts.breadcrumb,
   },
   {
     slug: "page-heading",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/page-heading",
+    apiEntry: "@888ga/ui/page-heading",
     previewAlignment: "centered-left",
     contract: galleryContracts.pageHeading,
   },
   {
     slug: "chart",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/chart",
+    apiEntry: "@888ga/ui/chart",
     contract: galleryContracts.chart,
   },
   {
     slug: "json-tree",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/json-tree",
+    apiEntry: "@888ga/ui/json-tree",
     contract: galleryContracts.jsonTree,
   },
   {
     slug: "select",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/select",
+    apiEntry: "@888ga/ui/select",
     contract: galleryContracts.select,
   },
   {
     slug: "searchable-popover",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/searchable-popover",
+    apiEntry: "@888ga/ui/searchable-popover",
     contract: galleryContracts.searchablePopover,
   },
   {
     slug: "dialog",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/dialog",
+    apiEntry: "@888ga/ui/dialog",
     contract: galleryContracts.dialog,
   },
   {
     slug: "popover",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/popover",
+    apiEntry: "@888ga/ui/popover",
     contract: galleryContracts.popover,
   },
   {
     slug: "tooltip",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/tooltip",
+    apiEntry: "@888ga/ui/tooltip",
     contract: galleryContracts.tooltip,
   },
   {
     slug: "drawer",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/drawer",
+    apiEntry: "@888ga/ui/drawer",
     contract: galleryContracts.drawer,
   },
   {
     slug: "alert-dialog",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/alert-dialog",
+    apiEntry: "@888ga/ui/alert-dialog",
     contract: galleryContracts.alertDialog,
   },
   {
     slug: "dropdown-menu",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/dropdown-menu",
+    apiEntry: "@888ga/ui/dropdown-menu",
     contract: galleryContracts.dropdownMenu,
   },
   {
     slug: "responsive-dialog",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/responsive-dialog",
+    apiEntry: "@888ga/ui/responsive-dialog",
     contract: galleryContracts.responsiveDialog,
   },
   {
     slug: "sheet",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/sheet",
+    apiEntry: "@888ga/ui/sheet",
     contract: galleryContracts.sheet,
   },
   {
     slug: "table",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/table",
+    apiEntry: "@888ga/ui/table",
     contract: galleryContracts.table,
   },
   {
     slug: "clickable-table-cell",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/clickable-table-cell",
+    apiEntry: "@888ga/ui/clickable-table-cell",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.clickableTableCell,
@@ -2797,7 +2794,7 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "data-table-switch",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/data-table-switch",
+    apiEntry: "@888ga/ui/data-table-switch",
     maxValuesPerRow: 3,
     previewAlignment: "start",
     contract: galleryContracts.dataTableSwitch,
@@ -2805,7 +2802,7 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "table-action-button",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/table-action-button",
+    apiEntry: "@888ga/ui/table-action-button",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.tableActionButton,
@@ -2813,94 +2810,94 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "card",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/card",
+    apiEntry: "@888ga/ui/card",
     contract: galleryContracts.card,
   },
   {
     slug: "metric-summary-grid",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/metric-summary-grid",
+    apiEntry: "@888ga/ui/metric-summary-grid",
     maxValuesPerRow: 1,
     contract: galleryContracts.metricSummaryGrid,
   },
   {
     slug: "sidebar",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/sidebar",
+    apiEntry: "@888ga/ui/sidebar",
     contract: galleryContracts.sidebar,
   },
   {
     slug: "animated-number",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/animated-number",
+    apiEntry: "@888ga/ui/animated-number",
     contract: galleryContracts.animatedNumber,
   },
   {
     slug: "app-overlay",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/app-overlay",
+    apiEntry: "@888ga/ui/app-overlay",
     contract: galleryContracts.appOverlay,
   },
   {
     slug: "auto-resizer",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/auto-resizer",
+    apiEntry: "@888ga/ui/auto-resizer",
     contract: galleryContracts.autoResizer,
   },
   {
     slug: "auto-transition",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/auto-transition",
+    apiEntry: "@888ga/ui/auto-transition",
     contract: galleryContracts.autoTransition,
   },
   {
     slug: "overlay-scrollbar",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/overlay-scrollbar",
+    apiEntry: "@888ga/ui/overlay-scrollbar",
     contract: galleryContracts.overlayScrollbar,
   },
   {
     slug: "sonner",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/sonner",
+    apiEntry: "@888ga/ui/sonner",
     contract: galleryContracts.toaster,
   },
   {
     slug: "vertical-scroll-mask",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/vertical-scroll-mask",
+    apiEntry: "@888ga/ui/vertical-scroll-mask",
     contract: galleryContracts.verticalScrollMask,
   },
   {
     slug: "goal-visualization",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/goals",
+    apiEntry: "@888ga/product-ui/goals",
     previewAlignment: "start",
     contract: galleryContracts.goalVisualization,
   },
   {
     slug: "funnel",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/funnel",
+    apiEntry: "@888ga/product-ui/funnel",
     previewAlignment: "start",
     contract: galleryContracts.funnel,
   },
   {
     slug: "realtime-traffic-trend",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/realtime",
+    apiEntry: "@888ga/product-ui/realtime",
     contract: galleryContracts.realtimeTrafficTrend,
   },
   {
     slug: "sharing",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/sharing",
+    apiEntry: "@888ga/product-ui/sharing",
     contract: galleryContracts.sharing,
   },
   {
     slug: "traffic-pair-bar-chart",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/charts",
+    apiEntry: "@888ga/product-ui/charts",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.trafficPairBarChart,
@@ -2908,14 +2905,14 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "donut-chart",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/charts",
+    apiEntry: "@888ga/product-ui/charts",
     maxValuesPerRow: 2,
     contract: galleryContracts.donutChart,
   },
   {
     slug: "analytics-data-table",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/tables",
+    apiEntry: "@888ga/product-ui/tables",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.analyticsDataTable,
@@ -2923,7 +2920,7 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "analytics-table-column-settings",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/tables",
+    apiEntry: "@888ga/product-ui/tables",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.analyticsTableColumnSettings,
@@ -2931,7 +2928,7 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "detail-drawer",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/detail-drawer",
+    apiEntry: "@888ga/product-ui/detail-drawer",
     maxValuesPerRow: 2,
     previewAlignment: "start",
     contract: galleryContracts.detailDrawer,
@@ -2939,21 +2936,21 @@ export const uiGalleryRegistry: readonly UiGalleryEntry[] = [
   {
     slug: "site-scope-selector",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/site-scope-selector",
+    apiEntry: "@888ga/product-ui/site-scope-selector",
     previewAlignment: "start",
     contract: galleryContracts.siteScopeSelector,
   },
   {
     slug: "analytics-tooltip",
     packageType: "product-ui",
-    apiEntry: "@insightflare/product-ui/analytics-tooltip",
+    apiEntry: "@888ga/product-ui/analytics-tooltip",
     maxValuesPerRow: 3,
     contract: galleryContracts.analyticsTooltip,
   },
   {
     slug: "tabbed-table",
     packageType: "ui",
-    apiEntry: "@insightflare/ui/tabbed-table",
+    apiEntry: "@888ga/ui/tabbed-table",
     maxValuesPerRow: 3,
     previewAlignment: "start",
     contract: galleryContracts.tabbedTable,

@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { Card, CardContent } from "@insightflare/ui/card";
+import { Card, CardContent } from "@888ga/ui/card";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { JourneyDetailStateSwitch } from "@/components/dashboard/journeys/journey-detail-state";

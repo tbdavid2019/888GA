@@ -44,8 +44,8 @@ function parseDbOptions(argv: string[]): DbOptions {
     name:
       readOption(argv, "name") ||
       readOption(argv, "database") ||
-      process.env.INSIGHTFLARE_D1_DATABASE ||
-      "insightflare",
+      process.env.GA888_D1_DATABASE ||
+      "888ga",
   };
 }
 

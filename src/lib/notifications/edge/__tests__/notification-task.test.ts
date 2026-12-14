@@ -17,7 +17,7 @@ const applyNotificationRuleManualRunResult = vi.hoisted(() => vi.fn());
 const evaluateNotificationRule = vi.hoisted(() => vi.fn());
 const createNotificationMessage = vi.hoisted(() => vi.fn());
 const deliverNotificationMessage = vi.hoisted(() => vi.fn());
-const CLOCK_KEY = "__insightflare_e2e_clock__";
+const CLOCK_KEY = "__888ga_e2e_clock__";
 afterEach(() => {
   Reflect.deleteProperty(globalThis, CLOCK_KEY);
 });

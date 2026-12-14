@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
+import { Card, CardContent } from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
 import { Icon } from "@iconify/react";
-import { Card, CardContent } from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
 import { RiGlobalLine } from "@remixicon/react";
 import Avatar from "boring-avatars";
 import { motion } from "motion/react";

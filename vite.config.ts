@@ -71,7 +71,7 @@ function ssrMapStubs() {
   ]);
 
   return {
-    name: "insightflare:ssr-map-stubs",
+    name: "888ga:ssr-map-stubs",
     enforce: "pre" as const,
     resolveId(
       source: string,
@@ -94,10 +94,10 @@ function ssrMapStubs() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const isE2E = process.env.INSIGHTFLARE_E2E === "1";
-  const e2eGithubApiBase = process.env.INSIGHTFLARE_E2E_GITHUB_API_BASE;
+  const isE2E = process.env.GA888_E2E === "1";
+  const e2eGithubApiBase = process.env.GA888_E2E_GITHUB_API_BASE;
   if (isE2E && !e2eGithubApiBase) {
-    throw new Error("INSIGHTFLARE_E2E_GITHUB_API_BASE is required for E2E.");
+    throw new Error("GA888_E2E_GITHUB_API_BASE is required for E2E.");
   }
   const demoMode =
     !isE2E &&
@@ -111,13 +111,13 @@ export default defineConfig(({ mode }) => {
       : mode === "local" || mode === "development"
         ? "./wrangler.dev.toml"
         : "./wrangler.toml");
-  const persistencePath = process.env.INSIGHTFLARE_LOCAL_PERSISTENCE_PATH;
+  const persistencePath = process.env.GA888_LOCAL_PERSISTENCE_PATH;
   const persistState = persistencePath
     ? { path: persistencePath }
     : demoMode === "1"
       ? false
       : true;
-  const port = Number(process.env.INSIGHTFLARE_PORT || "3000");
+  const port = Number(process.env.GA888_PORT || "3000");
 
   return {
     define: {
@@ -132,7 +132,7 @@ export default defineConfig(({ mode }) => {
           env.VITE_GITHUB_RELEASES_RAW_BASE ||
           "https://raw.githubusercontent.com/tbdavid2019/888GA/main",
       ),
-      "import.meta.env.VITE_INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED":
+      "import.meta.env.VITE_GA888_ANALYTICS_ENGINE_DISABLED":
         JSON.stringify("0"),
     },
     resolve: {
@@ -162,7 +162,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
     ],
     server: {
-      host: process.env.INSIGHTFLARE_HOST || "127.0.0.1",
+      host: process.env.GA888_HOST || "127.0.0.1",
       hmr: isE2E ? false : undefined,
       port: Number.isInteger(port) && port > 0 ? port : 3000,
       strictPort: true,

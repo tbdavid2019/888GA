@@ -348,7 +348,7 @@ describe("bot protection", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const env = {
       REQUEST_ANALYTICS: { writeDataPoint },
-      INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED: "1",
+      GA888_ANALYTICS_ENGINE_DISABLED: "1",
     } as unknown as Env;
 
     writeRequestAnalyticsPoint(env, {

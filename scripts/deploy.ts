@@ -62,7 +62,7 @@ function writeAnalyticsEngineDisabledConfig(
     delete parsed.analytics_engine_datasets;
     parsed.vars = {
       ...parsed.vars,
-      INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED: "1",
+      GA888_ANALYTICS_ENGINE_DISABLED: "1",
     };
     fs.writeFileSync(fallbackPath, `${JSON.stringify(parsed, null, 2)}\n`);
     runtime.rlog.info(

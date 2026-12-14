@@ -3,14 +3,9 @@ import {
   buildPerformanceRadarMaxByMetric,
   PerformanceRadarChart,
   type PerformanceRadarMetricKey,
-} from "@insightflare/product-ui/charts";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/product-ui/charts";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
 import { RiPulseLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

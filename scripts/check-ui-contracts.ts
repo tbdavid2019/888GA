@@ -196,7 +196,7 @@ for (const statement of registrySource.statements) {
   if (!ts.isImportDeclaration(statement)) continue;
   if (!ts.isStringLiteral(statement.moduleSpecifier)) continue;
   const match = statement.moduleSpecifier.text.match(
-    /^@insightflare\/product-ui\/(.+)$/u,
+    /^@888ga\/product-ui\/(.+)$/u,
   );
   if (!match || !statement.importClause?.namedBindings) continue;
   const bindings = statement.importClause.namedBindings;
@@ -284,9 +284,7 @@ if (galleryRegistryInitializer) {
         contractInitializer.expression.text === "galleryContracts"
           ? contractInitializer.name.text
           : undefined;
-      const subpath = apiEntry?.match(
-        /^@insightflare\/product-ui\/(.+)$/u,
-      )?.[1];
+      const subpath = apiEntry?.match(/^@888ga\/product-ui\/(.+)$/u)?.[1];
       if (slug && subpath) {
         productGalleryEntries.push({
           slug,

@@ -60,10 +60,10 @@ describe("resolveTeamDashboardRequest", () => {
     });
     const request = requestWithCookies(
       "https://app.test/team/dashboard?tab=traffic",
-      "other=value; insightflare-reporting-time-zone=Asia%2FTokyo",
+      "other=value; 888ga-reporting-time-zone=Asia%2FTokyo",
     );
     expect(request.headers.get("cookie")).toBe(
-      "other=value; insightflare-reporting-time-zone=Asia%2FTokyo",
+      "other=value; 888ga-reporting-time-zone=Asia%2FTokyo",
     );
 
     const result = await resolveTeamDashboardRequest({
@@ -116,7 +116,7 @@ describe("resolveTeamDashboardRequest", () => {
     });
     const request = requestWithCookies(
       "https://app.test/team/dashboard?tab=traffic",
-      "no-separator-value; insightflare-reporting-time-zone=Europe%2FParis",
+      "no-separator-value; 888ga-reporting-time-zone=Europe%2FParis",
     );
 
     const result = await resolveTeamDashboardRequest({
@@ -149,7 +149,7 @@ describe("resolveTeamDashboardRequest", () => {
     });
     const malformedCookieRequest = requestWithCookies(
       "https://app.test/team/dashboard",
-      "insightflare-reporting-time-zone=%E0%A4",
+      "888ga-reporting-time-zone=%E0%A4",
     );
     const fallbackResult = await resolveTeamDashboardRequest({
       request: malformedCookieRequest,

@@ -1,11 +1,11 @@
 import { memo, type ReactNode, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Card } from "@insightflare/ui/card";
-import { Clickable } from "@insightflare/ui/clickable";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card } from "@888ga/ui/card";
+import { Clickable } from "@888ga/ui/clickable";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import {
   RiArrowDownSLine,
   RiArrowLeftLine,

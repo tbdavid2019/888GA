@@ -1,8 +1,8 @@
 import type {
   GoalConversionProgressDisplay,
   GoalMetricDisplay,
-} from "@insightflare/product-ui/goals";
-import { GoalVisualization as GoalVisualizationView } from "@insightflare/product-ui/goals";
+} from "@888ga/product-ui/goals";
+import { GoalVisualization as GoalVisualizationView } from "@888ga/product-ui/goals";
 
 import { numberFormat, percentFormat } from "@/lib/dashboard/format";
 import type { GoalSummary } from "@/lib/dashboard-api/client/edge";

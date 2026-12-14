@@ -1,5 +1,5 @@
 {
-  "name": "@insightflare/product-ui",
+  "name": "@888ga/product-ui",
   "version": "0.8.0",
   "type": "module",
   "description": "Props-only 888GA product UI components.",
@@ -70,7 +70,7 @@
   },
   "peerDependencies": {
     "@types/react": "^19.0.0",
-    "@insightflare/ui": "0.8.0",
+    "@888ga/ui": "0.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

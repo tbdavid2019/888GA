@@ -6,8 +6,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@insightflare/ui/breadcrumb";
-import { Button } from "@insightflare/ui/button";
+} from "@888ga/ui/breadcrumb";
+import { Button } from "@888ga/ui/button";
 import {
   Drawer,
   DrawerClose,
@@ -16,7 +16,7 @@ import {
   DrawerScrollArea,
   DrawerTitle,
   DrawerTrigger,
-} from "@insightflare/ui/drawer";
+} from "@888ga/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +25,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
+} from "@888ga/ui/dropdown-menu";
 import {
   RiArrowDownSLine,
   RiComputerLine,

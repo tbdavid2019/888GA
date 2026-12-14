@@ -1,18 +1,18 @@
 import { useMemo } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { DataTableSwitch } from "@insightflare/ui/data-table-switch";
-import { Spinner } from "@insightflare/ui/spinner";
-import { TableCell, TableHead, TableRow } from "@insightflare/ui/table";
+} from "@888ga/ui/card";
+import { DataTableSwitch } from "@888ga/ui/data-table-switch";
+import { Spinner } from "@888ga/ui/spinner";
+import { TableCell, TableHead, TableRow } from "@888ga/ui/table";
 import { RiAlarmWarningLine, RiCpuLine, RiRefreshLine } from "@remixicon/react";
 
 import { shortDateTime } from "@/lib/dashboard/format";

@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { Card, CardTitle } from "@insightflare/ui/card";
+import { Card, CardTitle } from "@888ga/ui/card";
 import { RiCopyrightLine, RiMapPin2Line } from "@remixicon/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 

@@ -1,4 +1,4 @@
-import { type MetricAreaPoint } from "@insightflare/product-ui/charts";
+import { type MetricAreaPoint } from "@888ga/product-ui/charts";
 
 import { type TrafficChannelId } from "@/lib/analytics/traffic-channel-rules";
 import { type OverviewTabRows } from "@/lib/dashboard/client/data/index";

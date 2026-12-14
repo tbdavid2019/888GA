@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Card, CardContent } from "@insightflare/ui/card";
+import { Card, CardContent } from "@888ga/ui/card";
 
 import { cn } from "../utils/cn";
 

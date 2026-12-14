@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@insightflare/ui/button";
-import { Checkbox } from "@insightflare/ui/checkbox";
-import { ResponsiveDialog } from "@insightflare/ui/responsive-dialog";
+import { Button } from "@888ga/ui/button";
+import { Checkbox } from "@888ga/ui/checkbox";
+import { ResponsiveDialog } from "@888ga/ui/responsive-dialog";
 import {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
@@ -11,12 +11,8 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
-} from "@insightflare/ui/responsive-dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/responsive-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import {
   RiDraggable,
   RiLayoutColumnLine,

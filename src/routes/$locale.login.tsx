@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import { RiLoginBoxLine } from "@remixicon/react";
 import { createFileRoute } from "@tanstack/react-router";
 

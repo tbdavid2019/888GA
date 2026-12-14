@@ -1,5 +1,5 @@
 import { type SetStateAction, useEffect, useMemo, useState } from "react";
-import { SiteScopeSelector } from "@insightflare/product-ui/site-scope-selector";
+import { SiteScopeSelector } from "@888ga/product-ui/site-scope-selector";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,18 +10,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@insightflare/ui/alert-dialog";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Checkbox } from "@insightflare/ui/checkbox";
+} from "@888ga/ui/alert-dialog";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Checkbox } from "@888ga/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -29,10 +24,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
-import { Field, FieldDescription, FieldLabel } from "@insightflare/ui/field";
-import { Input } from "@insightflare/ui/input";
-import { PageHeading } from "@insightflare/ui/page-heading";
+} from "@888ga/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@888ga/ui/field";
+import { Input } from "@888ga/ui/input";
+import { PageHeading } from "@888ga/ui/page-heading";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -41,15 +36,15 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
+} from "@888ga/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   Table,
   TableBody,
@@ -57,8 +52,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+} from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import {
   RiAddLine,
   RiCloseLine,

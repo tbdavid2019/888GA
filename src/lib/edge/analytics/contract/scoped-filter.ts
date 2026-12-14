@@ -635,7 +635,7 @@ function prepareScopedComparisonQuery(
   } as QueryInput;
 }
 
-const SCOPED_FILTER_METADATA = Symbol("insightflare.scoped-filter-metadata");
+const SCOPED_FILTER_METADATA = Symbol("888ga.scoped-filter-metadata");
 
 export interface ScopedFilterMetadata {
   readonly requestedScope: FilterScopePreference;

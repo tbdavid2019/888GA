@@ -13,7 +13,7 @@
 
 888GA は Cookie を使用せず、GDPR に準拠した形でアクセスを計測します。独自のスマートトラッキング強度機構が、地域ごとのプライバシー規制に応じて訪問者識別子の保持期間を調整し、データの完全性とプライバシーを両立します。
 
-フロントエンド SDK は gzip 圧縮後およそ 3 KB で、Cloudflare のグローバル CDN から配信されます。カスタムイベント（`data-insightflare-event`）とパフォーマンス指標の追跡を標準で備えています。
+フロントエンド SDK は gzip 圧縮後およそ 3 KB で、Cloudflare のグローバル CDN から配信されます。カスタムイベント（`data-888ga-event`）とパフォーマンス指標の追跡を標準で備えています。
 
 多言語ダッシュボードではトラフィックを視覚的に分析できます。地名の多言語翻訳により、世界各地からの訪問者分布を把握しやすくなります。
 
@@ -38,7 +38,7 @@ Cloudflare がこのリポジトリを複製し、必要なリソースを作成
 
 `BOOTSTRAP_ADMIN_PASSWORD` はデフォルトの管理者アカウント（`admin`）のパスワードです。デプロイ完了後にダッシュボードへサインインし、個人設定からユーザー名とパスワードを変更できます。
 
-変数を設定してから約 3 分待つとデプロイが完了します。デフォルト URL は `https://insightflare.<your-cloudflare-username>.workers.dev` です。
+変数を設定してから約 3 分待つとデプロイが完了します。デフォルト URL は `https://888ga.<your-cloudflare-username>.workers.dev` です。
 
 ## 主な機能
 
@@ -231,13 +231,13 @@ Cloudflare のビルド環境では、プロジェクト変数とシークレッ
 
 R2 へのコールドアーカイブを有効にする場合にのみ、R2 バケットを手動で作成する必要があります。既定ではトラフィックデータを 1 年間保持します。期限切れのデータは圧縮して保存されるため傾向やデータを表示できますが、フィルタリングはできません。R2 は任意であり、Deploy Button では既定で R2 バインディングを必要としません。R2 を有効にすると、1 年より古いデータに対して詳細なクエリを実行できます。
 
-Cloudflare で `insightflare-archive` という名前のバケットを作成し、次のように `wrangler.toml` の `[[r2_buckets]]` を有効化してください。
+Cloudflare で `888ga-archive` という名前のバケットを作成し、次のように `wrangler.toml` の `[[r2_buckets]]` を有効化してください。
 
 ```toml
 [[r2_buckets]]
 binding = "ARCHIVE_BUCKET"
-bucket_name = "insightflare-archive"
-preview_bucket_name = "insightflare-archive-preview"
+bucket_name = "888ga-archive"
+preview_bucket_name = "888ga-archive-preview"
 ```
 
 ### 最新の状態を保つ
@@ -261,7 +261,7 @@ _自分のプロジェクトにも同期しやすい仕組みを導入したい�
 <script defer src="/script.js?siteId=YOUR_SITE_ID"></script>
 <script>
   window.addEventListener("DOMContentLoaded", () => {
-    window.insightflare.track("signup_click", {
+    window.ga888.track("signup_click", {
       plan: "pro",
       source: "pricing",
     });
@@ -282,15 +282,15 @@ _自分のプロジェクトにも同期しやすい仕組みを導入したい�
 
 ```html
 <script>
-  window.insightflare.identify("user-123", { name: "Alice" });
+  window.ga888.identify("user-123", { name: "Alice" });
 </script>
 ```
 
 ログイン後に `identify` を呼び出すと、現在および以後の訪問をユーザー単位で分析できます。最初のページビューより前に呼び出すこともできます。ログアウト時は `reset()` を呼び出して現在の識別情報を終了し、新しい匿名訪問者境界を作成して、以後のイベントが以前のアカウントを引き継がないようにします。
 
 ```js
-window.insightflare.reset();
-window.insightflare.identify("user-456", { name: "Bob" });
+window.ga888.reset();
+window.ga888.identify("user-456", { name: "Bob" });
 ```
 
 アカウントを切り替える前に `reset()` を呼び出してください。`identify("user-456")` だけでは新しい訪問者境界は作成されません。
@@ -299,14 +299,14 @@ window.insightflare.identify("user-456", { name: "Bob" });
 
 ```html
 <!-- 1. 既定のクリックトリガー -->
-<button data-insightflare-event="signup_click">今すぐ登録</button>
+<button data-888ga-event="signup_click">今すぐ登録</button>
 <!-- 送信内容: { eventName: "signup_click" } -->
 
-<!-- 2. data-insightflare-event-* で追加フィールドを渡すクリックトリガー -->
+<!-- 2. data-888ga-event-* で追加フィールドを渡すクリックトリガー -->
 <button
-  data-insightflare-event="signup_click"
-  data-insightflare-event-plan="pro"
-  data-insightflare-event-source="pricing"
+  data-888ga-event="signup_click"
+  data-888ga-event-plan="pro"
+  data-888ga-event-source="pricing"
 >
   今すぐ登録
 </button>
@@ -314,8 +314,8 @@ window.insightflare.identify("user-456", { name: "Bob" });
 
 <!-- 3. JSON の追加フィールドを持つクリックトリガー -->
 <button
-  data-insightflare-event="signup_click"
-  data-insightflare-event-data='{"plan":"pro","source":"pricing"}'
+  data-888ga-event="signup_click"
+  data-888ga-event-data='{"plan":"pro","source":"pricing"}'
 >
   今すぐ登録
 </button>
@@ -323,9 +323,9 @@ window.insightflare.identify("user-456", { name: "Bob" });
 
 <!-- 4. フォーム送信トリガー -->
 <form
-  data-insightflare-event="contact_submit"
-  data-insightflare-event-trigger="submit"
-  data-insightflare-event-data='{"plan":"pro","source":"landing"}'
+  data-888ga-event="contact_submit"
+  data-888ga-event-trigger="submit"
+  data-888ga-event-data='{"plan":"pro","source":"landing"}'
 >
   ...
 </form>

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -11,8 +11,8 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiExternalLinkLine,
   RiGitCommitLine,

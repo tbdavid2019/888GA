@@ -1,4 +1,4 @@
-import type { ComponentCategoryId } from "@insightflare/ui/contracts";
+import type { ComponentCategoryId } from "@888ga/ui/contracts";
 
 import type { Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";

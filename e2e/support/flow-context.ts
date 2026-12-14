@@ -148,15 +148,15 @@ export type SeedManifest = {
 export type E2eContext = ReturnType<typeof createFlowContext>;
 
 export function createFlowContext() {
-  const adminPassword = required("INSIGHTFLARE_E2E_ADMIN_PASSWORD");
-  const manifestPath = required("INSIGHTFLARE_E2E_MANIFEST");
-  const runId = required("INSIGHTFLARE_E2E_RUN_ID");
-  const testSiteURL = required("INSIGHTFLARE_E2E_TEST_SITE_URL");
-  const controlToken = required("INSIGHTFLARE_E2E_CONTROL_TOKEN");
-  const mockControlToken = required("INSIGHTFLARE_E2E_MOCK_CONTROL_TOKEN");
-  const e2eNowMs = Number(required("INSIGHTFLARE_E2E_NOW_MS"));
+  const adminPassword = required("GA888_E2E_ADMIN_PASSWORD");
+  const manifestPath = required("GA888_E2E_MANIFEST");
+  const runId = required("GA888_E2E_RUN_ID");
+  const testSiteURL = required("GA888_E2E_TEST_SITE_URL");
+  const controlToken = required("GA888_E2E_CONTROL_TOKEN");
+  const mockControlToken = required("GA888_E2E_MOCK_CONTROL_TOKEN");
+  const e2eNowMs = Number(required("GA888_E2E_NOW_MS"));
   if (!Number.isFinite(e2eNowMs))
-    throw new Error("INSIGHTFLARE_E2E_NOW_MS must be a timestamp.");
+    throw new Error("GA888_E2E_NOW_MS must be a timestamp.");
   let currentE2eNowMs = e2eNowMs;
   const passwords = {
     memberA: "e2e-member-a-password",

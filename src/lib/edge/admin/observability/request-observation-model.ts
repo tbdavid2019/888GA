@@ -33,8 +33,8 @@ export const INCLUDED_DISPOSITION_SQL_FILTER = `intDiv(double19, ${DISPOSITION_B
 export const MAX_WORKER_LATENCY_MS = 60_000;
 export const REQUEST_LATENCY_SQL_FILTER = `double20 = ${REQUEST_ANALYTICS_SCHEMA_VERSION} AND intDiv(double19, ${REQUEST_ANALYTICS_FLAGS.edgeLatencyPresent}) % 2 != 0 AND double3 BETWEEN 0 AND ${MAX_WORKER_LATENCY_MS}`;
 export function analyticsEngineSqlEndpoint(env: Env): string | null {
-  if (env.INSIGHTFLARE_E2E === "1") {
-    const mockUrl = env.INSIGHTFLARE_E2E_CLOUDFLARE_API_URL?.trim();
+  if (env.GA888_E2E === "1") {
+    const mockUrl = env.GA888_E2E_CLOUDFLARE_API_URL?.trim();
     return mockUrl ? mockUrl.replace(/\/+$/, "") : null;
   }
   return CF_ANALYTICS_ENGINE_SQL_ENDPOINT;

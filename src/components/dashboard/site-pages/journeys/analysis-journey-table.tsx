@@ -6,13 +6,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
 import {
   AnalyticsTableColumnSettings,
   useAnalyticsTableColumns,
-} from "@insightflare/product-ui/tables";
-import { Input } from "@insightflare/ui/input";
-import { TooltipProvider } from "@insightflare/ui/tooltip";
+} from "@888ga/product-ui/tables";
+import { Input } from "@888ga/ui/input";
+import { TooltipProvider } from "@888ga/ui/tooltip";
 import { RiSearchLine } from "@remixicon/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 

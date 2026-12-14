@@ -3765,7 +3765,7 @@ function buildSpec(): OpenAPISpec {
       },
       license: {
         name: "MIT",
-        url: "https://github.com/ravelloh/InsightFlare/blob/main/LICENSE",
+        url: "https://github.com/tbdavid2019/888GA/blob/main/LICENSE",
       },
     },
     externalDocs: {

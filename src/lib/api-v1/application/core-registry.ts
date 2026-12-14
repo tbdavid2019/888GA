@@ -25,7 +25,7 @@ export interface ApiV1CoreRouteDescriptor<Id extends ApiV1CoreRouteId> {
 export const RootDataSchema = z
   .object({
     version: z.string(),
-    service: z.literal("insightflare"),
+    service: z.literal("888ga"),
     links: z
       .object({
         openapi: z.string(),

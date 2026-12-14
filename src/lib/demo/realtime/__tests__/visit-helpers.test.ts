@@ -45,8 +45,8 @@ function makeVisit(overrides: Partial<DemoVisitFact> = {}): DemoVisitFact {
 describe("mock/visit-helpers", () => {
   describe("constants", () => {
     it("exposes sentinel strings", () => {
-      expect(DEMO_EMPTY_HASH_VALUE).toBe("__insightflare_empty_hash__");
-      expect(DEMO_EMPTY_QUERY_VALUE).toBe("__insightflare_empty_query__");
+      expect(DEMO_EMPTY_HASH_VALUE).toBe("__888ga_empty_hash__");
+      expect(DEMO_EMPTY_QUERY_VALUE).toBe("__888ga_empty_query__");
     });
   });
 

@@ -1,11 +1,11 @@
-import { Button } from "@insightflare/ui/button";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import {
   RiArrowRightSLine,
   RiLoginBoxLine,

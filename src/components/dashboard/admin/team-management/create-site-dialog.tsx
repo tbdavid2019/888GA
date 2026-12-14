@@ -1,5 +1,5 @@
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,10 +7,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/dialog";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiAddLine, RiCloseLine, RiGlobalLine } from "@remixicon/react";
 
 import { useTeamManagementContext } from "./context";

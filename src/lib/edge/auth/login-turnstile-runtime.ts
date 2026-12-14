@@ -12,8 +12,8 @@ let runtimeCache: {
 } | null = null;
 export function isLoginTurnstileEmergencyDisabled(env: Env): boolean {
   return (
-    env.INSIGHTFLARE_LOGIN_TURNSTILE_DISABLED === "1" ||
-    process.env.INSIGHTFLARE_LOGIN_TURNSTILE_DISABLED === "1"
+    env.GA888_LOGIN_TURNSTILE_DISABLED === "1" ||
+    process.env.GA888_LOGIN_TURNSTILE_DISABLED === "1"
   );
 }
 function normalizeRuntimeConfig(

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Spinner } from "@insightflare/ui/spinner";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiLogoutBoxLine } from "@remixicon/react";
 import { toast } from "sonner";
 

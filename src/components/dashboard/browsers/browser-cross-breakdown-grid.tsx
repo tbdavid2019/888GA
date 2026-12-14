@@ -3,16 +3,11 @@ import {
   StackedBreakdownBarChart,
   type StackedBreakdownBarRow,
   type StackedBreakdownBarSeries,
-} from "@insightflare/product-ui/charts";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/product-ui/charts";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiBarChartBoxLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 

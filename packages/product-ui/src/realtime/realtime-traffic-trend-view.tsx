@@ -1,10 +1,5 @@
 import { useCallback, useId, useMemo, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
 import {
   calculateChartYAxisWidth,
   type ChartConfig,
@@ -12,8 +7,8 @@ import {
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
-} from "@insightflare/ui/chart";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/chart";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiPulseLine } from "@remixicon/react";
 import {
   Area,

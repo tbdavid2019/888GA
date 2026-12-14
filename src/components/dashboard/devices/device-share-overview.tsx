@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
-import { ShareBreakdownView } from "@insightflare/product-ui/sharing";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Spinner } from "@insightflare/ui/spinner";
+import { ShareBreakdownView } from "@888ga/product-ui/sharing";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Spinner } from "@888ga/ui/spinner";
 import { useQuery } from "@tanstack/react-query";
 
 import { resolveDeviceTypeMeta } from "@/components/dashboard/journeys/journey-display";

@@ -1,9 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
 import { RiArrowRightLine } from "@remixicon/react";
 import { createFileRoute } from "@tanstack/react-router";
 

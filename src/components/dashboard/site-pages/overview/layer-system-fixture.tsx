@@ -1,22 +1,22 @@
 "use client";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { DetailDrawer } from "@insightflare/product-ui/detail-drawer";
-import { Button } from "@insightflare/ui/button";
+import { DetailDrawer } from "@888ga/product-ui/detail-drawer";
+import { Button } from "@888ga/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
-import { OverlayFrame } from "@insightflare/ui/layer-manager";
+} from "@888ga/ui/dialog";
+import { OverlayFrame } from "@888ga/ui/layer-manager";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
+} from "@888ga/ui/select";
 import { useLocation } from "@tanstack/react-router";
 
 import { EventDetailDrawer } from "@/components/dashboard/site-pages/events/event-detail-drawer";

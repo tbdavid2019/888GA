@@ -15,7 +15,7 @@ Please do not report security vulnerabilities in public GitHub issues.
 Email reports to:
 
 ```text
-contact@insightflare.net
+contact@888ga.net
 ```
 
 Include as much detail as possible:

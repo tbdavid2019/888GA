@@ -11,11 +11,11 @@ import type { Env } from "@/lib/edge/types";
 import { resolveSessionWindowMinutes } from "@/lib/edge/utils";
 import { SDK_MIN as SDK_FULL } from "@/tracker/sdk.min";
 import { SDK_MIN as SDK_NO_PERF } from "@/tracker/sdk.no-perf.min";
-const SCRIPT_RESPONSE_CACHE_NAME = "insightflare-script-cache";
+const SCRIPT_RESPONSE_CACHE_NAME = "888ga-script-cache";
 const SCRIPT_RESPONSE_CACHE_TTL_SECONDS = 10 * 60;
 const SCRIPT_CACHE_VERSION = "sdk-prebuilt-v1";
 const MAX_SCRIPT_RESPONSE_CACHE_TTL_SECONDS = 24 * 60 * 60;
-const TRACKER_RUNTIME_CONFIG_KEY = "__insightflare_tracker_runtime_config__";
+const TRACKER_RUNTIME_CONFIG_KEY = "__888ga_tracker_runtime_config__";
 function isEUCountry(request: Request): boolean {
   const cf = (request as Request & { cf?: { isEUCountry?: boolean } }).cf;
   return Boolean(cf?.isEUCountry);
@@ -110,7 +110,7 @@ function scriptCacheKeyRequest(
   const encodedSiteId = encodeURIComponent(siteId);
   const encodedFingerprint = encodeURIComponent(fingerprint);
   return new Request(
-    `https://insightflare.internal/__script/${encodedSiteId}?eu=${euMode ? "1" : "0"}&fp=${encodedFingerprint}`,
+    `https://888ga.internal/__script/${encodedSiteId}?eu=${euMode ? "1" : "0"}&fp=${encodedFingerprint}`,
   );
 }
 function resolveScriptCacheTtlSeconds(env: Env): number {

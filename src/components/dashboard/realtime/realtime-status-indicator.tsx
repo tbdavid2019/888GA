@@ -1,4 +1,4 @@
-import { AutoTransition } from "@insightflare/ui/auto-transition";
+import { AutoTransition } from "@888ga/ui/auto-transition";
 
 import type { AppMessages } from "@/lib/i18n/messages";
 import type { RealtimeConnectionState } from "@/lib/realtime/types";

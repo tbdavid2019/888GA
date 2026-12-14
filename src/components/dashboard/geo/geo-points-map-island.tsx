@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Spinner } from "@insightflare/ui/spinner";
+import { Spinner } from "@888ga/ui/spinner";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
 import dynamic from "@/lib/dynamic";

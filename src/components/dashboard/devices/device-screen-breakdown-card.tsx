@@ -1,23 +1,15 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  DonutChart,
-  type DonutChartDataPoint,
-} from "@insightflare/product-ui/charts";
-import { AsyncContent as ContentSwitch } from "@insightflare/ui/async-content";
-import { Button } from "@insightflare/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
+import { DonutChart, type DonutChartDataPoint } from "@888ga/product-ui/charts";
+import { AsyncContent as ContentSwitch } from "@888ga/ui/async-content";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
+} from "@888ga/ui/dropdown-menu";
 import {
   RiArrowDownSLine,
   RiComputerLine,

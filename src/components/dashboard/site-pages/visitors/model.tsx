@@ -1,12 +1,7 @@
 import { memo, type ReactNode } from "react";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Skeleton } from "@888ga/ui/skeleton";
 import {
   RiCheckboxCircleFill,
   RiCloseCircleFill,

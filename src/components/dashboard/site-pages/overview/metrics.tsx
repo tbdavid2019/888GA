@@ -1,15 +1,10 @@
 import { useMemo } from "react";
-import { MetricAreaChart } from "@insightflare/product-ui/charts";
-import { TrafficPairBarChart } from "@insightflare/product-ui/charts";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@insightflare/ui/card";
-import { Spinner } from "@insightflare/ui/spinner";
+import { MetricAreaChart } from "@888ga/product-ui/charts";
+import { TrafficPairBarChart } from "@888ga/product-ui/charts";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader, CardTitle } from "@888ga/ui/card";
+import { Spinner } from "@888ga/ui/spinner";
 import { RiLineChartLine } from "@remixicon/react";
 
 import {

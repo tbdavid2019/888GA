@@ -12,9 +12,7 @@ import {
 } from "../../../../scripts/check-architecture";
 const temporaryDirectories: string[] = [];
 function fixture(): string {
-  const root = mkdtempSync(
-    path.join(os.tmpdir(), "insightflare-architecture-"),
-  );
+  const root = mkdtempSync(path.join(os.tmpdir(), "888ga-architecture-"));
   temporaryDirectories.push(root);
   mkdirSync(path.join(root, "src/lib/edge/analytics/contract"), {
     recursive: true,
@@ -117,14 +115,14 @@ describe("architecture checker", () => {
     const root = fixture();
     const files: Record<string, string> = {
       "packages/ui/package.json": JSON.stringify({
-        name: "@insightflare/ui",
+        name: "@888ga/ui",
         exports: {
           "./components/*": "./src/components/*.tsx",
           "./query/*": "./src/query/*.ts",
         },
       }),
       "packages/product-ui/package.json": JSON.stringify({
-        name: "@insightflare/product-ui",
+        name: "@888ga/product-ui",
         exports: { "./cards/*": "./src/cards/*.tsx" },
       }),
       "packages/ui/src/components/button.tsx":
@@ -134,24 +132,24 @@ describe("architecture checker", () => {
       "src/lib/api-v1/client.ts": "export const client = true;\n",
       "src/lib/edge/runtime/worker.ts": "export const runtime = true;\n",
       "packages/product-ui/src/cards/site-card.tsx": [
-        'import { Button } from "@insightflare/ui/components/button";',
+        'import { Button } from "@888ga/ui/components/button";',
         'import "@/lib/api-v1/client";',
         'export { runtime } from "../../../../src/lib/edge/runtime/worker";',
         'const load = () => import("@tanstack/react-query");',
-        'import { useQuery } from "@insightflare/ui/query/use-query";',
+        'import { useQuery } from "@888ga/ui/query/use-query";',
         "export { Button, useQuery, load };",
         "",
       ].join("\n"),
       "packages/ui/src/components/field.tsx": [
         'import { runtime } from "../../../../src/lib/edge/runtime/worker";',
-        'import { ProductCard } from "@insightflare/product-ui/cards/site-card";',
+        'import { ProductCard } from "@888ga/product-ui/cards/site-card";',
         'import { useQuery } from "@tanstack/react-query";',
         "export { runtime, ProductCard, useQuery };",
         "",
       ].join("\n"),
       "src/components/workspace-consumer.tsx": [
-        'import { Button } from "@insightflare/ui/components/button";',
-        'import { ProductCard } from "@insightflare/product-ui/cards/site-card";',
+        'import { Button } from "@888ga/ui/components/button";',
+        'import { ProductCard } from "@888ga/product-ui/cards/site-card";',
         'import { PrivateButton } from "../../packages/ui/src/components/button";',
         "export { Button, ProductCard, PrivateButton };",
         "",
@@ -193,7 +191,7 @@ describe("architecture checker", () => {
       {
         rule: "product-ui-package-app-feature-import",
         source: "packages/product-ui/src/cards/site-card.tsx",
-        specifier: "@insightflare/ui/query/use-query",
+        specifier: "@888ga/ui/query/use-query",
         target: "packages/ui/src/query/use-query.ts",
       },
       {
@@ -205,7 +203,7 @@ describe("architecture checker", () => {
       {
         rule: "ui-package-product-ui-import",
         source: "packages/ui/src/components/field.tsx",
-        specifier: "@insightflare/product-ui/cards/site-card",
+        specifier: "@888ga/product-ui/cards/site-card",
         target: "packages/product-ui/src/cards/site-card.tsx",
       },
       {
@@ -227,13 +225,13 @@ describe("architecture checker", () => {
     const root = fixture();
     const files: Record<string, string> = {
       "packages/ui/package.json": JSON.stringify({
-        name: "@insightflare/ui",
+        name: "@888ga/ui",
         exports: { "./components/*": "./src/components/*.tsx" },
       }),
       "packages/ui/src/components/button.tsx":
         "export const Button = () => null;\n",
       "packages/product-ui/src/card.tsx": [
-        'import { Button } from "@insightflare/ui/private-button";',
+        'import { Button } from "@888ga/ui/private-button";',
         'import { PrivateButton } from "../../ui/src/components/button";',
         "export { Button, PrivateButton };",
         "",
@@ -253,7 +251,7 @@ describe("architecture checker", () => {
     ).toEqual([
       {
         rule: "product-ui-package-public-ui-subpath",
-        specifier: "@insightflare/ui/private-button",
+        specifier: "@888ga/ui/private-button",
       },
       {
         rule: "product-ui-package-private-ui-import",

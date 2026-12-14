@@ -4,7 +4,7 @@ import type { Env } from "@/lib/edge/types";
 import { createSessionToken } from "@/lib/session";
 import { middleware } from "@/middleware";
 const baseEnv = { MAIN_SECRET: "test-secret" } as unknown as Env;
-const CLOCK_KEY = "__insightflare_e2e_clock__";
+const CLOCK_KEY = "__888ga_e2e_clock__";
 function request(
   path: string,
   options?: { cookies?: Record<string, string>; headers?: HeadersInit },
@@ -139,8 +139,8 @@ describe("page request middleware", () => {
       request("/en/app/team-a", { cookies: { if_session: token } }),
       {
         ...baseEnv,
-        INSIGHTFLARE_E2E: "1",
-        INSIGHTFLARE_E2E_NOW: String(Date.UTC(2026, 6, 13, 12)),
+        GA888_E2E: "1",
+        GA888_E2E_NOW: String(Date.UTC(2026, 6, 13, 12)),
       },
     );
 

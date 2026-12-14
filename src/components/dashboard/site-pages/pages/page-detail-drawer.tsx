@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import {
   DetailDrawer,
   useDetailDrawerClose,
-} from "@insightflare/product-ui/detail-drawer";
-import { Button } from "@insightflare/ui/button";
+} from "@888ga/product-ui/detail-drawer";
+import { Button } from "@888ga/ui/button";
 import { RiCloseLine } from "@remixicon/react";
 
 import { useDashboardQuery } from "@/components/dashboard/site-pages/common/use-dashboard-query";

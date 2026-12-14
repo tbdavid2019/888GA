@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type DateRange } from "react-day-picker";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { ButtonGroup } from "@insightflare/ui/button-group";
-import { Calendar } from "@insightflare/ui/calendar";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { ButtonGroup } from "@888ga/ui/button-group";
+import { Calendar } from "@888ga/ui/calendar";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
+} from "@888ga/ui/dialog";
 import {
   Drawer,
   DrawerClose,
@@ -24,7 +24,7 @@ import {
   DrawerScrollArea,
   DrawerTitle,
   DrawerTrigger,
-} from "@insightflare/ui/drawer";
+} from "@888ga/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,20 +34,16 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@insightflare/ui/dropdown-menu";
-import { Label } from "@insightflare/ui/label";
+} from "@888ga/ui/dropdown-menu";
+import { Label } from "@888ga/ui/label";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@insightflare/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+} from "@888ga/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import {
   RiArrowDownSLine,
   RiArrowLeftSLine,

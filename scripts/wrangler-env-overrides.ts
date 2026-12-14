@@ -16,7 +16,7 @@ const KNOWN_VAR_KEYS = [
   "PARQUET_WASM_URL",
   "DEMO_MODE",
   "DISABLE_CRON_TASKS",
-  "INSIGHTFLARE_LOGIN_TURNSTILE_DISABLED",
+  "GA888_LOGIN_TURNSTILE_DISABLED",
 ] as const;
 
 function normalizeEnvName(value: string): string {
@@ -38,9 +38,9 @@ function candidateNames(
   names: string[],
 ): string[] {
   if (!wranglerEnv) return names;
-  const prefix = `INSIGHTFLARE_${normalizeEnvName(wranglerEnv)}_`;
+  const prefix = `GA888_${normalizeEnvName(wranglerEnv)}_`;
   return [
-    ...names.map((name) => `${prefix}${name.replace(/^INSIGHTFLARE_/, "")}`),
+    ...names.map((name) => `${prefix}${name.replace(/^GA888_/, "")}`),
     ...names,
   ];
 }
@@ -251,9 +251,9 @@ function collectVarOverrides(
   }
 
   const envSpecificPrefix = wranglerEnv
-    ? `INSIGHTFLARE_${normalizeEnvName(wranglerEnv)}_VAR_`
+    ? `GA888_${normalizeEnvName(wranglerEnv)}_VAR_`
     : "";
-  const genericPrefix = "INSIGHTFLARE_VAR_";
+  const genericPrefix = "GA888_VAR_";
   for (const [key, value] of Object.entries(env)) {
     if (value === undefined || value.length === 0) continue;
     if (envSpecificPrefix && key.startsWith(envSpecificPrefix)) {
@@ -278,7 +278,7 @@ export function applyWranglerEnvOverrides(
   const workerName = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_WORKER_NAME",
+      "GA888_WORKER_NAME",
       "CLOUDFLARE_WORKER_NAME",
     ]),
   );
@@ -304,8 +304,8 @@ export function applyWranglerEnvOverrides(
   const d1Name = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_D1_DATABASE",
-      "INSIGHTFLARE_D1_DATABASE_NAME",
+      "GA888_D1_DATABASE",
+      "GA888_D1_DATABASE_NAME",
       "D1_DATABASE_NAME",
     ]),
   );
@@ -324,7 +324,7 @@ export function applyWranglerEnvOverrides(
   const d1Id = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_D1_DATABASE_ID",
+      "GA888_D1_DATABASE_ID",
       "D1_DATABASE_ID",
       "DB_DATABASE_ID",
     ]),
@@ -344,8 +344,8 @@ export function applyWranglerEnvOverrides(
   const kvId = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_SITE_SETTINGS_KV_ID",
-      "INSIGHTFLARE_KV_NAMESPACE_ID",
+      "GA888_SITE_SETTINGS_KV_ID",
+      "GA888_KV_NAMESPACE_ID",
       "SITE_SETTINGS_KV_ID",
       "KV_NAMESPACE_ID",
     ]),
@@ -365,7 +365,7 @@ export function applyWranglerEnvOverrides(
   const r2Name = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_ARCHIVE_BUCKET_NAME",
+      "GA888_ARCHIVE_BUCKET_NAME",
       "ARCHIVE_BUCKET_NAME",
       "R2_BUCKET_NAME",
     ]),
@@ -385,7 +385,7 @@ export function applyWranglerEnvOverrides(
   const r2PreviewName = envValue(
     env,
     candidateNames(wranglerEnv, [
-      "INSIGHTFLARE_ARCHIVE_PREVIEW_BUCKET_NAME",
+      "GA888_ARCHIVE_PREVIEW_BUCKET_NAME",
       "ARCHIVE_PREVIEW_BUCKET_NAME",
       "R2_PREVIEW_BUCKET_NAME",
     ]),
@@ -429,11 +429,11 @@ export function applyAnalyticsEngineDisabledFallback(
   nextContent = upsertKeyInTable(
     nextContent,
     tableHeader(prefix, "vars"),
-    "INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED",
+    "GA888_ANALYTICS_ENGINE_DISABLED",
     "1",
   );
   applied.push(
-    `${tableHeader(prefix, "vars")}.INSIGHTFLARE_ANALYTICS_ENGINE_DISABLED`,
+    `${tableHeader(prefix, "vars")}.GA888_ANALYTICS_ENGINE_DISABLED`,
   );
 
   return { applied, content: nextContent };

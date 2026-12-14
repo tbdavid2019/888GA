@@ -6,13 +6,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
-import { Clickable } from "@insightflare/ui/clickable";
-import { Input } from "@insightflare/ui/input";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { VerticalScrollMask } from "@insightflare/ui/vertical-scroll-mask";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
+import { Clickable } from "@888ga/ui/clickable";
+import { Input } from "@888ga/ui/input";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { VerticalScrollMask } from "@888ga/ui/vertical-scroll-mask";
 import {
   RiChatQuoteLine,
   RiCheckLine,

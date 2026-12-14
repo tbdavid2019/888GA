@@ -6,8 +6,8 @@ import type {
   InvocationLogger,
 } from "./logger";
 import { errorLogData } from "./logger";
-const INSTRUMENTED_ENV = Symbol("insightflare.instrumented-env");
-const INVOCATION_LOGGER = Symbol("insightflare.invocation-logger");
+const INSTRUMENTED_ENV = Symbol("888ga.instrumented-env");
+const INVOCATION_LOGGER = Symbol("888ga.invocation-logger");
 const RAW_D1_STATEMENT = new WeakMap<object, D1PreparedStatement>();
 const D1_META_STATE = new WeakMap<InvocationLogger, D1MetaState>();
 type D1MetaLike = {

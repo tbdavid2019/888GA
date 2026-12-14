@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import {
   useAnimationOnChartSwitch,
   useChartVisibility,
-} from "@insightflare/product-ui/charts";
+} from "@888ga/product-ui/charts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 let root: Root | null = null;

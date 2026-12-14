@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import {
   OverlayScrollbar,
   PERSISTENT_VERTICAL_SCROLLBAR_OPTIONS,
-} from "@insightflare/ui/overlay-scrollbar";
-import { SidebarInset, SidebarProvider } from "@insightflare/ui/sidebar";
+} from "@888ga/ui/overlay-scrollbar";
+import { SidebarInset, SidebarProvider } from "@888ga/ui/sidebar";
 
 import { PageTransition } from "@/components/page-transition";
 import { cn } from "@/lib/utils";

@@ -1,59 +1,59 @@
 import type { ElementType } from "react";
-import * as productAnalyticsTooltip from "@insightflare/product-ui/analytics-tooltip";
-import * as productCharts from "@insightflare/product-ui/charts";
-import * as productDetailDrawer from "@insightflare/product-ui/detail-drawer";
-import * as productFunnel from "@insightflare/product-ui/funnel";
-import * as productGoals from "@insightflare/product-ui/goals";
-import * as productRealtime from "@insightflare/product-ui/realtime";
-import * as productSharing from "@insightflare/product-ui/sharing";
-import * as productSiteScopeSelector from "@insightflare/product-ui/site-scope-selector";
-import * as productTables from "@insightflare/product-ui/tables";
-import * as uiAlertDialog from "@insightflare/ui/alert-dialog";
-import * as uiAnimatedNumber from "@insightflare/ui/animated-number";
-import * as uiAppOverlay from "@insightflare/ui/app-overlay";
-import * as uiAsyncContent from "@insightflare/ui/async-content";
-import * as uiAutoResizer from "@insightflare/ui/auto-resizer";
-import * as uiAutoTransition from "@insightflare/ui/auto-transition";
-import * as uiBadge from "@insightflare/ui/badge";
-import * as uiBreadcrumb from "@insightflare/ui/breadcrumb";
-import * as uiButton from "@insightflare/ui/button";
-import * as uiButtonGroup from "@insightflare/ui/button-group";
-import * as uiCalendar from "@insightflare/ui/calendar";
-import * as uiCard from "@insightflare/ui/card";
-import * as uiChart from "@insightflare/ui/chart";
-import * as uiCheckbox from "@insightflare/ui/checkbox";
-import * as uiClickable from "@insightflare/ui/clickable";
-import * as uiClickableTableCell from "@insightflare/ui/clickable-table-cell";
-import * as uiDataTableSwitch from "@insightflare/ui/data-table-switch";
-import * as uiDialog from "@insightflare/ui/dialog";
-import * as uiDrawer from "@insightflare/ui/drawer";
-import * as uiDropdownMenu from "@insightflare/ui/dropdown-menu";
-import * as uiField from "@insightflare/ui/field";
-import * as uiInput from "@insightflare/ui/input";
-import * as uiJsonTree from "@insightflare/ui/json-tree";
-import * as uiLabel from "@insightflare/ui/label";
-import * as uiMetricSummaryGrid from "@insightflare/ui/metric-summary-grid";
-import * as uiOverlayScrollbar from "@insightflare/ui/overlay-scrollbar";
-import * as uiPageHeading from "@insightflare/ui/page-heading";
-import * as uiPopover from "@insightflare/ui/popover";
-import * as uiRadioGroup from "@insightflare/ui/radio-group";
-import * as uiResponsiveDialog from "@insightflare/ui/responsive-dialog";
-import * as uiSearchablePopover from "@insightflare/ui/searchable-popover";
-import * as uiSelect from "@insightflare/ui/select";
-import * as uiSeparator from "@insightflare/ui/separator";
-import * as uiSheet from "@insightflare/ui/sheet";
-import * as uiSidebar from "@insightflare/ui/sidebar";
-import * as uiSkeleton from "@insightflare/ui/skeleton";
-import * as uiSlider from "@insightflare/ui/slider";
-import * as uiSonner from "@insightflare/ui/sonner";
-import * as uiSpinner from "@insightflare/ui/spinner";
-import * as uiSwitch from "@insightflare/ui/switch";
-import * as uiTabbedTable from "@insightflare/ui/tabbed-table";
-import * as uiTable from "@insightflare/ui/table";
-import * as uiTableActionButton from "@insightflare/ui/table-action-button";
-import * as uiTabs from "@insightflare/ui/tabs";
-import * as uiTooltip from "@insightflare/ui/tooltip";
-import * as uiVerticalScrollMask from "@insightflare/ui/vertical-scroll-mask";
+import * as productAnalyticsTooltip from "@888ga/product-ui/analytics-tooltip";
+import * as productCharts from "@888ga/product-ui/charts";
+import * as productDetailDrawer from "@888ga/product-ui/detail-drawer";
+import * as productFunnel from "@888ga/product-ui/funnel";
+import * as productGoals from "@888ga/product-ui/goals";
+import * as productRealtime from "@888ga/product-ui/realtime";
+import * as productSharing from "@888ga/product-ui/sharing";
+import * as productSiteScopeSelector from "@888ga/product-ui/site-scope-selector";
+import * as productTables from "@888ga/product-ui/tables";
+import * as uiAlertDialog from "@888ga/ui/alert-dialog";
+import * as uiAnimatedNumber from "@888ga/ui/animated-number";
+import * as uiAppOverlay from "@888ga/ui/app-overlay";
+import * as uiAsyncContent from "@888ga/ui/async-content";
+import * as uiAutoResizer from "@888ga/ui/auto-resizer";
+import * as uiAutoTransition from "@888ga/ui/auto-transition";
+import * as uiBadge from "@888ga/ui/badge";
+import * as uiBreadcrumb from "@888ga/ui/breadcrumb";
+import * as uiButton from "@888ga/ui/button";
+import * as uiButtonGroup from "@888ga/ui/button-group";
+import * as uiCalendar from "@888ga/ui/calendar";
+import * as uiCard from "@888ga/ui/card";
+import * as uiChart from "@888ga/ui/chart";
+import * as uiCheckbox from "@888ga/ui/checkbox";
+import * as uiClickable from "@888ga/ui/clickable";
+import * as uiClickableTableCell from "@888ga/ui/clickable-table-cell";
+import * as uiDataTableSwitch from "@888ga/ui/data-table-switch";
+import * as uiDialog from "@888ga/ui/dialog";
+import * as uiDrawer from "@888ga/ui/drawer";
+import * as uiDropdownMenu from "@888ga/ui/dropdown-menu";
+import * as uiField from "@888ga/ui/field";
+import * as uiInput from "@888ga/ui/input";
+import * as uiJsonTree from "@888ga/ui/json-tree";
+import * as uiLabel from "@888ga/ui/label";
+import * as uiMetricSummaryGrid from "@888ga/ui/metric-summary-grid";
+import * as uiOverlayScrollbar from "@888ga/ui/overlay-scrollbar";
+import * as uiPageHeading from "@888ga/ui/page-heading";
+import * as uiPopover from "@888ga/ui/popover";
+import * as uiRadioGroup from "@888ga/ui/radio-group";
+import * as uiResponsiveDialog from "@888ga/ui/responsive-dialog";
+import * as uiSearchablePopover from "@888ga/ui/searchable-popover";
+import * as uiSelect from "@888ga/ui/select";
+import * as uiSeparator from "@888ga/ui/separator";
+import * as uiSheet from "@888ga/ui/sheet";
+import * as uiSidebar from "@888ga/ui/sidebar";
+import * as uiSkeleton from "@888ga/ui/skeleton";
+import * as uiSlider from "@888ga/ui/slider";
+import * as uiSonner from "@888ga/ui/sonner";
+import * as uiSpinner from "@888ga/ui/spinner";
+import * as uiSwitch from "@888ga/ui/switch";
+import * as uiTabbedTable from "@888ga/ui/tabbed-table";
+import * as uiTable from "@888ga/ui/table";
+import * as uiTableActionButton from "@888ga/ui/table-action-button";
+import * as uiTabs from "@888ga/ui/tabs";
+import * as uiTooltip from "@888ga/ui/tooltip";
+import * as uiVerticalScrollMask from "@888ga/ui/vertical-scroll-mask";
 import { RiAddLine, RiMore2Line } from "@remixicon/react";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
@@ -67,83 +67,83 @@ const sourceModules: readonly {
   readonly source: string;
   readonly exports: object;
 }[] = [
-  { source: "@insightflare/ui/button", exports: uiButton },
-  { source: "@insightflare/ui/button-group", exports: uiButtonGroup },
-  { source: "@insightflare/ui/badge", exports: uiBadge },
-  { source: "@insightflare/ui/async-content", exports: uiAsyncContent },
-  { source: "@insightflare/ui/calendar", exports: uiCalendar },
-  { source: "@insightflare/ui/checkbox", exports: uiCheckbox },
-  { source: "@insightflare/ui/clickable", exports: uiClickable },
-  { source: "@insightflare/ui/field", exports: uiField },
-  { source: "@insightflare/ui/input", exports: uiInput },
-  { source: "@insightflare/ui/label", exports: uiLabel },
-  { source: "@insightflare/ui/radio-group", exports: uiRadioGroup },
-  { source: "@insightflare/ui/separator", exports: uiSeparator },
-  { source: "@insightflare/ui/skeleton", exports: uiSkeleton },
-  { source: "@insightflare/ui/slider", exports: uiSlider },
-  { source: "@insightflare/ui/spinner", exports: uiSpinner },
-  { source: "@insightflare/ui/switch", exports: uiSwitch },
-  { source: "@insightflare/ui/tabs", exports: uiTabs },
-  { source: "@insightflare/ui/breadcrumb", exports: uiBreadcrumb },
-  { source: "@insightflare/ui/page-heading", exports: uiPageHeading },
-  { source: "@insightflare/ui/chart", exports: uiChart },
-  { source: "@insightflare/ui/json-tree", exports: uiJsonTree },
-  { source: "@insightflare/ui/select", exports: uiSelect },
+  { source: "@888ga/ui/button", exports: uiButton },
+  { source: "@888ga/ui/button-group", exports: uiButtonGroup },
+  { source: "@888ga/ui/badge", exports: uiBadge },
+  { source: "@888ga/ui/async-content", exports: uiAsyncContent },
+  { source: "@888ga/ui/calendar", exports: uiCalendar },
+  { source: "@888ga/ui/checkbox", exports: uiCheckbox },
+  { source: "@888ga/ui/clickable", exports: uiClickable },
+  { source: "@888ga/ui/field", exports: uiField },
+  { source: "@888ga/ui/input", exports: uiInput },
+  { source: "@888ga/ui/label", exports: uiLabel },
+  { source: "@888ga/ui/radio-group", exports: uiRadioGroup },
+  { source: "@888ga/ui/separator", exports: uiSeparator },
+  { source: "@888ga/ui/skeleton", exports: uiSkeleton },
+  { source: "@888ga/ui/slider", exports: uiSlider },
+  { source: "@888ga/ui/spinner", exports: uiSpinner },
+  { source: "@888ga/ui/switch", exports: uiSwitch },
+  { source: "@888ga/ui/tabs", exports: uiTabs },
+  { source: "@888ga/ui/breadcrumb", exports: uiBreadcrumb },
+  { source: "@888ga/ui/page-heading", exports: uiPageHeading },
+  { source: "@888ga/ui/chart", exports: uiChart },
+  { source: "@888ga/ui/json-tree", exports: uiJsonTree },
+  { source: "@888ga/ui/select", exports: uiSelect },
   {
-    source: "@insightflare/ui/searchable-popover",
+    source: "@888ga/ui/searchable-popover",
     exports: uiSearchablePopover,
   },
-  { source: "@insightflare/ui/dialog", exports: uiDialog },
-  { source: "@insightflare/ui/popover", exports: uiPopover },
-  { source: "@insightflare/ui/tooltip", exports: uiTooltip },
-  { source: "@insightflare/ui/drawer", exports: uiDrawer },
-  { source: "@insightflare/ui/alert-dialog", exports: uiAlertDialog },
-  { source: "@insightflare/ui/dropdown-menu", exports: uiDropdownMenu },
-  { source: "@insightflare/ui/responsive-dialog", exports: uiResponsiveDialog },
-  { source: "@insightflare/ui/sheet", exports: uiSheet },
-  { source: "@insightflare/ui/table", exports: uiTable },
+  { source: "@888ga/ui/dialog", exports: uiDialog },
+  { source: "@888ga/ui/popover", exports: uiPopover },
+  { source: "@888ga/ui/tooltip", exports: uiTooltip },
+  { source: "@888ga/ui/drawer", exports: uiDrawer },
+  { source: "@888ga/ui/alert-dialog", exports: uiAlertDialog },
+  { source: "@888ga/ui/dropdown-menu", exports: uiDropdownMenu },
+  { source: "@888ga/ui/responsive-dialog", exports: uiResponsiveDialog },
+  { source: "@888ga/ui/sheet", exports: uiSheet },
+  { source: "@888ga/ui/table", exports: uiTable },
   {
-    source: "@insightflare/ui/clickable-table-cell",
+    source: "@888ga/ui/clickable-table-cell",
     exports: uiClickableTableCell,
   },
-  { source: "@insightflare/ui/data-table-switch", exports: uiDataTableSwitch },
+  { source: "@888ga/ui/data-table-switch", exports: uiDataTableSwitch },
   {
-    source: "@insightflare/ui/table-action-button",
+    source: "@888ga/ui/table-action-button",
     exports: uiTableActionButton,
   },
-  { source: "@insightflare/ui/card", exports: uiCard },
+  { source: "@888ga/ui/card", exports: uiCard },
   {
-    source: "@insightflare/ui/metric-summary-grid",
+    source: "@888ga/ui/metric-summary-grid",
     exports: uiMetricSummaryGrid,
   },
-  { source: "@insightflare/ui/sidebar", exports: uiSidebar },
-  { source: "@insightflare/ui/animated-number", exports: uiAnimatedNumber },
-  { source: "@insightflare/ui/app-overlay", exports: uiAppOverlay },
-  { source: "@insightflare/ui/auto-resizer", exports: uiAutoResizer },
-  { source: "@insightflare/ui/auto-transition", exports: uiAutoTransition },
-  { source: "@insightflare/ui/overlay-scrollbar", exports: uiOverlayScrollbar },
-  { source: "@insightflare/ui/sonner", exports: uiSonner },
+  { source: "@888ga/ui/sidebar", exports: uiSidebar },
+  { source: "@888ga/ui/animated-number", exports: uiAnimatedNumber },
+  { source: "@888ga/ui/app-overlay", exports: uiAppOverlay },
+  { source: "@888ga/ui/auto-resizer", exports: uiAutoResizer },
+  { source: "@888ga/ui/auto-transition", exports: uiAutoTransition },
+  { source: "@888ga/ui/overlay-scrollbar", exports: uiOverlayScrollbar },
+  { source: "@888ga/ui/sonner", exports: uiSonner },
   {
-    source: "@insightflare/ui/vertical-scroll-mask",
+    source: "@888ga/ui/vertical-scroll-mask",
     exports: uiVerticalScrollMask,
   },
-  { source: "@insightflare/ui/tabbed-table", exports: uiTabbedTable },
-  { source: "@insightflare/product-ui/goals", exports: productGoals },
-  { source: "@insightflare/product-ui/funnel", exports: productFunnel },
-  { source: "@insightflare/product-ui/realtime", exports: productRealtime },
-  { source: "@insightflare/product-ui/sharing", exports: productSharing },
-  { source: "@insightflare/product-ui/charts", exports: productCharts },
-  { source: "@insightflare/product-ui/tables", exports: productTables },
+  { source: "@888ga/ui/tabbed-table", exports: uiTabbedTable },
+  { source: "@888ga/product-ui/goals", exports: productGoals },
+  { source: "@888ga/product-ui/funnel", exports: productFunnel },
+  { source: "@888ga/product-ui/realtime", exports: productRealtime },
+  { source: "@888ga/product-ui/sharing", exports: productSharing },
+  { source: "@888ga/product-ui/charts", exports: productCharts },
+  { source: "@888ga/product-ui/tables", exports: productTables },
   {
-    source: "@insightflare/product-ui/detail-drawer",
+    source: "@888ga/product-ui/detail-drawer",
     exports: productDetailDrawer,
   },
   {
-    source: "@insightflare/product-ui/site-scope-selector",
+    source: "@888ga/product-ui/site-scope-selector",
     exports: productSiteScopeSelector,
   },
   {
-    source: "@insightflare/product-ui/analytics-tooltip",
+    source: "@888ga/product-ui/analytics-tooltip",
     exports: productAnalyticsTooltip,
   },
   {

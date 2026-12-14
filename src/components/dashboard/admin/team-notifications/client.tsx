@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
+} from "@888ga/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -17,10 +17,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@insightflare/ui/dialog";
-import { JsonTreePanel } from "@insightflare/ui/json-tree";
-import { OverlayScrollbar } from "@insightflare/ui/overlay-scrollbar";
-import { PageHeading } from "@insightflare/ui/page-heading";
+} from "@888ga/ui/dialog";
+import { JsonTreePanel } from "@888ga/ui/json-tree";
+import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
+import { PageHeading } from "@888ga/ui/page-heading";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -29,8 +29,8 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@insightflare/ui/responsive-dialog";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/responsive-dialog";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   Table,
   TableBody,
@@ -38,8 +38,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@insightflare/ui/table";
-import { TableActionButton } from "@insightflare/ui/table-action-button";
+} from "@888ga/ui/table";
+import { TableActionButton } from "@888ga/ui/table-action-button";
 import {
   RiAddLine,
   RiCheckboxCircleLine,

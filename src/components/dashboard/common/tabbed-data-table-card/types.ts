@@ -1,1 +1,1 @@
-export type * from "@insightflare/product-ui/tabbed-table";
+export type * from "@888ga/product-ui/tabbed-table";

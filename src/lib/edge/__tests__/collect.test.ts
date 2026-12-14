@@ -517,7 +517,7 @@ describe("collect route", () => {
     expect(ctx.waitUntil).not.toHaveBeenCalled();
   });
 
-  it("drops collect requests when the token IP does not match the request IP", async () => {
+  it("accepts collect requests when the token IP differs (e.g. dual-stack IPv4/IPv6)", async () => {
     const request = makeRuntimeRequest({
       origin: "https://example.com",
       body: await makePayload({ collectTokenIp: "203.0.113.20" }),
@@ -531,9 +531,7 @@ describe("collect route", () => {
     );
 
     expect(response.status).toBe(204);
-    expect(readSiteTrackingConfigMock).not.toHaveBeenCalled();
-    expect(env.INGEST_DO.idFromName).not.toHaveBeenCalled();
-    expect(ctx.waitUntil).not.toHaveBeenCalled();
+    expect(readSiteTrackingConfigMock).toHaveBeenCalled();
   });
 
   it("drops empty, malformed, and unsupported payloads with no forwarding", async () => {

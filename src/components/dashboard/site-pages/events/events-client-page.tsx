@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { EVENT_TREND_MAX_SERIES } from "@insightflare/product-ui/charts";
-import { DetailModal } from "@insightflare/product-ui/detail-drawer";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
+import { EVENT_TREND_MAX_SERIES } from "@888ga/product-ui/charts";
+import { DetailModal } from "@888ga/product-ui/detail-drawer";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
 import { useQuery } from "@tanstack/react-query";
 
 import { DETAIL_QUERY_PARAM } from "@/components/dashboard/site-pages/common/detail-query-param";

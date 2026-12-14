@@ -5,21 +5,21 @@ import {
   useMemo,
   useState,
 } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
-import { Card, CardContent } from "@insightflare/ui/card";
-import { MetricSummaryGrid } from "@insightflare/ui/metric-summary-grid";
-import { PageHeading } from "@insightflare/ui/page-heading";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent } from "@888ga/ui/card";
+import { MetricSummaryGrid } from "@888ga/ui/metric-summary-grid";
+import { PageHeading } from "@888ga/ui/page-heading";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   type RemixiconComponentType,
   RiAlertLine,

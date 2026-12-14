@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Card, CardContent, CardHeader } from "@insightflare/ui/card";
-import { Skeleton } from "@insightflare/ui/skeleton";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Card, CardContent, CardHeader } from "@888ga/ui/card";
+import { Skeleton } from "@888ga/ui/skeleton";
 
 import { cn } from "@/lib/utils";
 

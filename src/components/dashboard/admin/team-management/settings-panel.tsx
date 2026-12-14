@@ -8,26 +8,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@insightflare/ui/alert-dialog";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Button } from "@insightflare/ui/button";
+} from "@888ga/ui/alert-dialog";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Button } from "@888ga/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@insightflare/ui/card";
-import { Input } from "@insightflare/ui/input";
-import { Label } from "@insightflare/ui/label";
+} from "@888ga/ui/card";
+import { Input } from "@888ga/ui/input";
+import { Label } from "@888ga/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@insightflare/ui/select";
-import { Spinner } from "@insightflare/ui/spinner";
+} from "@888ga/ui/select";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiArrowRightLine,
   RiCloseLine,

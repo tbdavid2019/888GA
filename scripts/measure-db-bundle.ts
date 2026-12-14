@@ -268,9 +268,7 @@ async function main(): Promise<void> {
     cwd: ROOT_DIR,
     encoding: "utf8",
   }).trim();
-  const tempRoot = fs.mkdtempSync(
-    path.join(os.tmpdir(), "insightflare-db-bundle-"),
-  );
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "888ga-db-bundle-"));
   const baselineDirectory = path.join(tempRoot, "baseline");
   const foundationDirectory = path.join(tempRoot, "foundation");
   const canaryDirectory = path.join(tempRoot, "canary");

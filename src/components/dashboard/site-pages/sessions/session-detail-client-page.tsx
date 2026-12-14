@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { useDetailDrawerClose } from "@insightflare/product-ui/detail-drawer";
-import { Card, CardContent } from "@insightflare/ui/card";
+import { useDetailDrawerClose } from "@888ga/product-ui/detail-drawer";
+import { Card, CardContent } from "@888ga/ui/card";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { JourneyDetailStateSwitch } from "@/components/dashboard/journeys/journey-detail-state";

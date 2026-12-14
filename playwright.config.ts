@@ -2,20 +2,19 @@ import path from "node:path";
 
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = process.env.INSIGHTFLARE_E2E_BASE_URL;
-const reportsDirectory =
-  process.env.INSIGHTFLARE_E2E_REPORTS || "playwright-report";
+const baseURL = process.env.GA888_E2E_BASE_URL;
+const reportsDirectory = process.env.GA888_E2E_REPORTS || "playwright-report";
 
 if (!baseURL) {
   throw new Error(
-    "INSIGHTFLARE_E2E_BASE_URL is required. Start E2E through scripts/e2e.ts.",
+    "GA888_E2E_BASE_URL is required. Start E2E through scripts/e2e.ts.",
   );
 }
 
 export default defineConfig({
   testDir: "./e2e",
   snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{arg}{ext}",
-  outputDir: process.env.INSIGHTFLARE_E2E_ARTIFACTS || "test-results",
+  outputDir: process.env.GA888_E2E_ARTIFACTS || "test-results",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

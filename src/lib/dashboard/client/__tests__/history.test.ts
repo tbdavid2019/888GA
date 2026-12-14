@@ -32,7 +32,7 @@ describe("client history URL helpers", () => {
 
   it("replaces the current URL without navigating and dispatches a URL state change event", () => {
     const listener = vi.fn();
-    window.addEventListener("insightflare:url-state-change", listener);
+    window.addEventListener("888ga:url-state-change", listener);
 
     replaceUrlWithoutNavigation("/next?tab=two#section");
 
@@ -41,12 +41,12 @@ describe("client history URL helpers", () => {
     expect(window.location.hash).toBe("#section");
     expect(listener).toHaveBeenCalledTimes(1);
 
-    window.removeEventListener("insightflare:url-state-change", listener);
+    window.removeEventListener("888ga:url-state-change", listener);
   });
 
   it("pushes the current URL without navigating and dispatches a URL state change event", () => {
     const listener = vi.fn();
-    window.addEventListener("insightflare:url-state-change", listener);
+    window.addEventListener("888ga:url-state-change", listener);
 
     pushUrlWithoutNavigation("relative/path?q=1");
 
@@ -54,19 +54,19 @@ describe("client history URL helpers", () => {
     expect(window.location.search).toBe("?q=1");
     expect(listener).toHaveBeenCalledTimes(1);
 
-    window.removeEventListener("insightflare:url-state-change", listener);
+    window.removeEventListener("888ga:url-state-change", listener);
   });
 
   it("does not dispatch when the target URL matches the current location", () => {
     const listener = vi.fn();
-    window.addEventListener("insightflare:url-state-change", listener);
+    window.addEventListener("888ga:url-state-change", listener);
 
     replaceUrlWithoutNavigation("/start?tab=one#top");
     pushUrlWithoutNavigation("/start?tab=one#top");
 
     expect(listener).not.toHaveBeenCalled();
 
-    window.removeEventListener("insightflare:url-state-change", listener);
+    window.removeEventListener("888ga:url-state-change", listener);
   });
 
   it("no-ops URL helpers when window is unavailable", () => {
@@ -178,7 +178,7 @@ describe("client history URL helpers", () => {
     expect(
       addEventListener.mock.calls.filter((call) => {
         const type = String(call[0]);
-        return type === "popstate" || type === "insightflare:url-state-change";
+        return type === "popstate" || type === "888ga:url-state-change";
       }),
     ).toHaveLength(2);
 
@@ -189,7 +189,7 @@ describe("client history URL helpers", () => {
     expect(
       removeEventListener.mock.calls.filter((call) => {
         const type = String(call[0]);
-        return type === "popstate" || type === "insightflare:url-state-change";
+        return type === "popstate" || type === "888ga:url-state-change";
       }),
     ).toHaveLength(2);
   });

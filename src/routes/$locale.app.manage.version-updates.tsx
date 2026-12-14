@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AutoResizer } from "@insightflare/ui/auto-resizer";
-import { AutoTransition } from "@insightflare/ui/auto-transition";
-import { Badge } from "@insightflare/ui/badge";
-import { Button } from "@insightflare/ui/button";
-import { Card, CardContent } from "@insightflare/ui/card";
-import { PageHeading } from "@insightflare/ui/page-heading";
-import { Spinner } from "@insightflare/ui/spinner";
+import { AutoResizer } from "@888ga/ui/auto-resizer";
+import { AutoTransition } from "@888ga/ui/auto-transition";
+import { Badge } from "@888ga/ui/badge";
+import { Button } from "@888ga/ui/button";
+import { Card, CardContent } from "@888ga/ui/card";
+import { PageHeading } from "@888ga/ui/page-heading";
+import { Spinner } from "@888ga/ui/spinner";
 import {
   RiExternalLinkLine,
   RiGitBranchLine,

@@ -1,10 +1,6 @@
 import { type MouseEvent, useCallback, useMemo, useState } from "react";
-import { Clickable } from "@insightflare/ui/clickable";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@insightflare/ui/tooltip";
+import { Clickable } from "@888ga/ui/clickable";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
 import { RiArrowRightUpLine, RiSearchLine } from "@remixicon/react";
 
 import {
