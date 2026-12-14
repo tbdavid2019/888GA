@@ -1,3 +1,15 @@
+# 2026-12-14：v0.8.6 - 修正 Cloudflare Wrangler 部署帳號與 CI 綁定參數
+
+日期：2026-12-14（Asia/Taipei）。
+
+## 變更
+
+- **Cloudflare 部署與 GitHub Actions 對齊**：
+  - 更新 `wrangler.toml` 綁定至現有正式環境「在一起」帳號之 Worker（`insightflare`）、D1 資料庫（`insightflare-db`）、KV 命名空間（`SITE_SETTINGS_KV`）與 Analytics Engine 資料集，保留既有資料與已埋設的追蹤腳本 URL。
+  - 同步更新 `.github/workflows/deploy.yml` 的 `GA888_D1_DATABASE` 為 `insightflare-db`，使 GitHub Actions 自動部署與 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 一致。
+
+---
+
 # 2026-12-14：v0.8.5 - WebAuthn Passkey 無密碼登入、DO SQLite 寫入優化與預設代理攔截
 
 日期：2026-12-14（Asia/Taipei）。
