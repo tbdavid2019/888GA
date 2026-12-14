@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   durationFormat,
+  epochSecondsToMs,
   intlLocale,
   numberFormat,
   percentFormat,
@@ -113,6 +114,20 @@ describe("Dashboard Format Utilities", () => {
     it("should format without a timezone override when one is not provided", () => {
       expect(shortDate("zh", "2026-05-25T03:43:43Z")).not.toBe("--");
       expect(shortDateTime("zh", "2026-05-25T03:43:43Z")).not.toBe("--");
+    });
+
+    it("should normalize Unix epoch seconds to milliseconds without altering millisecond values", () => {
+      const dec14Sec = 1797209119; // 2026-12-14T00:45:19Z
+      const dec14Ms = dec14Sec * 1000;
+      expect(epochSecondsToMs(dec14Sec)).toBe(dec14Ms);
+      expect(epochSecondsToMs(dec14Ms)).toBe(dec14Ms);
+      expect(epochSecondsToMs(0)).toBe(0);
+      expect(epochSecondsToMs(-1)).toBe(-1);
+
+      const formatted = shortDateTime("en", epochSecondsToMs(dec14Sec), "UTC");
+      expect(formatted).toContain("Dec");
+      expect(formatted).toContain("14");
+      expect(formatted).not.toContain("Jan");
     });
   });
 

@@ -28,7 +28,7 @@ import { toast } from "sonner";
 
 import { TrackingSnippetDialog } from "@/components/dashboard/admin/tracking-snippet-dialog";
 import { useDashboardQueryControls } from "@/components/dashboard/shell/dashboard-query-provider";
-import { shortDateTime } from "@/lib/dashboard/format";
+import { epochSecondsToMs, shortDateTime } from "@/lib/dashboard/format";
 import { requestAdminService } from "@/lib/dashboard-api/client/admin-service";
 import type { SiteData, TeamData } from "@/lib/dashboard-api/client/edge";
 import type { Locale } from "@/lib/i18n/config";
@@ -283,7 +283,11 @@ export function AdminSitesManagementClient({
                   {siteSlug(site)}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
-                  {shortDateTime(locale, site.createdAt, timeZone)}
+                  {shortDateTime(
+                    locale,
+                    epochSecondsToMs(site.createdAt),
+                    timeZone,
+                  )}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1">

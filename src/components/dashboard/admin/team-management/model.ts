@@ -43,9 +43,7 @@ export function changeRateClass(
   const isImprovement = lowerIsBetter ? value <= 0 : value >= 0;
   return isImprovement ? "text-emerald-600" : "text-rose-600";
 }
-export function epochSecondsToMs(value: number): number {
-  return value > 0 && value < 100_000_000_000 ? value * 1000 : value;
-}
+export { epochSecondsToMs } from "@/lib/dashboard/format";
 export function safeSlug(value: string): string {
   return value
     .trim()

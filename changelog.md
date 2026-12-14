@@ -17,6 +17,8 @@
 - **預設開啟全套機器人防護**：
   - 將 `DEFAULT_SITE_SCRIPT_SETTINGS.hostingProxyBlockingEnabled` 預設值改為 `true`，並於 `handleCollectRequest` 預設啟用託管/代理網路疑似機器人攔截（與 `botProtectionEnabled` 相同），於進入 `INGEST_DO` 前直接阻斷。
   - 為 `hosting_asn` 加入與 `network_service_asn` 相同的第二訊號條件（須同時缺少瀏覽器 provenance 或 origin 不符），避免誤擋 iCloud Private Relay、Cloudflare WARP 等真實訪客。
+- **管理列表建立時間顯示修正**：
+  - 將 `epochSecondsToMs` 抽離至共用格式化模組 `src/lib/dashboard/format.ts`（移除重複定義），並修正站點管理、使用者管理、團隊管理列表（`admin-sites-management-client.tsx`、`admin-users-management-client.tsx`、`admin-teams-management-client.tsx`）將 Unix 秒數 `createdAt` 直接當成毫秒格式化導致顯示為 1970 年 1 月 22 日的問題。
 
 ---
 

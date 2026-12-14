@@ -44,7 +44,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useDashboardQueryControls } from "@/components/dashboard/shell/dashboard-query-provider";
-import { shortDateTime } from "@/lib/dashboard/format";
+import { epochSecondsToMs, shortDateTime } from "@/lib/dashboard/format";
 import type { AdminUsersInitialData } from "@/lib/dashboard/management-data";
 import { requestAdminService } from "@/lib/dashboard-api/client/admin-service";
 import type { AccountUserData } from "@/lib/dashboard-api/client/edge";
@@ -59,9 +59,6 @@ interface AdminUsersManagementClientProps {
 interface CreatedAccountLink {
   url: string;
   expiresAt: number;
-}
-function epochSecondsToMs(value: number): number {
-  return value > 0 && value < 100_000_000_000 ? value * 1000 : value;
 }
 async function getUsers(signal?: AbortSignal): Promise<AccountUserData[]> {
   return requestAdminService<AccountUserData[]>("users", { signal });
@@ -448,7 +445,11 @@ export function AdminUsersManagementClient({
                   )}
                 </TableCell>
                 <TableCell>
-                  {shortDateTime(locale, user.createdAt, timeZone)}
+                  {shortDateTime(
+                    locale,
+                    epochSecondsToMs(user.createdAt),
+                    timeZone,
+                  )}
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1.5">

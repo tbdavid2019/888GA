@@ -148,6 +148,10 @@ function formatDate(
   }).format(date);
 }
 
+export function epochSecondsToMs(value: number): number {
+  return value > 0 && value < 100_000_000_000 ? value * 1000 : value;
+}
+
 export function shortDateTime(
   locale: Locale,
   value: DateValue,

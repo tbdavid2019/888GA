@@ -8,7 +8,7 @@ import { Spinner } from "@insightflare/ui/spinner";
 import { RiCloseLine, RiLoginBoxLine, RiSave3Line } from "@remixicon/react";
 import { toast } from "sonner";
 
-import { shortDateTime } from "@/lib/dashboard/format";
+import { epochSecondsToMs, shortDateTime } from "@/lib/dashboard/format";
 import type { Locale } from "@/lib/i18n/config";
 import type { AppMessages } from "@/lib/i18n/messages";
 import { navigateWithTransition } from "@/lib/page-transition";
@@ -52,10 +52,6 @@ function tokenFromHash(): string {
 
 function apiMessage(payload: ApiResponse<unknown>, fallback: string): string {
   return extractErrorMessage(payload, fallback);
-}
-
-function epochSecondsToMs(value: number): number {
-  return value > 0 && value < 100_000_000_000 ? value * 1000 : value;
 }
 
 export function ResetPasswordLinkForm({

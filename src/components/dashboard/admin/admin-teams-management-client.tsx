@@ -25,7 +25,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useDashboardQueryControls } from "@/components/dashboard/shell/dashboard-query-provider";
-import { shortDateTime } from "@/lib/dashboard/format";
+import { epochSecondsToMs, shortDateTime } from "@/lib/dashboard/format";
 import type { AdminTeamsInitialData } from "@/lib/dashboard/management-data";
 import { requestAdminService } from "@/lib/dashboard-api/client/admin-service";
 import type { TeamData } from "@/lib/dashboard-api/client/edge";
@@ -207,7 +207,11 @@ export function AdminTeamsManagementClient({
                 <TableCell className="text-right">{team.siteCount}</TableCell>
                 <TableCell className="text-right">{team.memberCount}</TableCell>
                 <TableCell>
-                  {shortDateTime(locale, team.createdAt, timeZone)}
+                  {shortDateTime(
+                    locale,
+                    epochSecondsToMs(team.createdAt),
+                    timeZone,
+                  )}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="inline-flex items-center justify-end gap-2">
