@@ -3150,6 +3150,109 @@ describe("IngestDurableObject", () => {
     );
   });
 
+  it("uses targeted partial and immutable indexes across alarm timeout, cleanup, and realtime queries", async () => {
+    const ctx = createTestDo();
+    const insVisit = ctx.sql.db.prepare(`
+      INSERT INTO buffered_visits (
+        visit_id, site_id, visitor_id, session_id, status, started_at, last_activity_at,
+        hidden_at, ended_at, finalized_at, duration_source, exit_reason,
+        pathname, hostname, dirty, created_at, updated_at
+      ) VALUES (?, 'site-1', ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, '/', 'example.com', 0, 1, 1)
+    `);
+    for (let i = 0; i < 60; i += 1) {
+      const status = i < 5 ? "open" : i < 15 ? "timeout" : "complete";
+      const isHidden = i >= 15 && i < 30;
+      insVisit.run(
+        `plan-visit-${i}`,
+        `visitor-${i}`,
+        `session-${i}`,
+        status,
+        NOW - 10_000 + i,
+        NOW - 10_000 + i,
+        status === "open" ? null : NOW - 9_000 + i,
+        status === "open" ? null : NOW - 9_000 + i,
+        isHidden ? "hidden" : "server",
+        isHidden ? "hidden_timeout" : "pagehide",
+      );
+    }
+    ctx.sql.db.exec("ANALYZE");
+
+    const checkPlan = (
+      query: string,
+      bindings: Array<string | number>,
+      expectedIndex: string,
+    ) => {
+      const detail = localRows<{ detail: string }>(
+        ctx.sql,
+        `EXPLAIN QUERY PLAN ${query}`,
+        ...bindings,
+      )
+        .map((row) => row.detail)
+        .join(" ");
+      expect(detail).toContain(expectedIndex);
+    };
+
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at <= ? LIMIT 200",
+      [NOW],
+      "idx_buffered_visits_open_last_activity",
+    );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE status = 'hidden_pending' AND hidden_at IS NULL AND last_activity_at <= ? LIMIT 200",
+      [NOW],
+      "idx_buffered_visits_hidden_null_activity",
+    );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE status = 'hidden_pending' AND hidden_at IS NOT NULL AND hidden_at <= ? LIMIT 200",
+      [NOW],
+      "idx_buffered_visits_hidden_due",
+    );
+    checkPlan(
+      "SELECT COALESCE(finalized_at, ended_at, started_at) FROM buffered_visits WHERE dirty = 0 AND status NOT IN ('open', 'hidden_pending', 'timeout') AND COALESCE(duration_source, '') != 'hidden' AND COALESCE(exit_reason, '') != 'hidden_timeout' AND COALESCE(finalized_at, ended_at, started_at) >= ? ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC LIMIT 1",
+      [-9007199254740991],
+      "idx_buffered_visits_clean_normal",
+    );
+    checkPlan(
+      "SELECT COALESCE(finalized_at, ended_at, started_at) FROM buffered_visits WHERE dirty = 0 AND status NOT IN ('open', 'hidden_pending', 'timeout') AND (COALESCE(duration_source, '') = 'hidden' OR COALESCE(exit_reason, '') = 'hidden_timeout') AND COALESCE(finalized_at, ended_at, started_at) >= ? ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC LIMIT 1",
+      [-9007199254740991],
+      "idx_buffered_visits_clean_hidden",
+    );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE status = 'open' AND last_activity_at >= ? ORDER BY last_activity_at DESC",
+      [NOW - 60_000],
+      "idx_buffered_visits_open_last_activity",
+    );
+    checkPlan(
+      "SELECT visit_id, pathname FROM buffered_visits WHERE started_at BETWEEN ? AND ?",
+      [NOW - 9_980, NOW - 9_970],
+      "idx_buffered_visits_window_started",
+    );
+    checkPlan(
+      "SELECT visit_id, pathname FROM buffered_visits WHERE status NOT IN ('open', 'hidden_pending') AND ended_at IS NOT NULL AND ended_at BETWEEN ? AND ?",
+      [NOW - 8_980, NOW - 8_970],
+      "idx_buffered_visits_closed_ended",
+    );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE site_id = ? AND session_id = ? AND started_at < ? ORDER BY started_at DESC, visit_id DESC LIMIT 1",
+      ["site-1", "session-1", NOW],
+      "idx_buffered_visits_session_started",
+    );
+    checkPlan(
+      "DELETE FROM buffered_custom_events WHERE dirty = 0 AND occurred_at < ?",
+      [NOW],
+      "idx_buffered_custom_events_clean_occurred",
+    );
+
+    // Exercise timeout/normal/hidden cleanup selection across batch cap (20 rows)
+    vi.setSystemTime(NOW + 2 * 60 * 60 * 1000);
+    await ctx.object.alarm();
+    const remainingCount = localRows<{ c: number }>(
+      ctx.sql,
+      "SELECT COUNT(*) AS c FROM buffered_visits",
+    )[0]!.c;
+    expect(remainingCount).toBe(40);
+  });
+
   it("reschedules alarms when dirty custom events remain after the alarm flush budget", async () => {
     const ctx = createTestDo();
     ctx.d1.insertVisit({

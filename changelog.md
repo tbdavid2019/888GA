@@ -1,3 +1,20 @@
+# 2026-12-14：v0.8.7 - 消除 Durable Object SQLite 全表與 O(N²) 掃描（解決每日 rows read 爆表）
+
+日期：2026-12-14（Asia/Taipei）。
+
+## 變更
+
+- **大幅降低 Durable Object SQL rows read 消耗**：
+  - 於 `src/lib/edge/ingest/schema.ts` 新增不可變索引與部分索引（Partial Index）：
+    - `idx_buffered_visits_session_started`（`(site_id, session_id, started_at, visit_id)`）：讓 `/ws` 與 `/snapshot` 的關聯前筆瀏覽查詢從 `O(N²)` 全表掃描降為單列 Covering Index 查詢，且欄位不可變、`UPDATE` 零寫入放大。
+    - `idx_buffered_visits_window_started` 與 `idx_buffered_visits_closed_ended`：加速即時動態視窗查詢。
+    - `idx_buffered_visits_open_last_activity`、`idx_buffered_visits_hidden_null_activity`、`idx_buffered_visits_hidden_due`：讓 `/active`、`flushTimeouts` 與 `flushHiddenFallbacks` 僅讀取活躍/到期列，不再全表掃描。
+    - 互斥清理部分索引（`idx_buffered_visits_clean_timeout`、`idx_buffered_visits_clean_normal`、`idx_buffered_visits_clean_hidden`）與自訂事件部分索引（`idx_buffered_custom_events_clean_occurred`、`idx_buffered_custom_events_orphan_due`）。
+  - 改寫 `src/lib/edge/ingest/flush.ts` 的 `flushTimeouts`、`findEarliestVisitCleanupDueAt` 與 `selectVisitCleanupCandidates` 以命中上述部分索引，每次 Alarm 僅讀取必要列數。
+  - 於 `src/lib/edge/ingest/__tests__/durable-object.test.ts` 補齊查詢計畫與清理批次迴歸測試。
+
+---
+
 # 2026-12-14：v0.8.6 - 修正 Cloudflare Wrangler 部署帳號與 CI 綁定參數
 
 日期：2026-12-14（Asia/Taipei）。

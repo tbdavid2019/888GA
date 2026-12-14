@@ -411,17 +411,10 @@ export async function cleanupBufferedRows(
 
   let deletedVisits = 0;
   if (nextCleanupDueAt !== null && nextCleanupDueAt <= now) {
-    const candidates = context.sqlAll<VisitCleanupCandidate>(
-      `
-        SELECT visit_id AS visitId, buffer_revision AS bufferRevision
-        FROM buffered_visits
-        WHERE ${visitCleanupEligibilitySql()}
-        ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
-        LIMIT ?
-      `,
+    const candidates = selectVisitCleanupCandidates(
+      context,
       hiddenFallbackCutoff,
       visitCutoff,
-      VISIT_CLEANUP_BATCH_SIZE,
     );
     if (candidates.length > 0) {
       const conditions = candidates
@@ -471,26 +464,65 @@ export async function cleanupBufferedRows(
   }
   await cleanupOrphanedCustomEvents(context, now);
 }
-function visitCleanupEligibilitySql(): string {
-  return `
-    dirty = 0
-    AND (
-      status = 'timeout'
-      OR (
-        status NOT IN ('open', 'hidden_pending')
+function selectVisitCleanupCandidates(
+  context: IngestFlushContext,
+  hiddenFallbackCutoff: number,
+  visitCutoff: number,
+): VisitCleanupCandidate[] {
+  const timeoutRows = context.sqlAll<VisitCleanupCandidate>(
+    `
+      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      FROM buffered_visits
+      WHERE dirty = 0
+        AND status = 'timeout'
+      LIMIT ?
+    `,
+    VISIT_CLEANUP_BATCH_SIZE,
+  );
+  if (timeoutRows.length >= VISIT_CLEANUP_BATCH_SIZE) {
+    return timeoutRows;
+  }
+
+  const remainingAfterTimeout = VISIT_CLEANUP_BATCH_SIZE - timeoutRows.length;
+  const normalRows = context.sqlAll<VisitCleanupCandidate>(
+    `
+      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      FROM buffered_visits
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
+        AND COALESCE(duration_source, '') != 'hidden'
+        AND COALESCE(exit_reason, '') != 'hidden_timeout'
+        AND COALESCE(finalized_at, ended_at, started_at) < ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
+      LIMIT ?
+    `,
+    visitCutoff,
+    remainingAfterTimeout,
+  );
+  const combined = [...timeoutRows, ...normalRows];
+  if (combined.length >= VISIT_CLEANUP_BATCH_SIZE) {
+    return combined;
+  }
+
+  const remainingAfterNormal = VISIT_CLEANUP_BATCH_SIZE - combined.length;
+  const hiddenRows = context.sqlAll<VisitCleanupCandidate>(
+    `
+      SELECT visit_id AS visitId, buffer_revision AS bufferRevision
+      FROM buffered_visits
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
         AND (
-          (COALESCE(duration_source, '') = 'hidden'
-            OR COALESCE(exit_reason, '') = 'hidden_timeout')
-          AND COALESCE(finalized_at, ended_at, started_at) < ?
+          COALESCE(duration_source, '') = 'hidden'
+          OR COALESCE(exit_reason, '') = 'hidden_timeout'
         )
-        OR (
-          NOT (COALESCE(duration_source, '') = 'hidden'
-            OR COALESCE(exit_reason, '') = 'hidden_timeout')
-          AND COALESCE(finalized_at, ended_at, started_at) < ?
-        )
-      )
-    )
-  `;
+        AND COALESCE(finalized_at, ended_at, started_at) < ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
+      LIMIT ?
+    `,
+    hiddenFallbackCutoff,
+    remainingAfterNormal,
+  );
+  return [...combined, ...hiddenRows];
 }
 function readVisitCleanupDueAt(
   context: IngestFlushContext,
@@ -534,38 +566,75 @@ function findEarliestVisitCleanupDueAt(
   context: IngestFlushContext,
   now: number,
 ): number | null {
-  const row = context.sqlOne<{ cleanupDueAt: number | null }>(
+  const timeoutRow = context.sqlOne<{ visitId: string }>(
     `
-      SELECT MIN(
-        CASE
-          WHEN status = 'timeout' THEN ?
-          WHEN COALESCE(duration_source, '') = 'hidden'
-            OR COALESCE(exit_reason, '') = 'hidden_timeout'
-            THEN COALESCE(finalized_at, ended_at, started_at) + ?
-          ELSE COALESCE(finalized_at, ended_at, started_at) + ?
-        END
-      ) AS cleanupDueAt
+      SELECT visit_id AS visitId
       FROM buffered_visits
       WHERE dirty = 0
-        AND status NOT IN ('open', 'hidden_pending')
+        AND status = 'timeout'
+      LIMIT 1
     `,
-    now,
-    VISIT_TIMEOUT_MS,
-    FLUSHED_BUFFER_RETENTION_MS,
   );
-  const value = row?.cleanupDueAt;
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.trunc(value)
-    : null;
+  if (timeoutRow?.visitId) {
+    return now;
+  }
+
+  const minTimestampBound = -9007199254740991;
+  const normalRow = context.sqlOne<{ eventAt: number | null }>(
+    `
+      SELECT COALESCE(finalized_at, ended_at, started_at) AS eventAt
+      FROM buffered_visits
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
+        AND COALESCE(duration_source, '') != 'hidden'
+        AND COALESCE(exit_reason, '') != 'hidden_timeout'
+        AND COALESCE(finalized_at, ended_at, started_at) >= ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
+      LIMIT 1
+    `,
+    minTimestampBound,
+  );
+  const hiddenRow = context.sqlOne<{ eventAt: number | null }>(
+    `
+      SELECT COALESCE(finalized_at, ended_at, started_at) AS eventAt
+      FROM buffered_visits
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
+        AND (
+          COALESCE(duration_source, '') = 'hidden'
+          OR COALESCE(exit_reason, '') = 'hidden_timeout'
+        )
+        AND COALESCE(finalized_at, ended_at, started_at) >= ?
+      ORDER BY COALESCE(finalized_at, ended_at, started_at) ASC, visit_id ASC
+      LIMIT 1
+    `,
+    minTimestampBound,
+  );
+
+  let earliest: number | null = null;
+  if (
+    typeof normalRow?.eventAt === "number" &&
+    Number.isFinite(normalRow.eventAt)
+  ) {
+    earliest = Math.trunc(normalRow.eventAt) + FLUSHED_BUFFER_RETENTION_MS;
+  }
+  if (
+    typeof hiddenRow?.eventAt === "number" &&
+    Number.isFinite(hiddenRow.eventAt)
+  ) {
+    const hiddenDueAt = Math.trunc(hiddenRow.eventAt) + VISIT_TIMEOUT_MS;
+    earliest =
+      earliest === null ? hiddenDueAt : Math.min(earliest, hiddenDueAt);
+  }
+  return earliest;
 }
 export async function flushTimeouts(
   context: IngestFlushContext,
 ): Promise<void> {
   const now = Date.now();
   await flushHiddenFallbacks(context, now);
-  const rows = context.sqlAll<TimedOutVisitCandidate>(
-    `
-      SELECT
+  const timeoutCutoff = now - VISIT_TIMEOUT_MS;
+  const timedOutColumns = `
         visit_id AS visitId,
         site_id AS siteId,
         visitor_id AS visitorId,
@@ -619,17 +688,37 @@ export async function flushTimeouts(
         perf_lcp_ms AS perfLcpMs,
         perf_cls AS perfCls,
         perf_inp_ms AS perfInpMs
+  `;
+  const openRows = context.sqlAll<TimedOutVisitCandidate>(
+    `
+      SELECT
+        ${timedOutColumns}
       FROM buffered_visits
-      WHERE (
-          status = 'open'
-          OR (status = 'hidden_pending' AND hidden_at IS NULL)
-        )
+      WHERE status = 'open'
         AND last_activity_at <= ?
       LIMIT ?
     `,
-    now - VISIT_TIMEOUT_MS,
+    timeoutCutoff,
     TIMEOUT_FINALIZE_BATCH_SIZE,
   );
+  const remainingBudget = TIMEOUT_FINALIZE_BATCH_SIZE - openRows.length;
+  const hiddenNullRows =
+    remainingBudget > 0
+      ? context.sqlAll<TimedOutVisitCandidate>(
+          `
+            SELECT
+              ${timedOutColumns}
+            FROM buffered_visits
+            WHERE status = 'hidden_pending'
+              AND hidden_at IS NULL
+              AND last_activity_at <= ?
+            LIMIT ?
+          `,
+          timeoutCutoff,
+          remainingBudget,
+        )
+      : [];
+  const rows = [...openRows, ...hiddenNullRows];
   if (rows.length > 0) {
     context.observability?.info("do.timeout_visits_found");
   }

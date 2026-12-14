@@ -203,6 +203,8 @@ function migrateLegacyBufferedCustomEvents(
     sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_dirty_flush_due");
     sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_dirty_occurred");
     sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_occurred");
+    sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_clean_occurred");
+    sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_orphan_due");
     sql.exec("DROP TABLE buffered_custom_events_legacy");
     sql.exec(
       "ALTER TABLE buffered_custom_events_migration RENAME TO buffered_custom_events",
@@ -487,6 +489,57 @@ export function initializeIngestSqlSchema(
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_site_visitor_status
       ON buffered_visits(site_id, visitor_id, status)
     `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_session_started
+      ON buffered_visits(site_id, session_id, started_at, visit_id)
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_window_started
+      ON buffered_visits(started_at)
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_closed_ended
+      ON buffered_visits(ended_at)
+      WHERE status NOT IN ('open', 'hidden_pending') AND ended_at IS NOT NULL
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_open_last_activity
+      ON buffered_visits(last_activity_at)
+      WHERE status = 'open'
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_hidden_null_activity
+      ON buffered_visits(last_activity_at)
+      WHERE status = 'hidden_pending' AND hidden_at IS NULL
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_hidden_due
+      ON buffered_visits(hidden_at)
+      WHERE status = 'hidden_pending' AND hidden_at IS NOT NULL
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_clean_timeout
+      ON buffered_visits(visit_id)
+      WHERE dirty = 0 AND status = 'timeout'
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_clean_normal
+      ON buffered_visits(COALESCE(finalized_at, ended_at, started_at), visit_id)
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
+        AND COALESCE(duration_source, '') != 'hidden'
+        AND COALESCE(exit_reason, '') != 'hidden_timeout'
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_visits_clean_hidden
+      ON buffered_visits(COALESCE(finalized_at, ended_at, started_at), visit_id)
+      WHERE dirty = 0
+        AND status NOT IN ('open', 'hidden_pending', 'timeout')
+        AND (
+          COALESCE(duration_source, '') = 'hidden'
+          OR COALESCE(exit_reason, '') = 'hidden_timeout'
+        )
+    `);
   sql.exec(CREATE_BUFFERED_CUSTOM_EVENTS_SQL);
 
   // Keep legacy event rows in place.  A legacy context column without a
@@ -556,6 +609,16 @@ export function initializeIngestSqlSchema(
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_occurred
       ON buffered_custom_events(occurred_at)
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_clean_occurred
+      ON buffered_custom_events(occurred_at)
+      WHERE dirty = 0
+    `);
+  sql.exec(`
+      CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_orphan_due
+      ON buffered_custom_events(occurred_at, created_at)
+      WHERE dirty = 1
     `);
   sql.exec(`
     CREATE TABLE IF NOT EXISTS analytics_sessions (
