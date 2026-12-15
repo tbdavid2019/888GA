@@ -428,6 +428,22 @@ export function readActiveRealtimeVisits(
 
   return rows.map((row) => toRealtimeVisitPayload(row));
 }
+export function readActiveRealtimeVisitorCount(
+  context: Pick<SqlReader, "sqlAll">,
+  cutoffMs: number,
+): number {
+  const row = context.sqlAll<{ activeNow: number }>(
+    `
+      SELECT COUNT(DISTINCT visitor_id) AS activeNow
+      FROM buffered_visits
+      WHERE status = 'open'
+        AND last_activity_at >= ?
+        AND visitor_id IS NOT NULL
+    `,
+    cutoffMs,
+  )[0];
+  return Number(row?.activeNow ?? 0);
+}
 const OMITTED_VIEW_BUCKET_MS = 60 * 1000;
 export function readRecentRealtimeWindowStats(
   context: Pick<SqlReader, "sqlAll">,

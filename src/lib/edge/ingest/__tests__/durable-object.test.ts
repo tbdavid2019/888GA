@@ -3075,7 +3075,23 @@ describe("IngestDurableObject", () => {
       )
         .sort((left, right) => left.seqno - right.seqno)
         .map((row) => row.name),
-    ).toEqual(["dirty", "flush_due_at", "flush_attempts"]);
+    ).toEqual(["flush_due_at", "updated_at", "flush_attempts"]);
+    expect(
+      localRows<{ name: string; seqno: number }>(
+        ctx.sql,
+        "PRAGMA index_info(idx_buffered_custom_events_dirty_flush_due)",
+      )
+        .sort((left, right) => left.seqno - right.seqno)
+        .map((row) => row.name),
+    ).toEqual(["flush_due_at", "created_at", "flush_attempts"]);
+    expect(
+      localRows<{ name: string; seqno: number }>(
+        ctx.sql,
+        "PRAGMA index_info(idx_buffered_visits_window_started)",
+      )
+        .sort((left, right) => left.seqno - right.seqno)
+        .map((row) => row.name),
+    ).toEqual(["started_at", "visitor_id"]);
     expect(visitIndexes).not.toEqual(
       expect.arrayContaining([
         "idx_buffered_visits_dirty_updated",
@@ -3159,7 +3175,7 @@ describe("IngestDurableObject", () => {
         pathname, hostname, dirty, created_at, updated_at
       ) VALUES (?, 'site-1', ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, '/', 'example.com', 0, 1, 1)
     `);
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 120; i += 1) {
       const status = i < 5 ? "open" : i < 15 ? "timeout" : "complete";
       const isHidden = i >= 15 && i < 30;
       insVisit.run(
@@ -3184,7 +3200,9 @@ describe("IngestDurableObject", () => {
         last_flush_error: i < 5 ? "waiting_for_visit" : null,
       });
     }
-    ctx.sql.db.exec("ANALYZE");
+    // Intentionally do NOT run ANALYZE: production Durable Object SQLite has
+    // no sqlite_stat1 stats on cold/active tables, so query plans must choose
+    // the intended partial and covering indexes purely by index shape.
 
     const checkPlan = (
       query: string,
@@ -3288,20 +3306,36 @@ describe("IngestDurableObject", () => {
       [NOW],
       "idx_buffered_custom_events_clean_occurred",
     );
+    checkPlan(
+      "SELECT visit_id FROM buffered_visits WHERE dirty = 1 AND flush_due_at IS NOT NULL AND flush_due_at <= ? ORDER BY flush_due_at ASC, updated_at ASC, flush_attempts ASC LIMIT 50",
+      [NOW],
+      "idx_buffered_visits_dirty_flush_due",
+      "USE TEMP B-TREE",
+    );
+    checkPlan(
+      "SELECT COUNT(*) AS viewsLast30m, COUNT(DISTINCT visitor_id) AS visitorsLast30m FROM buffered_visits WHERE started_at BETWEEN ? AND ?",
+      [NOW - 10_000, NOW],
+      "COVERING INDEX idx_buffered_visits_window_started",
+    );
+    checkPlan(
+      "SELECT COUNT(DISTINCT visitor_id) AS activeNow FROM buffered_visits WHERE status = 'open' AND last_activity_at >= ? AND visitor_id IS NOT NULL",
+      [NOW - 10_000],
+      "COVERING INDEX idx_buffered_visits_open_last_activity",
+    );
 
-    // Exercise timeout/normal/hidden cleanup selection across batch cap (20 rows)
+    // Exercise timeout/normal/hidden cleanup selection across multi-batch cap (100 rows)
     vi.setSystemTime(NOW + 13 * 60 * 60 * 1000);
     await ctx.object.alarm();
     const remainingCount = localRows<{ c: number }>(
       ctx.sql,
       "SELECT COUNT(*) AS c FROM buffered_visits",
     )[0]!.c;
-    expect(remainingCount).toBe(40);
+    expect(remainingCount).toBe(20);
   });
 
-  it("cleans older normal and hidden visits fairly without starvation when >20 clean timeout rows exist", async () => {
+  it("cleans older normal and hidden visits fairly without starvation when >100 clean timeout rows exist", async () => {
     const ctx = createTestDo();
-    for (let i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 105; i += 1) {
       insertBufferedVisit(ctx.sql, {
         visit_id: `clean-timeout-${i}`,
         session_id: `session-timeout-${i}`,
@@ -3856,5 +3890,51 @@ describe("IngestDurableObject", () => {
       }),
     );
     expect(lookupFailingIdentify.status).toBe(202);
+  });
+
+  it("keeps near-term follow-up alarms across incoming ingests without triggering per-ingest alarm storms", async () => {
+    const ctx = createTestDo();
+    for (let i = 0; i < 110; i += 1) {
+      insertBufferedVisit(ctx.sql, {
+        visit_id: `backlog-timeout-${i}`,
+        session_id: `backlog-session-${i}`,
+        status: "timeout",
+        started_at: NOW - 20_000 + i,
+        ended_at: NOW - 19_000 + i,
+        finalized_at: NOW - 19_000 + i,
+        dirty: 0,
+      });
+    }
+
+    vi.setSystemTime(NOW + 13 * 60 * 60 * 1000);
+    const firstAlarmNow = NOW + 13 * 60 * 60 * 1000;
+    await ctx.object.alarm();
+
+    const cleanupMeta = localRows<{ metadata_value: number | null }>(
+      ctx.sql,
+      "SELECT metadata_value FROM ingest_schema_metadata WHERE metadata_key = 'buffered_visits_cleanup_due_at'",
+    )[0];
+    expect(cleanupMeta?.metadata_value).toBe(firstAlarmNow + 60_000);
+    expect(ctx.getAlarmAt()).toBe(firstAlarmNow + 60_000);
+
+    vi.setSystemTime(firstAlarmNow + 2_000);
+    const setAlarmCallsBefore = (
+      ctx.state.storage.setAlarm as ReturnType<typeof vi.fn>
+    ).mock.calls.length;
+    await postIngest(
+      ctx.object,
+      envelope({
+        visitId: "fresh-visit-during-backoff",
+        visitorId: "fresh-visitor",
+        startedAt: firstAlarmNow + 2_000,
+        timestamp: firstAlarmNow + 2_000,
+      }),
+    );
+
+    const setAlarmCallsAfter = (
+      ctx.state.storage.setAlarm as ReturnType<typeof vi.fn>
+    ).mock.calls.length;
+    expect(setAlarmCallsAfter).toBe(setAlarmCallsBefore);
+    expect(ctx.getAlarmAt()).toBe(firstAlarmNow + 60_000);
   });
 });

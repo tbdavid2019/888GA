@@ -58,6 +58,7 @@ import { pageviewTrafficSnapshot } from "./pageview-snapshot";
 import {
   pushInitialRealtimeSnapshot,
   pushRealtimeRecordToSockets,
+  readActiveRealtimeVisitorCount,
   readActiveRealtimeVisits,
   readRecentRealtimeEvents,
   snapshotQueryParams,
@@ -517,20 +518,13 @@ export class IngestDurableObject extends DurableObject {
       cached && cached.cutoffBucket === cutoffBucket && now < cached.expiresAtMs
         ? cached.activeNow
         : await logger.measure("do.active.visits", async () => {
-            const visits = readActiveRealtimeVisits(
+            const value = readActiveRealtimeVisitorCount(
               {
                 sqlAll: <T>(query: string, ...bindings: SqlBinding[]) =>
                   this.sql.measuredSqlAll<T>(logger, query, ...bindings),
               },
               cutoffMs,
             );
-            const value = new Set(
-              visits
-                .map((visit) => visit.visitorId)
-                .filter(
-                  (visitorId) => visitorId !== null && visitorId !== undefined,
-                ),
-            ).size;
             this.activeNowCache = {
               cutoffBucket,
               expiresAtMs: now + 1_000,
@@ -1782,15 +1776,27 @@ export class IngestDurableObject extends DurableObject {
     // another Alarm write while the platform is dispatching the Alarm.
     const isOverdueAlarmRepair =
       current !== null && current <= now - D1_FLUSH_INTERVAL_MS;
+    // When maintenance already scheduled a near-term follow-up/retry alarm
+    // within D1_FLUSH_INTERVAL_MS, incoming requests must keep it instead of
+    // pulling it back to `now` and turning every ingest into an alarm.
+    const hasPendingNearAlarm =
+      !afterMaintenance &&
+      !retryOnFailure &&
+      isOverdue &&
+      current !== null &&
+      current > now &&
+      current <= retryAt;
     const target = retryOnFailure
       ? isOverdue
         ? retryAt
         : Math.min(nextDue.nextDueAt, retryAt)
       : isOverdue && afterMaintenance
         ? retryAt
-        : isOverdue
-          ? now
-          : nextDue.nextDueAt;
+        : hasPendingNearAlarm
+          ? current
+          : isOverdue
+            ? now
+            : nextDue.nextDueAt;
     const isOverdueRetry = isOverdue && afterMaintenance;
 
     if (current === null) {

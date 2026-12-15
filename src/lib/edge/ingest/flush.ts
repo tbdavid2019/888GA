@@ -52,6 +52,7 @@ const VISIT_CLEANUP_META_VERSION = 1;
 // batch below the Durable Object SQLite host-parameter limit while retaining
 // a bounded cleanup pass.
 const VISIT_CLEANUP_BATCH_SIZE = 20;
+const VISIT_CLEANUP_MAX_BATCHES_PER_ALARM = 5;
 const VISIT_CLEANUP_RETRY_MS = 60 * 1000;
 const ORPHAN_CUSTOM_EVENT_SCAN_LIMIT = D1_FLUSH_CUSTOM_EVENT_BATCH_SIZE * 10;
 const ORPHAN_SCAN_CURSOR_KEY = "orphan_custom_event_cursor";
@@ -433,12 +434,19 @@ export async function cleanupBufferedRows(
   let deletedVisits = 0;
   let effectiveCleanupDueAt = nextCleanupDueAt;
   if (nextCleanupDueAt !== null && nextCleanupDueAt <= now) {
-    const candidates = selectVisitCleanupCandidates(
-      context,
-      hiddenFallbackCutoff,
-      visitCutoff,
-    );
-    if (candidates.length > 0) {
+    let lastBatchCount = 0;
+    for (
+      let batch = 0;
+      batch < VISIT_CLEANUP_MAX_BATCHES_PER_ALARM;
+      batch += 1
+    ) {
+      const candidates = selectVisitCleanupCandidates(
+        context,
+        hiddenFallbackCutoff,
+        visitCutoff,
+      );
+      lastBatchCount = candidates.length;
+      if (candidates.length === 0) break;
       const conditions = candidates
         .map(
           () =>
@@ -451,18 +459,18 @@ export async function cleanupBufferedRows(
         hiddenFallbackCutoff,
         visitCutoff,
       ]);
-      deletedVisits = context.sqlRun(
+      deletedVisits += context.sqlRun(
         `DELETE FROM buffered_visits WHERE ${conditions}`,
         ...bindings,
       );
+      if (candidates.length < VISIT_CLEANUP_BATCH_SIZE) break;
     }
     const recomputedDueAt = findEarliestVisitCleanupDueAt(context, now);
     const nextDueAt =
       recomputedDueAt === null
         ? null
-        : candidates.length >= VISIT_CLEANUP_BATCH_SIZE &&
-            recomputedDueAt <= now
-          ? Math.min(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS)
+        : lastBatchCount >= VISIT_CLEANUP_BATCH_SIZE && recomputedDueAt <= now
+          ? now + VISIT_CLEANUP_RETRY_MS
           : recomputedDueAt;
     effectiveCleanupDueAt = nextDueAt;
     if (nextDueAt !== nextCleanupDueAt) {

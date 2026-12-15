@@ -23,6 +23,8 @@ export interface IngestSchemaOptions {
 
 const VISIT_DEADLINE_REPAIR_KEY = "buffered_visits_next_due_at";
 const VISIT_DEADLINE_REPAIR_VERSION = 1;
+const CUSTOM_EVENT_DEADLINE_REPAIR_KEY = "buffered_custom_events_next_due_at";
+const CUSTOM_EVENT_DEADLINE_REPAIR_VERSION = 1;
 
 interface SchemaMetadataRow {
   version?: number;
@@ -476,14 +478,19 @@ export function initializeIngestSqlSchema(
     sql.exec(`DROP INDEX IF EXISTS ${indexName}`);
   }
   ensureIndexColumns(sql, "idx_buffered_visits_dirty_flush_due", [
-    "dirty",
     "flush_due_at",
+    "updated_at",
     "flush_attempts",
+  ]);
+  ensureIndexColumns(sql, "idx_buffered_visits_window_started", [
+    "started_at",
+    "visitor_id",
   ]);
   ensureIndexColumns(sql, "idx_buffered_visits_open_last_activity", [
     "last_activity_at",
     "started_at",
     "visit_id",
+    "visitor_id",
   ]);
   ensureIndexColumns(sql, "idx_buffered_visits_hidden_null_activity", [
     "last_activity_at",
@@ -500,7 +507,8 @@ export function initializeIngestSqlSchema(
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_dirty_flush_due
-      ON buffered_visits(dirty, flush_due_at, flush_attempts)
+      ON buffered_visits(flush_due_at, updated_at, flush_attempts)
+      WHERE dirty = 1 AND flush_due_at IS NOT NULL
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_site_visitor_status
@@ -512,7 +520,7 @@ export function initializeIngestSqlSchema(
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_window_started
-      ON buffered_visits(started_at)
+      ON buffered_visits(started_at, visitor_id)
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_closed_ended
@@ -521,7 +529,7 @@ export function initializeIngestSqlSchema(
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_open_last_activity
-      ON buffered_visits(last_activity_at, started_at, visit_id)
+      ON buffered_visits(last_activity_at, started_at, visit_id, visitor_id)
       WHERE status = 'open'
     `);
   sql.exec(`
@@ -600,7 +608,21 @@ export function initializeIngestSqlSchema(
     "buffer_revision",
     "INTEGER NOT NULL DEFAULT 1",
   );
-  sql.exec(`
+  const customEventDeadlineMarker = sql
+    .exec(
+      `
+        SELECT version
+        FROM ingest_schema_metadata
+        WHERE metadata_key = ?
+        LIMIT 1
+      `,
+      CUSTOM_EVENT_DEADLINE_REPAIR_KEY,
+    )
+    .toArray()[0] as SchemaMetadataRow | undefined;
+  if (
+    customEventDeadlineMarker?.version !== CUSTOM_EVENT_DEADLINE_REPAIR_VERSION
+  ) {
+    sql.exec(`
       UPDATE buffered_custom_events
       SET
         flush_due_at = CASE
@@ -614,13 +636,29 @@ export function initializeIngestSqlSchema(
         END
       WHERE next_due_at IS NULL AND dirty = 1
     `);
+    sql.exec(
+      `
+        INSERT INTO ingest_schema_metadata (metadata_key, version)
+        VALUES (?, ?)
+        ON CONFLICT(metadata_key) DO UPDATE SET version = excluded.version
+      `,
+      CUSTOM_EVENT_DEADLINE_REPAIR_KEY,
+      CUSTOM_EVENT_DEADLINE_REPAIR_VERSION,
+    );
+  }
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_next_due
       ON buffered_custom_events(next_due_at, event_id)
     `);
+  ensureIndexColumns(sql, "idx_buffered_custom_events_dirty_flush_due", [
+    "flush_due_at",
+    "created_at",
+    "flush_attempts",
+  ]);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_dirty_flush_due
-      ON buffered_custom_events(dirty, flush_due_at, created_at, flush_attempts)
+      ON buffered_custom_events(flush_due_at, created_at, flush_attempts)
+      WHERE dirty = 1 AND flush_due_at IS NOT NULL
     `);
   sql.exec("DROP INDEX IF EXISTS idx_buffered_custom_events_dirty_occurred");
   sql.exec(`

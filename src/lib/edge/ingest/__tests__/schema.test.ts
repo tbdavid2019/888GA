@@ -314,12 +314,12 @@ describe("initializeIngestSqlSchema", () => {
     sql.db.exec(`
       DROP INDEX idx_buffered_visits_dirty_flush_due;
       CREATE INDEX idx_buffered_visits_dirty_flush_due
-        ON buffered_visits(dirty, flush_attempts, flush_due_at);
+        ON buffered_visits(flush_attempts, flush_due_at, updated_at);
     `);
     sql.updateCalls.length = 0;
     initializeIngestSqlSchema(sql);
 
-    expect(sql.updateCalls.map((call) => call.changes)).toEqual([0]);
+    expect(sql.updateCalls).toEqual([]);
     expect(
       rows<{ name: string; seqno: number }>(
         sql,
@@ -327,7 +327,7 @@ describe("initializeIngestSqlSchema", () => {
       )
         .sort((left, right) => left.seqno - right.seqno)
         .map((row) => row.name),
-    ).toEqual(["dirty", "flush_due_at", "flush_attempts"]);
+    ).toEqual(["flush_due_at", "updated_at", "flush_attempts"]);
     sql.close();
   });
 

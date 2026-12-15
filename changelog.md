@@ -1,3 +1,19 @@
+# 2026-12-15：v0.8.9 - 根除無 ANALYZE 下的 DO SQLite 部分索引失效與每請求 Alarm 風暴
+
+日期：2026-12-15（Asia/Taipei）。
+
+## 變更
+
+- **修復正式環境 DO SQLite 索引選取失效（`rows read` 爆表主因）**：
+  - 於 `src/lib/edge/ingest/schema.ts` 將 `idx_buffered_visits_dirty_flush_due` 與 `idx_buffered_custom_events_dirty_flush_due` 改為局部索引（`WHERE dirty = 1 AND flush_due_at IS NOT NULL`）並補齊 `updated_at` 排序鍵，消除正式環境缺乏 `ANALYZE` 統計時 SQLite 誤用 `dirty = 0/1` 等值索引取代清理/孤兒部分索引的問題，同時消除 `flushPendingToD1` 暫存 B-tree 排序。
+  - 擴充 `idx_buffered_visits_window_started`（`(started_at, visitor_id)`）與 `idx_buffered_visits_open_last_activity`（`(last_activity_at, started_at, visit_id, visitor_id) WHERE status = 'open'`），並於 `src/lib/edge/ingest/realtime.ts` 與 `durable-object.ts` 新增 `readActiveRealtimeVisitorCount`，讓 `/active` 與 30 分鐘統計直接走 Covering Index。
+  - 為 `buffered_custom_events` 補齊 `ingest_schema_metadata` 一次性修補標記，避免 DO 每次冷啟動重複掃描。
+- **解除每筆 Ingest 觸發 Alarm 風暴與清理吞吐瓶頸**：
+  - 修正 `src/lib/edge/ingest/flush.ts` 中 `cleanupBufferedRows` 的 `Math.min(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS)` 邏輯錯誤（改為 `now + VISIT_CLEANUP_RETRY_MS`），並將每次 Alarm 清理上限提升至最多 5 批 × 20 筆（100 筆/次），與 D1 flush 吞吐對齊。
+  - 修正 `src/lib/edge/ingest/durable-object.ts` 的 `reconcileAlarm`：當已有 `(now, now + 60s]` 近期排程 Alarm 時，後續 `/ingest` 不再將排程拉回 `now`，避免大量寫入時退化為每筆請求觸發一次 Alarm。
+
+---
+
 # 2026-12-14：v0.8.8 - 六輪三重審查收斂修補：自訂事件索引、游標防餓死、即時快照限流與串流上限防護
 
 日期：2026-12-14（Asia/Taipei）。
