@@ -1,3 +1,15 @@
+# 2026-12-15：v0.8.10 - 扁平化 D1 查詢編譯器多層子查詢以修復 SQLite 巢狀深度上限失敗
+
+日期：2026-12-15（Asia/Taipei）。
+
+## 變更
+
+- **扁平化 D1 查詢編譯器子查詢與 Semi/Anti-Join 鏈**：
+  - 於 `src/lib/db/query/compiler.ts` 新增 `compileFromTarget`、`unwrapPassthrough` 與 `compileFilteredSelect`，直接於 `FROM` 子句引用共享 CTE（`_d1_shared_*`）、略過純前綴欄位透傳 `Project` 包裝，並將連續 `filter`、`semi-join`、`anti-join`（及外層 `distinct`）折疊為單一 `SELECT` / `SELECT DISTINCT ... WHERE ... AND EXISTS (...) AND NOT EXISTS (...)`，避免在 SQLite / Node 24（`node:sqlite`）下觸發 `VIEWs and/or subqueries nested too deep`。
+  - 同步更新 `src/lib/edge/analytics/providers/d1/internal/__tests__/analytics-page-session-lowering.test.ts` 下降後的 SQL 成本基線，並於 `src/lib/db/query/__tests__/compiler.test.ts` 補齊 12 層鏈結扁平化回歸測試。
+
+---
+
 # 2026-12-15：v0.8.9 - 根除無 ANALYZE 下的 DO SQLite 部分索引失效與每請求 Alarm 風暴
 
 日期：2026-12-15（Asia/Taipei）。

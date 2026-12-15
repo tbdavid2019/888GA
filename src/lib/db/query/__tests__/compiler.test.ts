@@ -1830,6 +1830,155 @@ describe("typed D1 query compiler", () => {
     ).toThrowError();
   });
 
+  it("flattens chained filter, semi-join, anti-join, and prefix-project layers to keep subquery depth bounded", () => {
+    const db = createMigratedDatabase();
+    try {
+      executeRun(
+        db,
+        compileD1Mutation(
+          insert(schema.site_identities, [{ site_id: "site-flat" }]),
+        ),
+      );
+      executeRun(
+        db,
+        compileD1Mutation(
+          insert(schema.visits, [
+            {
+              visit_id: "v-1",
+              site_id: "site-flat",
+              site_pk: 1,
+              visitor_id: "vis-1",
+              session_id: "s-keep",
+              status: "finalized",
+              started_at: 100,
+              last_activity_at: 100,
+              pathname: "/a",
+              hostname: "example.test",
+              is_eu: 0,
+            },
+            {
+              visit_id: "v-2",
+              site_id: "site-flat",
+              site_pk: 1,
+              visitor_id: "vis-1",
+              session_id: "s-keep",
+              status: "finalized",
+              started_at: 110,
+              last_activity_at: 110,
+              pathname: "/b",
+              hostname: "example.test",
+              is_eu: 0,
+            },
+            {
+              visit_id: "v-3",
+              site_id: "site-flat",
+              site_pk: 1,
+              visitor_id: "vis-2",
+              session_id: "s-drop",
+              status: "finalized",
+              started_at: 120,
+              last_activity_at: 120,
+              pathname: "/a",
+              hostname: "example.test",
+              is_eu: 0,
+            },
+            {
+              visit_id: "v-4",
+              site_id: "site-flat",
+              site_pk: 1,
+              visitor_id: "vis-2",
+              session_id: "s-drop",
+              status: "finalized",
+              started_at: 130,
+              last_activity_at: 130,
+              pathname: "/excluded",
+              hostname: "example.test",
+              is_eu: 0,
+            },
+          ]),
+        ),
+      );
+
+      const baseVisits = scan(schema.visits);
+      const filtered = filter(
+        baseVisits,
+        eq(baseVisits.columns.site_pk, param(1)),
+      );
+      let current: Relation<
+        { readonly site_pk: number; readonly session_id: string },
+        {
+          readonly site_pk: typeof baseVisits.columns.site_pk;
+          readonly session_id: typeof baseVisits.columns.session_id;
+        }
+      > = project(filtered, {
+        site_pk: filtered.columns.site_pk,
+        session_id: filtered.columns.session_id,
+      });
+
+      for (const path of [
+        "/a",
+        "/b",
+        "/a",
+        "/b",
+        "/a",
+        "/b",
+        "/a",
+        "/b",
+        "/a",
+        "/b",
+        "/a",
+      ]) {
+        const rightScan = scan(schema.visits);
+        const right = filter(
+          rightScan,
+          eq(rightScan.columns.pathname, param(path)),
+        );
+        current = semiJoin(
+          current,
+          right,
+          and(
+            eq(current.columns.site_pk, right.columns.site_pk),
+            eq(current.columns.session_id, right.columns.session_id),
+          ),
+        );
+      }
+
+      const excludedScan = scan(schema.visits);
+      const excludedVisits = filter(
+        excludedScan,
+        eq(excludedScan.columns.pathname, param("/excluded")),
+      );
+      current = antiJoin(
+        current,
+        excludedVisits,
+        and(
+          eq(current.columns.site_pk, excludedVisits.columns.site_pk),
+          eq(current.columns.session_id, excludedVisits.columns.session_id),
+        ),
+      );
+
+      const resultRelation = distinct(
+        project(current, {
+          site_pk: current.columns.site_pk,
+          session_id: current.columns.session_id,
+        }),
+      );
+      const query = compileD1Query(resultRelation);
+      expect(query.sql).toContain("SELECT DISTINCT");
+      expect(query.sql).toContain("WHERE EXISTS (SELECT 1 FROM");
+      expect(query.sql).toContain("AND NOT EXISTS (SELECT 1 FROM");
+      expect(query.sql).not.toContain('"l1"');
+      expect(executeAll(db, query)).toEqual([
+        { site_pk: 1, session_id: "s-keep" },
+      ]);
+      expect(
+        executeAll(db, compileD1QueryUnoptimizedForTest(resultRelation)),
+      ).toEqual([{ site_pk: 1, session_id: "s-keep" }]);
+    } finally {
+      db.close();
+    }
+  });
+
   it("rejects references that do not come from the generated catalog", () => {
     const forged = { ...schema.site_identities };
     expect(() =>

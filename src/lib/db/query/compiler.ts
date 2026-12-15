@@ -29,8 +29,14 @@ import {
   type PhysicalQueryPlan,
   validatePhysicalQueryPlan,
 } from "./physical-plan";
-import type { LogicalQueryNode, QuerySource, Relation } from "./plan";
-import type { ProjectNode } from "./plan";
+import type {
+  FilterNode,
+  LogicalQueryNode,
+  ProjectNode,
+  QuerySource,
+  Relation,
+  SemiJoinNode,
+} from "./plan";
 
 export interface ScopeBinding {
   readonly alias: string;
@@ -271,13 +277,146 @@ function extendScopes(
   return new Map([...outerScopes, ...bindings]);
 }
 
-function compileNode(
+function isSharedReference(
+  node: LogicalQueryNode,
+  context: RenderContext,
+): string | undefined {
+  const sharedName = context.sharedRelations.get(node);
+  return sharedName && context.bypassSharedNode !== node
+    ? sharedName
+    : undefined;
+}
+
+function isPrefixProject(
+  node: LogicalQueryNode,
+  context: RenderContext,
+): node is ProjectNode {
+  return (
+    node.kind === "project" &&
+    !context.sharedRelations.has(node) &&
+    context.bypassSharedNode !== node &&
+    !context.directScanProjections.has(node) &&
+    node.projections.length <= node.input.fields.length &&
+    node.projections.every(
+      (projection, index) =>
+        projection.expression.kind === "column" &&
+        projection.expression.scope === node.input.scope &&
+        projection.expression.index === index,
+    )
+  );
+}
+
+function unwrapPassthrough(
+  node: LogicalQueryNode,
+  context: RenderContext,
+): LogicalQueryNode {
+  let current = node;
+  while (isPrefixProject(current, context)) {
+    current = current.input.node;
+  }
+  return current;
+}
+
+function compileFromTarget(
   node: LogicalQueryNode,
   context: RenderContext,
   outerScopes: ReadonlyMap<RelationScope, ScopeBinding>,
 ): SqlFragment {
-  const sharedName = context.sharedRelations.get(node);
-  if (sharedName && context.bypassSharedNode !== node) {
+  const resolved = unwrapPassthrough(node, context);
+  const sharedName = isSharedReference(resolved, context);
+  if (sharedName) {
+    return identifier(sharedName);
+  }
+  return parenthesize(compileNode(resolved, context, outerScopes));
+}
+
+function compileFilteredSelect(
+  startNode: FilterNode | SemiJoinNode | LogicalQueryNode,
+  outputWidth: number,
+  isDistinct: boolean,
+  context: RenderContext,
+  outerScopes: ReadonlyMap<RelationScope, ScopeBinding>,
+): SqlFragment {
+  const steps: Array<FilterNode | SemiJoinNode> = [];
+  let current = startNode;
+  while (
+    (current.kind === "filter" ||
+      current.kind === "semi-join" ||
+      current.kind === "anti-join") &&
+    !isSharedReference(current, context) &&
+    (current === startNode || context.bypassSharedNode !== current)
+  ) {
+    steps.push(current);
+    const nextInput =
+      current.kind === "filter" ? current.input.node : current.left.node;
+    current = unwrapPassthrough(nextInput, context);
+  }
+  steps.reverse();
+
+  const hasJoinStep = steps.some((step) => step.kind !== "filter");
+  const fromTarget = compileFromTarget(current, context, outerScopes);
+  const baseAlias = nextAlias(context, hasJoinStep ? "l" : "q");
+
+  const wherePredicates: SqlFragment[] = [];
+  for (const step of steps) {
+    if (step.kind === "filter") {
+      const scopes = extendScopes(outerScopes, [
+        [step.input.scope, { alias: baseAlias }],
+      ]);
+      const predicate = compileD1Expression(step.predicate, scopes, context);
+      wherePredicates.push(
+        steps.length > 1 ? parenthesize(predicate) : predicate,
+      );
+      continue;
+    }
+    const rightTarget = compileFromTarget(
+      step.right.node,
+      context,
+      outerScopes,
+    );
+    const rightAlias = nextAlias(context, "r");
+    const scopes = extendScopes(outerScopes, [
+      [step.left.scope, { alias: baseAlias }],
+      [step.right.scope, { alias: rightAlias }],
+    ]);
+    wherePredicates.push(
+      concat(
+        text(
+          step.kind === "semi-join"
+            ? "EXISTS (SELECT 1 FROM "
+            : "NOT EXISTS (SELECT 1 FROM ",
+        ),
+        rightTarget,
+        text(" AS "),
+        identifier(rightAlias),
+        text(" WHERE "),
+        compileD1Expression(step.condition, scopes, context),
+        text(")"),
+      ),
+    );
+  }
+
+  return concat(
+    text(isDistinct ? "SELECT DISTINCT " : "SELECT "),
+    join(outputList(outputWidth, baseAlias)),
+    text(" FROM "),
+    fromTarget,
+    text(" AS "),
+    identifier(baseAlias),
+    ...(wherePredicates.length === 0
+      ? []
+      : [text(" WHERE "), join(wherePredicates, text(" AND "))]),
+  );
+}
+
+function compileNode(
+  rawNode: LogicalQueryNode,
+  context: RenderContext,
+  outerScopes: ReadonlyMap<RelationScope, ScopeBinding>,
+): SqlFragment {
+  const node = unwrapPassthrough(rawNode, context);
+  const sharedName = isSharedReference(node, context);
+  if (sharedName) {
     const alias = nextAlias(context, "q");
     return concat(
       text("SELECT "),
@@ -309,21 +448,16 @@ function compileNode(
         identifier(alias),
       );
     }
-    case "filter": {
-      const source = compileNode(node.input.node, context, outerScopes);
-      const alias = nextAlias(context, "q");
-      const scopes = extendScopes(outerScopes, [[node.input.scope, { alias }]]);
-      return concat(
-        text("SELECT "),
-        join(outputList(node.fields.length, alias)),
-        text(" FROM "),
-        parenthesize(source),
-        text(" AS "),
-        identifier(alias),
-        text(" WHERE "),
-        compileD1Expression(node.predicate, scopes, context),
+    case "filter":
+    case "semi-join":
+    case "anti-join":
+      return compileFilteredSelect(
+        node,
+        node.fields.length,
+        false,
+        context,
+        outerScopes,
       );
-    }
     case "project": {
       const directScanProjection = context.directScanProjections.get(node);
       if (directScanProjection) {
@@ -346,7 +480,7 @@ function compileNode(
           identifier(alias),
         );
       }
-      const source = compileNode(node.input.node, context, outerScopes);
+      const source = compileFromTarget(node.input.node, context, outerScopes);
       const alias = nextAlias(context, "q");
       const scopes = extendScopes(outerScopes, [[node.input.scope, { alias }]]);
       const selections = node.projections.map((projection, index) =>
@@ -359,14 +493,22 @@ function compileNode(
         text("SELECT "),
         join(selections),
         text(" FROM "),
-        parenthesize(source),
+        source,
         text(" AS "),
         identifier(alias),
       );
     }
     case "join": {
-      const leftSql = compileNode(node.left.node, context, outerScopes);
-      const rightSql = compileNode(node.right.node, context, outerScopes);
+      const leftTarget = compileFromTarget(
+        node.left.node,
+        context,
+        outerScopes,
+      );
+      const rightTarget = compileFromTarget(
+        node.right.node,
+        context,
+        outerScopes,
+      );
       const leftAlias = nextAlias(context, "l");
       const rightAlias = nextAlias(context, "r");
       const scopes = extendScopes(outerScopes, [
@@ -385,49 +527,19 @@ function compileNode(
         text("SELECT "),
         join(selections),
         text(" FROM "),
-        parenthesize(leftSql),
+        leftTarget,
         text(" AS "),
         identifier(leftAlias),
         text(node.joinType === "left" ? " LEFT JOIN " : " INNER JOIN "),
-        parenthesize(rightSql),
+        rightTarget,
         text(" AS "),
         identifier(rightAlias),
         text(" ON "),
         compileD1Expression(node.condition, scopes, context),
       );
     }
-    case "semi-join":
-    case "anti-join": {
-      const leftSql = compileNode(node.left.node, context, outerScopes);
-      const rightSql = compileNode(node.right.node, context, outerScopes);
-      const leftAlias = nextAlias(context, "l");
-      const rightAlias = nextAlias(context, "r");
-      const scopes = extendScopes(outerScopes, [
-        [node.left.scope, { alias: leftAlias }],
-        [node.right.scope, { alias: rightAlias }],
-      ]);
-      return concat(
-        text("SELECT "),
-        join(outputList(node.fields.length, leftAlias)),
-        text(" FROM "),
-        parenthesize(leftSql),
-        text(" AS "),
-        identifier(leftAlias),
-        text(
-          node.kind === "semi-join"
-            ? " WHERE EXISTS (SELECT 1 FROM "
-            : " WHERE NOT EXISTS (SELECT 1 FROM ",
-        ),
-        parenthesize(rightSql),
-        text(" AS "),
-        identifier(rightAlias),
-        text(" WHERE "),
-        compileD1Expression(node.condition, scopes, context),
-        text(")"),
-      );
-    }
     case "aggregate": {
-      const source = compileNode(node.input.node, context, outerScopes);
+      const source = compileFromTarget(node.input.node, context, outerScopes);
       const alias = nextAlias(context, "q");
       const scopes = extendScopes(outerScopes, [[node.input.scope, { alias }]]);
       const projected = [...node.groups, ...node.aggregates].map(
@@ -441,7 +553,7 @@ function compileNode(
         text("SELECT "),
         join(projected),
         text(" FROM "),
-        parenthesize(source),
+        source,
         text(" AS "),
         identifier(alias),
         ...(node.groups.length === 0
@@ -457,26 +569,41 @@ function compileNode(
       );
     }
     case "distinct": {
-      const source = compileNode(node.input.node, context, outerScopes);
+      const inner = unwrapPassthrough(node.input.node, context);
+      if (
+        (inner.kind === "filter" ||
+          inner.kind === "semi-join" ||
+          inner.kind === "anti-join") &&
+        !isSharedReference(inner, context)
+      ) {
+        return compileFilteredSelect(
+          inner,
+          node.fields.length,
+          true,
+          context,
+          outerScopes,
+        );
+      }
+      const source = compileFromTarget(inner, context, outerScopes);
       const alias = nextAlias(context, "q");
       return concat(
         text("SELECT DISTINCT "),
         join(outputList(node.fields.length, alias)),
         text(" FROM "),
-        parenthesize(source),
+        source,
         text(" AS "),
         identifier(alias),
       );
     }
     case "sort": {
-      const source = compileNode(node.input.node, context, outerScopes);
+      const source = compileFromTarget(node.input.node, context, outerScopes);
       const alias = nextAlias(context, "q");
       const scopes = extendScopes(outerScopes, [[node.input.scope, { alias }]]);
       return concat(
         text("SELECT "),
         join(outputList(node.fields.length, alias)),
         text(" FROM "),
-        parenthesize(source),
+        source,
         text(" AS "),
         identifier(alias),
         text(" ORDER BY "),
@@ -491,13 +618,13 @@ function compileNode(
       );
     }
     case "limit": {
-      const source = compileNode(node.input.node, context, outerScopes);
+      const source = compileFromTarget(node.input.node, context, outerScopes);
       const alias = nextAlias(context, "q");
       return concat(
         text("SELECT "),
         join(outputList(node.fields.length, alias)),
         text(" FROM "),
-        parenthesize(source),
+        source,
         text(" AS "),
         identifier(alias),
         text(" LIMIT "),
@@ -511,22 +638,30 @@ function compileNode(
       );
     }
     case "union": {
-      const leftSql = compileNode(node.left.node, context, outerScopes);
-      const rightSql = compileNode(node.right.node, context, outerScopes);
+      const leftTarget = compileFromTarget(
+        node.left.node,
+        context,
+        outerScopes,
+      );
+      const rightTarget = compileFromTarget(
+        node.right.node,
+        context,
+        outerScopes,
+      );
       const leftAlias = nextAlias(context, "l");
       const rightAlias = nextAlias(context, "r");
       return concat(
         text("SELECT "),
         join(outputList(node.fields.length, leftAlias)),
         text(" FROM "),
-        parenthesize(leftSql),
+        leftTarget,
         text(" AS "),
         identifier(leftAlias),
         text(node.all ? " UNION ALL " : " UNION "),
         text("SELECT "),
         join(outputList(node.fields.length, rightAlias)),
         text(" FROM "),
-        parenthesize(rightSql),
+        rightTarget,
         text(" AS "),
         identifier(rightAlias),
       );
@@ -539,7 +674,7 @@ function compileQuerySource(
   context: RenderContext,
   outerScopes: ReadonlyMap<RelationScope, ScopeBinding>,
 ): SqlFragment {
-  const inner = compileNode(source.node, context, outerScopes);
+  const target = compileFromTarget(source.node, context, outerScopes);
   const alias = nextAlias(context, "q");
   const projections = source.fields.map((field, index) =>
     concat(column(index, alias), text(" AS "), identifier(field.name)),
@@ -548,7 +683,7 @@ function compileQuerySource(
     text("SELECT "),
     join(projections),
     text(" FROM "),
-    parenthesize(inner),
+    target,
     text(" AS "),
     identifier(alias),
   );
