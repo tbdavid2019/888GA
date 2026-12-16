@@ -1,3 +1,18 @@
+# 2026-12-16：v0.9.0 - 支援純 Cloudflare 與外部 SQLite Gateway 雙模式部署
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **雙模式 Edge 後端切換（Pure CF / Hybrid Remote SQLite）**：
+  - 新增 `src/lib/edge/backend/remote-d1.ts`、`src/lib/edge/backend/remote-ingest.ts` 與 `src/lib/edge/backend/resolve-env.ts`：未設定外部連線時維持預設純 Cloudflare（DO SQLite + D1）；設定 `REMOTE_SQLITE_URL` 與 `REMOTE_SQLITE_TOKEN`（或透過 `DATABASE_BACKEND`、`INGEST_BACKEND` 指定）後，自動將 `env.DB` 與 `env.INGEST_DO`（含 `/ingest`、`/snapshot`、`/active`、`/flush`、`/diagnostic` 及 WebSocket `/ws`）代理至外部 HTTPS SQLite Gateway，將 Cloudflare DO / D1 `rowsWritten` 降至 0。
+  - 於 `src/lib/edge/observability/bindings.ts`、`src/lib/edge/runtime/index.ts` 與 `src/server.ts` 串接 `resolveBackendEnv`，並於 `src/lib/secrets.ts` 支援由 Worker 端傳遞已衍生之 `VISITOR_DAILY_SALT_DERIVED`，無須將 `MAIN_SECRET` 複製出 Cloudflare。
+- **獨立 Node 24 SQLite Gateway 與測試**：
+  - 新增 `scripts/sqlite-gateway/`（`server.ts`、`d1-shim.ts`、`do-host.ts`、`ws-server.ts`、`build.ts`、`Dockerfile`、`docker-compose.yml`、`backup.sh`）與 `build:sqlite-gateway` 指令，直接以 Node 24 `node:sqlite` WAL 模式承載主資料庫與各站 `IngestDurableObject` 緩衝／排程／WebSocket。
+  - 於 `src/lib/edge/backend/__tests__/backend.test.ts` 與 `scripts/sqlite-gateway/__tests__/gateway.test.ts` 補齊雙模式切換、Remote D1/DO 代理及 Gateway 端對端測試。
+
+---
+
 # 2026-12-16：v0.8.11 - 合併亞分鐘級 Alarm 排程並削減 DO SQLite `rowsWritten` 索引寫入放大
 
 日期：2026-12-16（Asia/Taipei）。

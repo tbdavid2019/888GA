@@ -18,6 +18,7 @@ export const SECRET_PURPOSES = {
 export interface SecretSource {
   MAIN_SECRET?: string;
   DAILY_SALT_SECRET?: string;
+  VISITOR_DAILY_SALT_DERIVED?: string;
 }
 
 // Roots and purposes come from deployment configuration, not request input.
@@ -115,6 +116,8 @@ export async function accountActionTokenHashSecret(
 export async function visitorDailySaltSecret(
   source: SecretSource,
 ): Promise<string | null> {
+  const prederived = normalizedSecret(source.VISITOR_DAILY_SALT_DERIVED);
+  if (prederived) return prederived;
   const root = rootSecret(source);
   return root
     ? cachedDerivedSecret(root, SECRET_PURPOSES.visitorDailySalt)

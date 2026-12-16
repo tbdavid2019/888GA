@@ -28,6 +28,11 @@ export interface Env {
   CLEF_API_URL?: string;
   CLEF_FALLBACK_URL?: string;
   TYPESAFE_API_KEY?: string;
+  REMOTE_SQLITE_URL?: string;
+  REMOTE_SQLITE_TOKEN?: string;
+  DATABASE_BACKEND?: string;
+  INGEST_BACKEND?: string;
+  VISITOR_DAILY_SALT_DERIVED?: string;
 }
 
 export interface SerializedRequestPayload {

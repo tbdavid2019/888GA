@@ -138,12 +138,15 @@ export default {
         }
 
         const decision = await logger.measure("page.middleware", () =>
-          resolvePageRequest(request, env, async (internalRequest) =>
-            apiApp.fetch(
-              markInternalPageRequest(internalRequest),
-              instrumentedEnv,
-              ctx,
-            ),
+          resolvePageRequest(
+            request,
+            instrumentedEnv,
+            async (internalRequest) =>
+              apiApp.fetch(
+                markInternalPageRequest(internalRequest),
+                instrumentedEnv,
+                ctx,
+              ),
           ),
         );
         const result = decision.response

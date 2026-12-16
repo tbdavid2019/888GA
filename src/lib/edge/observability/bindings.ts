@@ -1,3 +1,4 @@
+import { resolveBackendEnv } from "@/lib/edge/backend/resolve-env";
 import type { Env } from "@/lib/edge/types";
 
 import type {
@@ -297,7 +298,8 @@ export function instrumentEnv(env: Env, logger: InvocationLogger): Env {
   if ((env as Env & { [INSTRUMENTED_ENV]?: boolean })[INSTRUMENTED_ENV]) {
     return env;
   }
-  return new Proxy(env, {
+  const backendEnv = resolveBackendEnv(env);
+  return new Proxy(backendEnv, {
     get(target, property, receiver) {
       if (property === INSTRUMENTED_ENV) return true;
       if (property === INVOCATION_LOGGER) return logger;

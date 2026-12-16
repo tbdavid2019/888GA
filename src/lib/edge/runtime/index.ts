@@ -1,5 +1,6 @@
 import { env as cloudflareEnv } from "cloudflare:workers";
 
+import { resolveBackendEnv } from "@/lib/edge/backend/resolve-env";
 import type { Env } from "@/lib/edge/types";
 
 interface EdgeRuntimeContext {
@@ -28,7 +29,7 @@ export async function resolveEdgeRuntime(
   }
 
   return {
-    env: options?.env ?? (cloudflareEnv as unknown as Env),
+    env: resolveBackendEnv(options?.env ?? (cloudflareEnv as unknown as Env)),
     ctx:
       options?.ctx ??
       ({ waitUntil: () => undefined } as unknown as ExecutionContext),

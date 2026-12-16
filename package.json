@@ -21,6 +21,7 @@
     "build:cf": "tsx scripts/build.ts --target cf",
     "build:local": "tsx scripts/build.ts --target local",
     "build:demo": "tsx scripts/build.ts --target demo",
+    "build:sqlite-gateway": "tsx scripts/sqlite-gateway/build.ts",
     "build:packages": "pnpm run build:package:ui && pnpm run build:package:product-ui",
     "build:package:ui": "pnpm --filter @888ga/ui build",
     "build:package:product-ui": "pnpm --filter @888ga/product-ui build",
