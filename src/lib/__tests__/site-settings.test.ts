@@ -109,8 +109,8 @@ describe("site settings helpers", () => {
       pathBlacklist: ["/admin", "/settings"],
       ignoreDoNotTrack: false,
       performanceSampleRate: 0,
-      botProtectionEnabled: true,
-      hostingProxyBlockingEnabled: true,
+      botProtectionEnabled: false,
+      hostingProxyBlockingEnabled: false,
     });
 
     expect(

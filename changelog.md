@@ -1,3 +1,15 @@
+# 2026-12-16：v0.9.4 - 預設關閉機器人與託管/代理攔截以完整納入真實流量
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **放寬預設流量過濾（保留完整訪客／爬蟲／機房流量紀錄）**：
+  - 於 `src/lib/site-settings.ts` 將 `DEFAULT_SITE_SCRIPT_SETTINGS.botProtectionEnabled` 與 `hostingProxyBlockingEnabled` 由 `true` 改為 `false`，使已偵測的爬蟲與託管/代理網路請求預設不再被 `/collect` 丟棄，改為直接納入站台統計（仍可於站台設定頁面個別開啟攔截）。
+  - 更新 `src/lib/__tests__/site-settings.test.ts` 與 `src/lib/edge/__tests__/collect.test.ts` 的預設行為斷言，並保留手動開啟攔截時的測試驗證。
+
+---
+
 # 2026-12-16：v0.9.3 - 將外鏈點選自動跟蹤預設改為開啟
 
 日期：2026-12-16（Asia/Taipei）。

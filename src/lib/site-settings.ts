@@ -48,8 +48,8 @@ export const DEFAULT_SITE_SCRIPT_SETTINGS: SiteScriptSettings = {
   pathBlacklist: [],
   ignoreDoNotTrack: true,
   performanceSampleRate: 100,
-  botProtectionEnabled: true,
-  hostingProxyBlockingEnabled: true,
+  botProtectionEnabled: false,
+  hostingProxyBlockingEnabled: false,
 };
 
 const TRUE_VALUES = new Set(["1", "true", "yes", "on"]);

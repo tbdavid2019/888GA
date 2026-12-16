@@ -331,7 +331,45 @@ describe("collect route", () => {
     stringifySpy.mockRestore();
   });
 
-  it("blocks bot traffic by default and records a bot disposition", async () => {
+  it("forwards bot traffic by default and records a bot category without blocking", async () => {
+    const request = makeRuntimeRequest({
+      origin: "https://example.com",
+      body: await makePayload(),
+      headers: {
+        "user-agent": "Googlebot/2.1",
+      },
+    });
+
+    const response = await handleCollectRequest(
+      request,
+      env as never,
+      ctx as never,
+      new URL(request.url),
+    );
+
+    expect(response.status).toBe(204);
+    expect(env.INGEST_DO.idFromName).toHaveBeenCalledWith("site-1");
+    expect(ctx.waitUntil).toHaveBeenCalledTimes(1);
+    expect(env.REQUEST_ANALYTICS.writeDataPoint).toHaveBeenCalledTimes(1);
+    const dataPoint = env.REQUEST_ANALYTICS.writeDataPoint.mock.calls[0]?.[0];
+    expect(dataPoint).toMatchObject({
+      indexes: ["site-1"],
+    });
+    expect(dataPoint?.blobs?.[1]).toBe("bot");
+    expect(dataPoint?.blobs?.[3]).toBe("");
+    expect(
+      hasRequestFlag(
+        dataPoint?.doubles?.[18],
+        REQUEST_ANALYTICS_FLAGS.dispositionBlocked,
+      ),
+    ).toBe(false);
+  });
+
+  it("blocks bot traffic when bot protection is enabled and records a bot disposition", async () => {
+    readSiteTrackingConfigMock.mockResolvedValue({
+      ...baseSettings,
+      botProtectionEnabled: true,
+    });
     const request = makeRuntimeRequest({
       origin: "https://example.com",
       body: await makePayload(),
@@ -405,7 +443,7 @@ describe("collect route", () => {
     ).toBe(false);
   });
 
-  it("blocks suspected hosting traffic by default when hostingProxyBlockingEnabled is omitted", async () => {
+  it("forwards suspected hosting traffic by default when hostingProxyBlockingEnabled is omitted", async () => {
     const request = makeRuntimeRequest({
       body: await makePayload(),
       headers: {
@@ -422,8 +460,17 @@ describe("collect route", () => {
     );
 
     expect(response.status).toBe(204);
-    expect(env.INGEST_DO.idFromName).not.toHaveBeenCalled();
-    expect(ctx.waitUntil).not.toHaveBeenCalled();
+    expect(env.INGEST_DO.idFromName).toHaveBeenCalledWith("site-1");
+    expect(ctx.waitUntil).toHaveBeenCalledTimes(1);
+    const dataPoint = env.REQUEST_ANALYTICS.writeDataPoint.mock.calls[0]?.[0];
+    expect(dataPoint?.blobs?.[1]).toBe("suspected_bot");
+    expect(dataPoint?.blobs?.[3]).toBe("");
+    expect(
+      hasRequestFlag(
+        dataPoint?.doubles?.[18],
+        REQUEST_ANALYTICS_FLAGS.dispositionBlocked,
+      ),
+    ).toBe(false);
   });
 
   it("blocks suspected hosting traffic only when hosting proxy blocking is enabled", async () => {
