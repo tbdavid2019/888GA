@@ -1,5 +1,18 @@
 [
   {
+    "tagName": "v0.8.11",
+    "name": "Release v0.8.11",
+    "htmlUrl": "https://github.com/tbdavid2019/888GA/releases/tag/v0.8.11",
+    "changelogPath": "changelog/v0.8.11.md",
+    "publishedAt": "2026-12-16T09:55:29+08:00",
+    "createdAt": "2026-12-16T09:55:29+08:00",
+    "updatedAt": "2026-12-16T09:55:29+08:00",
+    "targetCommitish": "5e414b9f3cce1677e5b01362695082afb3a6e6fa",
+    "authorLogin": null,
+    "draft": false,
+    "prerelease": false
+  },
+  {
     "tagName": "v0.8.10",
     "name": "Release v0.8.10",
     "htmlUrl": "https://github.com/tbdavid2019/888GA/releases/tag/v0.8.10",
