@@ -1,3 +1,15 @@
+# 2026-12-16：v0.9.1 - 補齊雙模式 `resolveBackendEnv` 在未提供 `env` 時的防護
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **修正 `resolveBackendEnv` 空值防護**：
+  - 於 `src/lib/edge/backend/resolve-env.ts` 的 `resolveBackendConfig` 與 `resolveBackendEnv` 補上 `undefined` / 非物件 `env` 防護，修正測試環境未提供 `cloudflare:workers` `env` 綁定時觸發 `TypeError` 的問題。
+  - 於 `src/lib/edge/backend/__tests__/backend.test.ts` 補齊 `undefined` `env` 單元測試。
+
+---
+
 # 2026-12-16：v0.9.0 - 支援純 Cloudflare 與外部 SQLite Gateway 雙模式部署
 
 日期：2026-12-16（Asia/Taipei）。

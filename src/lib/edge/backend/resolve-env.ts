@@ -24,12 +24,15 @@ function trimmed(value: unknown): string {
 }
 
 /** Resolves dual-mode backend configuration (`cf`/`do` vs `remote`). */
-export function resolveBackendConfig(env: Env): ResolvedBackendConfig {
-  const remoteUrl = trimmed(env.REMOTE_SQLITE_URL).replace(/\/+$/, "");
-  const remoteToken = trimmed(env.REMOTE_SQLITE_TOKEN);
+export function resolveBackendConfig(
+  env?: Partial<Env> | null,
+): ResolvedBackendConfig {
+  const source = env && typeof env === "object" ? env : {};
+  const remoteUrl = trimmed(source.REMOTE_SQLITE_URL).replace(/\/+$/, "");
+  const remoteToken = trimmed(source.REMOTE_SQLITE_TOKEN);
   const hasRemoteCredentials = Boolean(remoteUrl && remoteToken);
 
-  const requestedDb = trimmed(env.DATABASE_BACKEND).toLowerCase();
+  const requestedDb = trimmed(source.DATABASE_BACKEND).toLowerCase();
   const databaseMode: DatabaseBackendMode =
     requestedDb === "cf"
       ? "cf"
@@ -39,7 +42,7 @@ export function resolveBackendConfig(env: Env): ResolvedBackendConfig {
           ? "remote"
           : "cf";
 
-  const requestedIngest = trimmed(env.INGEST_BACKEND).toLowerCase();
+  const requestedIngest = trimmed(source.INGEST_BACKEND).toLowerCase();
   const ingestMode: IngestBackendMode =
     requestedIngest === "do"
       ? "do"
@@ -71,6 +74,9 @@ export function resolveBackendConfig(env: Env): ResolvedBackendConfig {
  * configured, while leaving pure Cloudflare deployments untouched.
  */
 export function resolveBackendEnv(env: Env): Env {
+  if (!env || typeof env !== "object") {
+    return env;
+  }
   if ((env as Env & { [RESOLVED_ENV_MARKER]?: boolean })[RESOLVED_ENV_MARKER]) {
     return env;
   }

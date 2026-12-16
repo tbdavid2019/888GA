@@ -46,6 +46,8 @@ describe("dual-mode backend resolution", () => {
       remoteToken: "",
     });
     expect(resolveBackendEnv(baseEnv)).toBe(baseEnv);
+    expect(resolveBackendEnv(undefined as unknown as Env)).toBeUndefined();
+    expect(resolveBackendConfig(undefined).databaseMode).toBe("cf");
   });
 
   it("enables remote bindings automatically when url and token are set and honors explicit overrides", () => {
