@@ -1,3 +1,15 @@
+# 2026-12-16：v0.9.2 - 將站台跟蹤強度預設改為「強」
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **預設跟蹤強度調整為 `strong`（強）**：
+  - 於 `src/lib/site-settings.ts` 將 `DEFAULT_SITE_SCRIPT_SETTINGS.trackingStrength` 與 `normalizeTrackingStrength` 的預設／回退值由 `"smart"` 改為 `"strong"`，讓新建站台與未指定設定的站台預設啟用高精度跟蹤。
+  - 更新 `src/lib/edge/__tests__/site-settings-store.test.ts` 的回退預設斷言。
+
+---
+
 # 2026-12-16：v0.9.1 - 補齊雙模式 `resolveBackendEnv` 在未提供 `env` 時的防護
 
 日期：2026-12-16（Asia/Taipei）。

@@ -90,7 +90,7 @@ describe("edge site settings store", () => {
     expect(config).toMatchObject({
       siteId: "site-1",
       siteDomain: "",
-      trackingStrength: "smart",
+      trackingStrength: "strong",
       ignoreDoNotTrack: true,
     });
     expect(cache.put).toHaveBeenCalledTimes(1);

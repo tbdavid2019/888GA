@@ -40,7 +40,7 @@ export interface SiteTrackingConfig extends SiteSettingsConfig {
 }
 
 export const DEFAULT_SITE_SCRIPT_SETTINGS: SiteScriptSettings = {
-  trackingStrength: "smart",
+  trackingStrength: "strong",
   trackQueryParams: true,
   trackHash: true,
   autoTrackOutboundLinks: false,
@@ -72,9 +72,9 @@ function normalizeTrackingStrength(input: unknown): TrackingStrength {
   const normalized = String(input ?? "")
     .trim()
     .toLowerCase();
-  if (normalized === "strong") return "strong";
+  if (normalized === "smart") return "smart";
   if (normalized === "weak") return "weak";
-  return "smart";
+  return "strong";
 }
 
 function normalizeSampleRate(input: unknown, fallback: number): number {
