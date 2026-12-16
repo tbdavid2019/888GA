@@ -43,7 +43,7 @@ export const DEFAULT_SITE_SCRIPT_SETTINGS: SiteScriptSettings = {
   trackingStrength: "strong",
   trackQueryParams: true,
   trackHash: true,
-  autoTrackOutboundLinks: false,
+  autoTrackOutboundLinks: true,
   domainWhitelist: [],
   pathBlacklist: [],
   ignoreDoNotTrack: true,

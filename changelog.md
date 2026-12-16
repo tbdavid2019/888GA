@@ -1,3 +1,14 @@
+# 2026-12-16：v0.9.3 - 將外鏈點選自動跟蹤預設改為開啟
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **預設開啟自動跟蹤外鏈點選（`autoTrackOutboundLinks: true`）**：
+  - 於 `src/lib/site-settings.ts` 將 `DEFAULT_SITE_SCRIPT_SETTINGS.autoTrackOutboundLinks` 由 `false` 改為 `true`，讓新建站台與未額外覆寫的站台設定預設開啟外鏈點選事件自動跟蹤。
+
+---
+
 # 2026-12-16：v0.9.2 - 將站台跟蹤強度預設改為「強」
 
 日期：2026-12-16（Asia/Taipei）。
