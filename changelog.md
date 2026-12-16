@@ -1,3 +1,18 @@
+# 2026-12-16：v0.8.11 - 合併亞分鐘級 Alarm 排程並削減 DO SQLite `rowsWritten` 索引寫入放大
+
+日期：2026-12-16（Asia/Taipei）。
+
+## 變更
+
+- **消除亞分鐘級 Alarm 空轉風暴與重複 Metadata 寫入**：
+  - 於 `src/lib/edge/ingest/durable-object.ts` 的 `reconcileAlarm` 將維護後的下次排程下限合併至 `now + D1_FLUSH_INTERVAL_MS`（60 秒），並讓後續 `/ingest` 保留既有近端 Alarm，避免錯開到期的訪客或清理列每隔 1～2 秒重複喚醒 DO。
+  - 於 `src/lib/edge/ingest/flush.ts` 的 `cleanupBufferedRows` 將下次清理時間固定夾緊至 `Math.max(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS)`，消除連續到期清理時的每秒喚醒與 `ingest_schema_metadata` 反覆覆寫。
+- **削減 DO SQLite `rowsWritten` 索引寫入放大**：
+  - 於 `src/lib/edge/ingest/schema.ts` 將 `idx_buffered_visits_next_due` 與 `idx_buffered_custom_events_next_due` 改為局部索引（`WHERE next_due_at IS NOT NULL`），並將 `idx_buffered_visits_site_visitor_status` 精簡為不可變鍵 `(site_id, visitor_id)`（移除每次狀態切換皆須重寫的 `status` 欄位），同時透過 `ensureIndexSqlIncludes` 與 `ensureIndexColumns` 自動升級既有 DO。
+  - 於 `src/lib/edge/ingest/__tests__/schema.test.ts` 與 `src/lib/edge/ingest/__tests__/durable-object.test.ts` 補齊索引升級、無 `ANALYZE` 查詢計畫及錯開截止時間合併測試。
+
+---
+
 # 2026-12-15：v0.8.10 - 扁平化 D1 查詢編譯器多層子查詢以修復 SQLite 巢狀深度上限失敗
 
 日期：2026-12-15（Asia/Taipei）。

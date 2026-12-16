@@ -104,6 +104,31 @@ function ensureIndexColumns(
   sql.exec(`DROP INDEX IF EXISTS ${indexName}`);
 }
 
+function ensureIndexSqlIncludes(
+  sql: DurableObjectSqlStorage,
+  indexName: string,
+  requiredFragment: string,
+): void {
+  const existing = sql
+    .exec(
+      `
+        SELECT sql
+        FROM sqlite_master
+        WHERE type = 'index' AND name = ?
+        LIMIT 1
+      `,
+      indexName,
+    )
+    .toArray()[0] as { sql?: string | null } | undefined;
+  if (!existing?.sql) return;
+  const normalizedSql = existing.sql.replace(/\s+/g, " ").toLowerCase();
+  const normalizedFragment = requiredFragment
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+  if (normalizedSql.includes(normalizedFragment)) return;
+  sql.exec(`DROP INDEX IF EXISTS ${indexName}`);
+}
+
 function ensureColumn(
   sql: DurableObjectSqlStorage,
   tableName: string,
@@ -477,6 +502,15 @@ export function initializeIngestSqlSchema(
   ]) {
     sql.exec(`DROP INDEX IF EXISTS ${indexName}`);
   }
+  ensureIndexSqlIncludes(
+    sql,
+    "idx_buffered_visits_next_due",
+    "WHERE next_due_at IS NOT NULL",
+  );
+  ensureIndexColumns(sql, "idx_buffered_visits_site_visitor_status", [
+    "site_id",
+    "visitor_id",
+  ]);
   ensureIndexColumns(sql, "idx_buffered_visits_dirty_flush_due", [
     "flush_due_at",
     "updated_at",
@@ -504,6 +538,7 @@ export function initializeIngestSqlSchema(
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_next_due
       ON buffered_visits(next_due_at, visit_id)
+      WHERE next_due_at IS NOT NULL
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_dirty_flush_due
@@ -512,7 +547,7 @@ export function initializeIngestSqlSchema(
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_site_visitor_status
-      ON buffered_visits(site_id, visitor_id, status)
+      ON buffered_visits(site_id, visitor_id)
     `);
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_visits_session_started
@@ -646,9 +681,15 @@ export function initializeIngestSqlSchema(
       CUSTOM_EVENT_DEADLINE_REPAIR_VERSION,
     );
   }
+  ensureIndexSqlIncludes(
+    sql,
+    "idx_buffered_custom_events_next_due",
+    "WHERE next_due_at IS NOT NULL",
+  );
   sql.exec(`
       CREATE INDEX IF NOT EXISTS idx_buffered_custom_events_next_due
       ON buffered_custom_events(next_due_at, event_id)
+      WHERE next_due_at IS NOT NULL
     `);
   ensureIndexColumns(sql, "idx_buffered_custom_events_dirty_flush_due", [
     "flush_due_at",

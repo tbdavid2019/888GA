@@ -505,4 +505,47 @@ describe("initializeIngestSqlSchema", () => {
       sql.close();
     }
   });
+
+  it("upgrades legacy full next_due and mutable status indexes to write-lean partial and immutable shapes", () => {
+    const sql = new SqliteSqlStorage();
+    try {
+      initializeIngestSqlSchema(sql);
+      sql.db.exec(`
+        DROP INDEX idx_buffered_visits_next_due;
+        CREATE INDEX idx_buffered_visits_next_due
+          ON buffered_visits(next_due_at, visit_id);
+        DROP INDEX idx_buffered_custom_events_next_due;
+        CREATE INDEX idx_buffered_custom_events_next_due
+          ON buffered_custom_events(next_due_at, event_id);
+        DROP INDEX idx_buffered_visits_site_visitor_status;
+        CREATE INDEX idx_buffered_visits_site_visitor_status
+          ON buffered_visits(site_id, visitor_id, status);
+      `);
+
+      initializeIngestSqlSchema(sql);
+
+      const indexSql = (name: string) =>
+        rows<{ sql: string | null }>(
+          sql,
+          "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?",
+          name,
+        )[0]?.sql ?? "";
+      expect(indexSql("idx_buffered_visits_next_due")).toContain(
+        "WHERE next_due_at IS NOT NULL",
+      );
+      expect(indexSql("idx_buffered_custom_events_next_due")).toContain(
+        "WHERE next_due_at IS NOT NULL",
+      );
+      expect(
+        rows<{ name: string; seqno: number }>(
+          sql,
+          "PRAGMA index_info(idx_buffered_visits_site_visitor_status)",
+        )
+          .sort((left, right) => left.seqno - right.seqno)
+          .map((row) => row.name),
+      ).toEqual(["site_id", "visitor_id"]);
+    } finally {
+      sql.close();
+    }
+  });
 });

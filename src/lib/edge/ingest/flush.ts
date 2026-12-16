@@ -465,13 +465,12 @@ export async function cleanupBufferedRows(
       );
       if (candidates.length < VISIT_CLEANUP_BATCH_SIZE) break;
     }
+    void lastBatchCount;
     const recomputedDueAt = findEarliestVisitCleanupDueAt(context, now);
     const nextDueAt =
       recomputedDueAt === null
         ? null
-        : lastBatchCount >= VISIT_CLEANUP_BATCH_SIZE && recomputedDueAt <= now
-          ? now + VISIT_CLEANUP_RETRY_MS
-          : recomputedDueAt;
+        : Math.max(recomputedDueAt, now + VISIT_CLEANUP_RETRY_MS);
     effectiveCleanupDueAt = nextDueAt;
     if (nextDueAt !== nextCleanupDueAt) {
       writeVisitCleanupDueAt(context, nextDueAt);

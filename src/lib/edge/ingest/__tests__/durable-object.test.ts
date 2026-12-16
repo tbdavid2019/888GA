@@ -3322,6 +3322,16 @@ describe("IngestDurableObject", () => {
       [NOW - 10_000],
       "COVERING INDEX idx_buffered_visits_open_last_activity",
     );
+    checkPlan(
+      "SELECT 1 FROM buffered_visits WHERE site_id = ? AND visitor_id = ? AND status IN ('open', 'hidden_pending') LIMIT 1",
+      ["site-1", "visitor-1"],
+      "idx_buffered_visits_site_visitor_status",
+    );
+    checkPlan(
+      "SELECT session_id FROM buffered_visits WHERE site_id = ? AND visitor_id = ? AND visit_id != ? AND session_id != '' AND last_activity_at >= ? LIMIT 1",
+      ["site-1", "visitor-1", "other", NOW - 10_000],
+      "idx_buffered_visits_site_visitor_status",
+    );
 
     // Exercise timeout/normal/hidden cleanup selection across multi-batch cap (100 rows)
     vi.setSystemTime(NOW + 13 * 60 * 60 * 1000);
@@ -3936,5 +3946,86 @@ describe("IngestDurableObject", () => {
     ).mock.calls.length;
     expect(setAlarmCallsAfter).toBe(setAlarmCallsBefore);
     expect(ctx.getAlarmAt()).toBe(firstAlarmNow + 60_000);
+  });
+
+  it("coalesces sub-minute staggered flush and cleanup deadlines across alarms and ingests", async () => {
+    const ctx = createTestDo();
+    await postIngest(
+      ctx.object,
+      envelope({
+        visitId: "stagger-1",
+        visitorId: "visitor-1",
+        startedAt: NOW,
+        timestamp: NOW,
+      }),
+    );
+
+    vi.setSystemTime(NOW + 2_000);
+    await postIngest(
+      ctx.object,
+      envelope(
+        {
+          visitId: "stagger-2",
+          visitorId: "visitor-2",
+          startedAt: NOW + 2_000,
+          timestamp: NOW + 2_000,
+        },
+        { receivedAt: NOW + 2_000 },
+      ),
+    );
+    expect(ctx.getAlarmAt()).toBe(NOW + 60_000);
+
+    // At NOW + 60_000, stagger-1 flushes while stagger-2 is due 2s later.
+    // Maintenance must coalesce the follow-up alarm to +60_000 instead of +2_000.
+    vi.setSystemTime(NOW + 60_000);
+    await ctx.object.alarm();
+    expect(ctx.getAlarmAt()).toBe(NOW + 120_000);
+
+    // An incoming ingest during the coalesced 60s window must keep the existing
+    // alarm instead of pulling it back to stagger-2's earlier deadline.
+    vi.setSystemTime(NOW + 60_500);
+    const setAlarmBefore = (
+      ctx.state.storage.setAlarm as ReturnType<typeof vi.fn>
+    ).mock.calls.length;
+    await postIngest(
+      ctx.object,
+      envelope(
+        {
+          visitId: "stagger-3",
+          visitorId: "visitor-3",
+          startedAt: NOW + 60_500,
+          timestamp: NOW + 60_500,
+        },
+        { receivedAt: NOW + 60_500 },
+      ),
+    );
+    expect(
+      (ctx.state.storage.setAlarm as ReturnType<typeof vi.fn>).mock.calls
+        .length,
+    ).toBe(setAlarmBefore);
+    expect(ctx.getAlarmAt()).toBe(NOW + 120_000);
+
+    // Verify cleanup also coalesces near-term expirations to +60_000.
+    for (let i = 0; i < 2; i += 1) {
+      const expiredBase = NOW + 120_000 - 30 * 60 * 1000;
+      const finalizedAt = expiredBase + (i === 0 ? -1_000 : 2_000);
+      insertBufferedVisit(ctx.sql, {
+        visit_id: `clean-stagger-${i}`,
+        session_id: `clean-session-${i}`,
+        status: "complete",
+        started_at: finalizedAt,
+        ended_at: finalizedAt,
+        finalized_at: finalizedAt,
+        dirty: 0,
+      });
+    }
+    vi.setSystemTime(NOW + 120_000);
+    await ctx.object.alarm();
+    const cleanupMeta = localRows<{ metadata_value: number | null }>(
+      ctx.sql,
+      "SELECT metadata_value FROM ingest_schema_metadata WHERE metadata_key = 'buffered_visits_cleanup_due_at'",
+    )[0];
+    expect(cleanupMeta?.metadata_value).toBe(NOW + 180_000);
+    expect(ctx.getAlarmAt()).toBe(NOW + 180_000);
   });
 });

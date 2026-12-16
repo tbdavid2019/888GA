@@ -1778,11 +1778,11 @@ export class IngestDurableObject extends DurableObject {
       current !== null && current <= now - D1_FLUSH_INTERVAL_MS;
     // When maintenance already scheduled a near-term follow-up/retry alarm
     // within D1_FLUSH_INTERVAL_MS, incoming requests must keep it instead of
-    // pulling it back to `now` and turning every ingest into an alarm.
+    // pulling it back to `now` (or an earlier coalesced item) and turning
+    // every ingest into an alarm.
     const hasPendingNearAlarm =
       !afterMaintenance &&
       !retryOnFailure &&
-      isOverdue &&
       current !== null &&
       current > now &&
       current <= retryAt;
@@ -1790,8 +1790,8 @@ export class IngestDurableObject extends DurableObject {
       ? isOverdue
         ? retryAt
         : Math.min(nextDue.nextDueAt, retryAt)
-      : isOverdue && afterMaintenance
-        ? retryAt
+      : afterMaintenance
+        ? Math.max(nextDue.nextDueAt, retryAt)
         : hasPendingNearAlarm
           ? current
           : isOverdue
@@ -1819,7 +1819,7 @@ export class IngestDurableObject extends DurableObject {
 
     if (
       current > target ||
-      (retryOnFailure && current <= now) ||
+      ((afterMaintenance || retryOnFailure) && current <= now) ||
       isOverdueAlarmRepair
     ) {
       await this.setAlarm(logger, target);
