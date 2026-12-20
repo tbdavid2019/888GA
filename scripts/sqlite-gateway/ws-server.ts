@@ -25,6 +25,16 @@ function encodeFrame(opcode: number, payload: Uint8Array): Buffer {
   return frame;
 }
 
+function truncateUtf8(input: string, maxBytes: number): Uint8Array {
+  const encoded = new TextEncoder().encode(input);
+  if (encoded.byteLength <= maxBytes) return encoded;
+  let end = maxBytes;
+  while (end > 0 && (encoded[end] & 0xc0) === 0x80) {
+    end -= 1;
+  }
+  return encoded.subarray(0, end);
+}
+
 /**
  * Lightweight RFC-6455 WebSocket adapter for the Node gateway so Cloudflare
  * Durable Object Hibernation WebSocket handlers run unchanged in Node 24.
@@ -33,7 +43,8 @@ export class GatewayWebSocket {
   readyState = 1; // OPEN
   private attachment: unknown = null;
   private readonly listeners = new Map<string, Set<Listener>>();
-  private buffer = Buffer.alloc(0);
+  private chunks: Buffer[] = [];
+  private bufferedBytes = 0;
 
   constructor(private readonly socket: Duplex) {
     socket.on("data", (chunk: Buffer) => this.handleData(chunk));
@@ -66,7 +77,7 @@ export class GatewayWebSocket {
   }
 
   send(data: string | Uint8Array | ArrayBuffer): void {
-    if (this.readyState !== 1) {
+    if (this.readyState !== 1 || this.socket.destroyed) {
       throw new Error("WebSocket is not open");
     }
     const payload =
@@ -79,16 +90,22 @@ export class GatewayWebSocket {
     this.socket.write(encodeFrame(opcode, payload));
   }
 
-  close(code = 1000, reason = ""): void {
+  close(code = 1000, reason = "", destroyImmediately = false): void {
     if (this.readyState >= 2) return;
     this.readyState = 2;
-    const reasonBuf = new TextEncoder().encode(reason.slice(0, 120));
+    const reasonBuf = truncateUtf8(reason, 123);
     const payload = new Uint8Array(2 + reasonBuf.length);
     new DataView(payload.buffer).setUint16(0, code, false);
     payload.set(reasonBuf, 2);
     try {
-      this.socket.write(encodeFrame(0x8, payload));
-      this.socket.end();
+      if (!this.socket.destroyed) {
+        this.socket.write(encodeFrame(0x8, payload));
+        if (destroyImmediately) {
+          this.socket.destroy();
+        } else {
+          this.socket.end();
+        }
+      }
     } catch {
       // Ignore write errors on closing sockets.
     }
@@ -114,74 +131,112 @@ export class GatewayWebSocket {
   }
 
   private handleData(chunk: Buffer): void {
-    this.buffer = Buffer.concat([this.buffer, chunk]);
-    while (this.buffer.length >= 2) {
-      const byte0 = this.buffer[0];
-      const byte1 = this.buffer[1];
-      const opcode = byte0 & 0x0f;
-      const masked = (byte1 & 0x80) !== 0;
-      let payloadLength = byte1 & 0x7f;
-      let offset = 2;
+    if (this.readyState !== 1) return;
+    this.chunks.push(chunk);
+    this.bufferedBytes += chunk.length;
+    if (this.bufferedBytes > 2 * 1024 * 1024) {
+      this.chunks = [];
+      this.bufferedBytes = 0;
+      this.close(1009, "Frame too large", true);
+      return;
+    }
+    const buffer =
+      this.chunks.length === 1 ? this.chunks[0] : Buffer.concat(this.chunks);
+    let consumed = 0;
+    try {
+      while (buffer.length - consumed >= 2) {
+        const byte0 = buffer[consumed];
+        const byte1 = buffer[consumed + 1];
+        const opcode = byte0 & 0x0f;
+        const isControl = (opcode & 0x08) !== 0;
+        const masked = (byte1 & 0x80) !== 0;
+        let payloadLength = byte1 & 0x7f;
+        let headerLen = 2;
 
-      if (payloadLength === 126) {
-        if (this.buffer.length < 4) return;
-        payloadLength = this.buffer.readUInt16BE(2);
-        offset = 4;
-      } else if (payloadLength === 127) {
-        if (this.buffer.length < 10) return;
-        const bigLen = this.buffer.readBigUInt64BE(2);
-        if (bigLen > 1024n * 1024n) {
-          this.close(1009, "Frame too large");
+        if (isControl && payloadLength > 125) {
+          this.close(1002, "Control frame too large", true);
           return;
         }
-        payloadLength = Number(bigLen);
-        offset = 10;
-      }
 
-      const maskLength = masked ? 4 : 0;
-      if (this.buffer.length < offset + maskLength + payloadLength) return;
-
-      const payload = Buffer.from(
-        this.buffer.subarray(
-          offset + maskLength,
-          offset + maskLength + payloadLength,
-        ),
-      );
-      if (masked) {
-        const mask = this.buffer.subarray(offset, offset + 4);
-        for (let i = 0; i < payload.length; i += 1) {
-          payload[i] ^= mask[i % 4];
+        if (payloadLength === 126) {
+          if (buffer.length - consumed < 4) break;
+          payloadLength = buffer.readUInt16BE(consumed + 2);
+          headerLen = 4;
+        } else if (payloadLength === 127) {
+          if (buffer.length - consumed < 10) break;
+          const bigLen = buffer.readBigUInt64BE(consumed + 2);
+          if (bigLen > 1024n * 1024n) {
+            this.close(1009, "Frame too large", true);
+            return;
+          }
+          payloadLength = Number(bigLen);
+          headerLen = 10;
         }
-      }
-      this.buffer = this.buffer.subarray(offset + maskLength + payloadLength);
 
-      if (opcode === 0x8) {
-        const code =
-          payload.length >= 2
-            ? new DataView(payload.buffer, payload.byteOffset, 2).getUint16(
-                0,
-                false,
-              )
-            : 1000;
-        const reason =
-          payload.length > 2
-            ? new TextDecoder().decode(payload.subarray(2))
-            : "";
-        this.close(code, reason);
-        return;
-      }
-      if (opcode === 0x9) {
-        this.socket.write(encodeFrame(0xa, payload));
-        continue;
-      }
-      if (opcode === 0x1) {
-        const text = new TextDecoder().decode(payload);
-        if (text === "ping") {
-          this.send("pong");
+        const maskLength = masked ? 4 : 0;
+        const frameLength = headerLen + maskLength + payloadLength;
+        if (buffer.length - consumed < frameLength) break;
+
+        const payloadStart = consumed + headerLen + maskLength;
+        const payload = Buffer.from(
+          buffer.subarray(payloadStart, payloadStart + payloadLength),
+        );
+        if (masked) {
+          const maskStart = consumed + headerLen;
+          for (let i = 0; i < payload.length; i += 1) {
+            payload[i] ^= buffer[maskStart + (i % 4)];
+          }
+        }
+        consumed += frameLength;
+
+        if (opcode === 0x8) {
+          const code =
+            payload.length >= 2
+              ? new DataView(payload.buffer, payload.byteOffset, 2).getUint16(
+                  0,
+                  false,
+                )
+              : 1000;
+          const reason =
+            payload.length > 2
+              ? new TextDecoder().decode(payload.subarray(2))
+              : "";
+          this.close(code, reason);
+          this.chunks = [];
+          this.bufferedBytes = 0;
+          return;
+        }
+        if (opcode === 0x9) {
+          if (this.readyState === 1 && !this.socket.destroyed) {
+            this.socket.write(encodeFrame(0xa, payload));
+          }
           continue;
         }
-        this.emit("message", { type: "message", data: text });
+        if (opcode === 0x1) {
+          const text = new TextDecoder().decode(payload);
+          if (text === "ping") {
+            if (this.readyState === 1 && !this.socket.destroyed) {
+              this.send("pong");
+            }
+            continue;
+          }
+          this.emit("message", { type: "message", data: text });
+        }
       }
+    } catch {
+      this.close(1011, "Frame handling error", true);
+      this.chunks = [];
+      this.bufferedBytes = 0;
+      return;
+    }
+
+    if (consumed >= buffer.length) {
+      this.chunks = [];
+      this.bufferedBytes = 0;
+    } else if (consumed > 0) {
+      const remaining = Buffer.from(buffer.subarray(consumed));
+      this.chunks = [remaining];
+      this.bufferedBytes = remaining.length;
     }
   }
 }

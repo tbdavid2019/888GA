@@ -63,8 +63,8 @@ const CHANGE_TONE_CLASSES: Record<
   NonNullable<MetricSummaryChange["tone"]>,
   string
 > = {
-  positive: "text-emerald-600",
-  negative: "text-rose-600",
+  positive: "text-emerald-700 dark:text-emerald-400",
+  negative: "text-rose-700 dark:text-rose-400",
   neutral: "text-muted-foreground",
 };
 

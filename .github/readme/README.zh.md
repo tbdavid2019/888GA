@@ -9,7 +9,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Ftbdavid2019%2F888GA)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](/LICENSE)
-[![Release: v0.8.0](https://img.shields.io/badge/Release-v0.8.0-emerald.svg)](/changelog/v0.8.0.md)
+[![Release: v0.9.6](https://img.shields.io/badge/Release-v0.9.6-emerald.svg)](/changelog/v0.9.6.md)
 
 ---
 
@@ -46,7 +46,7 @@
 
 虽然延续了 Cloudflare Workers 边缘计算的核心优势，但 888GA 针对原版在「字体视觉痛点」、「导航卡顿延迟」、「缺乏智能诊断」与「缺乏开箱即用演示」等关键层面进行了彻底重构与升级：
 
-| 评比维度 | 原版 InsightFlare | 888GA 进阶分支 (v0.8.0) |
+| 评比维度 | 原版 InsightFlare | 888GA 进阶分支 (v0.9.6) |
 | :--- | :--- | :--- |
 | **AI 决策与诊断** | ❌ 无（仅静态数据库指标统计） | ✅ **Clef-Flash System One 决策引擎**（<200ms 极速诊断、自动根因分类、健康评分、爬虫防御） |
 | **排版与字体栈** | 依赖远程 `.woff` 下载；大量 10~11px 微型字体，中文环境笔画挤压模糊 | ✅ **纯本地零依赖**：JetBrains Mono（英数代码）+ 源柔黑体（Gen Jyuu Gothic），无网络请求、守护 13px 清晰底线 |

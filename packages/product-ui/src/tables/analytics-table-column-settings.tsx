@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@888ga/ui/button";
 import { Checkbox } from "@888ga/ui/checkbox";
 import { ResponsiveDialog } from "@888ga/ui/responsive-dialog";
@@ -228,6 +235,7 @@ function ColumnSettingsRow({
   requiredLabel: string;
 }) {
   const dragControls = useDragControls();
+  const checkboxId = `${useId()}-${column.id}`;
 
   return (
     <Reorder.Item
@@ -246,13 +254,13 @@ function ColumnSettingsRow({
         <RiDraggable className="size-4" />
       </button>
       <Checkbox
-        id={`analytics-table-column-${column.id}`}
+        id={checkboxId}
         checked={checked}
         disabled={column.required}
         onCheckedChange={(value) => onCheckedChange(value === true)}
       />
       <label
-        htmlFor={`analytics-table-column-${column.id}`}
+        htmlFor={checkboxId}
         className={cn(
           "min-w-0 flex-1 cursor-pointer truncate text-sm",
           column.required && "cursor-default",

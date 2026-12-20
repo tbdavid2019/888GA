@@ -475,7 +475,9 @@ export function formatRetentionChange(value: number | null): string | null {
 }
 export function retentionChangeClass(value: number | null): string {
   if (value === null) return "text-muted-foreground";
-  return value >= 0 ? "text-emerald-600" : "text-rose-600";
+  return value >= 0
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-rose-700 dark:text-rose-400";
 }
 export function retentionCellStyle(
   rate: number,

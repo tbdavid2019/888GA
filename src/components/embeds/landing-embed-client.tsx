@@ -118,7 +118,8 @@ const FunnelsEmbed = dynamic<PathDashboardPageProps>(
 );
 function LandingEmbedLoading() {
   return (
-    <div className="space-y-4" aria-hidden="true">
+    <div className="space-y-4" role="status" aria-busy="true">
+      <span className="sr-only">Loading...</span>
       <Skeleton className="h-7 w-56" />
       <Skeleton className="h-4 w-96 max-w-full" />
       <Skeleton className="h-48 w-full" />

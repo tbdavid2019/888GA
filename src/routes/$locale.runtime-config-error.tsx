@@ -49,7 +49,7 @@ function Page() {
                     {messages.appName}
                   </p>
                   <CardTitle className="max-w-3xl text-balance text-2xl font-semibold md:text-3xl">
-                    {copy.heading}
+                    <h1>{copy.heading}</h1>
                   </CardTitle>
                   <CardDescription className="max-w-2xl text-sm leading-6">
                     {copy.description}

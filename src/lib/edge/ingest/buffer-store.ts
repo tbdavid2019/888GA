@@ -22,7 +22,7 @@ import type {
   StoredOpenVisit,
   VisitRow,
 } from "./types";
-interface BufferStoreContext extends SqlWriter {
+export interface BufferStoreContext extends SqlWriter {
   env: Pick<Env, "DB">;
 }
 function minDueAt(

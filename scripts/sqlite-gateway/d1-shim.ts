@@ -24,12 +24,45 @@ export interface RemoteD1ExecRequest {
 
 type PreparedColumnsLike = {
   columns?: () => ReadonlyArray<{ name?: string | null }>;
-  all: (...params: SQLInputValue[]) => Record<string, unknown>[];
+  setReturnArrays?: (enabled: boolean) => void;
+  all: (...params: SQLInputValue[]) => unknown[];
   run: (...params: SQLInputValue[]) => {
     changes?: number | bigint;
     lastInsertRowid?: number | bigint;
   };
 };
+
+function stripLeadingSqlComments(sql: string): string {
+  let text = sql.trimStart();
+  while (true) {
+    if (text.startsWith("--")) {
+      const nl = text.indexOf("\n");
+      text = nl === -1 ? "" : text.slice(nl + 1).trimStart();
+      continue;
+    }
+    if (text.startsWith("/*")) {
+      const end = text.indexOf("*/");
+      text = end === -1 ? "" : text.slice(end + 2).trimStart();
+      continue;
+    }
+    return text;
+  }
+}
+
+function isPureReadSql(sql: string): boolean {
+  const head = stripLeadingSqlComments(sql).toUpperCase();
+  if (
+    head.startsWith("SELECT") ||
+    head.startsWith("PRAGMA") ||
+    head.startsWith("EXPLAIN")
+  ) {
+    return true;
+  }
+  if (head.startsWith("WITH")) {
+    return !/\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql);
+  }
+  return false;
+}
 
 export function decodeSqlBinding(value: unknown): SQLInputValue {
   if (value === null || value === undefined) return null;
@@ -45,6 +78,14 @@ export function decodeSqlBinding(value: unknown): SQLInputValue {
   if (value instanceof ArrayBuffer) return new Uint8Array(value);
   if (ArrayBuffer.isView(value)) {
     return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "__bigint" in value &&
+    typeof (value as { __bigint?: unknown }).__bigint === "string"
+  ) {
+    return BigInt((value as { __bigint: string }).__bigint);
   }
   if (
     typeof value === "object" &&
@@ -92,7 +133,7 @@ function statementReturnsRows(
     }
     return { returnsRows: false, columnNames: [] };
   }
-  const normalized = sql.trimStart().toUpperCase();
+  const normalized = stripLeadingSqlComments(sql).toUpperCase();
   const returnsRows =
     normalized.startsWith("SELECT") ||
     normalized.startsWith("PRAGMA") ||
@@ -150,16 +191,29 @@ function runStatementOnDb(
     };
   }
 
-  const rawRows = statement.all(...bindings);
+  const isPureRead = isPureReadSql(sql);
+
+  if (mode === "raw" && typeof statement.setReturnArrays === "function") {
+    statement.setReturnArrays(true);
+    const tupleRows = (statement.all(...bindings) as unknown[][]).map((row) =>
+      row.map(toJsonSafeValue),
+    );
+    const durationMs = performance.now() - startedAt;
+    void durationMs;
+    if (options?.columnNames) {
+      return {
+        rows: columnNames.length > 0 ? [columnNames, ...tupleRows] : [],
+      };
+    }
+    return { rows: tupleRows };
+  }
+
+  const rawRows = statement.all(...bindings) as Record<string, unknown>[];
   const results = rawRows.map(normalizeRow);
   const durationMs = performance.now() - startedAt;
-  const isPureRead =
-    sql.trimStart().toUpperCase().startsWith("SELECT") ||
-    sql.trimStart().toUpperCase().startsWith("PRAGMA") ||
-    sql.trimStart().toUpperCase().startsWith("WITH") ||
-    sql.trimStart().toUpperCase().startsWith("EXPLAIN");
-  const rowsRead = results.length;
+  const rowsRead = isPureRead ? results.length : 0;
   const rowsWritten = isPureRead ? 0 : results.length;
+  const changes = isPureRead ? 0 : results.length;
 
   if (mode === "first") {
     const firstRow = results[0] ?? null;
@@ -190,7 +244,7 @@ function runStatementOnDb(
   return {
     success: true,
     results,
-    meta: buildD1Meta(durationMs, 0, 0, rowsRead, rowsWritten),
+    meta: buildD1Meta(durationMs, changes, 0, rowsRead, rowsWritten),
   };
 }
 
@@ -216,6 +270,12 @@ export function executeRemoteD1Batch(
   db: DatabaseSync,
   payload: RemoteD1BatchRequest,
 ): { readonly results: D1Result<Record<string, unknown>>[] } {
+  if (!payload || !Array.isArray(payload.statements)) {
+    throw new Error("Remote D1 batch payload must include a statements array.");
+  }
+  if (payload.statements.length === 0) {
+    return { results: [] };
+  }
   const results: D1Result<Record<string, unknown>>[] = [];
   db.exec("BEGIN IMMEDIATE");
   try {

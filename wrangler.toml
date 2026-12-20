@@ -1,3 +1,6 @@
+# Note: default Worker/D1/Analytics Engine names match the live deployment
+# referenced by `.github/workflows/deploy.yml` (GA888_D1_DATABASE). Do not
+# rename them without migrating the Cloudflare bindings in lockstep.
 name = "insightflare"
 account_id = "b16ab9deb039edcb8dfb3e73fa7c6b7f"
 main = "./src/server.ts"

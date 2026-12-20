@@ -343,7 +343,7 @@ export const AsyncDimensionBreakdownCard = memo(
                     <span
                       className={
                         row[comparisonMetric] > 0
-                          ? "text-emerald-600"
+                          ? "text-emerald-700 dark:text-emerald-400"
                           : "text-muted-foreground"
                       }
                     >
@@ -355,7 +355,9 @@ export const AsyncDimensionBreakdownCard = memo(
                 return (
                   <span
                     className={
-                      percentage >= 0 ? "text-emerald-600" : "text-rose-600"
+                      percentage >= 0
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-rose-700 dark:text-rose-400"
                     }
                   >
                     {`${percentage >= 0 ? "+" : ""}${percentage.toFixed(1)}%`}

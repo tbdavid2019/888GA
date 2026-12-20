@@ -44,6 +44,7 @@ import {
   SheetTitle,
 } from "@888ga/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@888ga/ui/tooltip";
+import { useIsMobile } from "@888ga/ui/use-mobile";
 import {
   RiArrowDownSLine,
   RiArrowLeftSLine,
@@ -313,6 +314,7 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
     timeZone,
     maxRangeDays,
   } = useDashboardQueryControls();
+  const isMobile = useIsMobile();
   const searchParamsKey = searchParams.toString();
   const queryDocument = useMemo(
     () =>
@@ -351,13 +353,6 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
     hasActiveComparison &&
       "!border-chart-secondary/60 !bg-chart-secondary/10 !text-chart-secondary hover:!bg-chart-secondary/15 hover:!text-chart-secondary aria-expanded:!bg-chart-secondary/15 dark:!border-chart-secondary/60 dark:!bg-chart-secondary/20 dark:hover:!bg-chart-secondary/25",
   );
-  const filterTriggerStyle = hasActiveFilters
-    ? {
-        borderColor: "hsl(var(--primary) / 0.6)",
-        backgroundColor: "hsl(var(--primary) / 0.12)",
-        color: "hsl(var(--primary))",
-      }
-    : undefined;
 
   const selectedDateRange = useMemo(
     () => toDateRange(customRange?.from, customRange?.to, timeZone),
@@ -709,7 +704,6 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
                 messages={messages}
                 onClick={() => setMobileFilterDrawerOpen(true)}
                 scopePreference={scopePreference}
-                style={filterTriggerStyle}
               />
               <DrawerContent className="h-[80dvh] max-h-[80dvh] flex flex-col overflow-hidden">
                 <DrawerHeader>
@@ -939,7 +933,6 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
                 messages={messages}
                 onClick={() => setDesktopFilterSheetOpen(true)}
                 scopePreference={scopePreference}
-                style={filterTriggerStyle}
               />
               <SheetContent
                 side="right"
@@ -1101,6 +1094,7 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
                     <Tooltip key={item}>
                       <TooltipTrigger asChild>
                         <DropdownMenuItem
+                          aria-disabled="true"
                           onSelect={(event) => {
                             event.preventDefault();
                           }}
@@ -1122,7 +1116,7 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
       </div>
 
       <Dialog open={customDialogOpen} onOpenChange={setCustomDialogOpen}>
-        <DialogContent className="w-fit">
+        <DialogContent className="w-fit max-w-[calc(100vw-2rem)] overflow-x-auto">
           <DialogHeader>
             <DialogTitle icon={RiCalendarLine}>
               {messages.ranges.custom}
@@ -1139,7 +1133,7 @@ export const DashboardHeaderControls = memo(function DashboardHeaderControls({
           <Calendar
             mode="range"
             captionLayout="dropdown"
-            numberOfMonths={2}
+            numberOfMonths={isMobile ? 1 : 2}
             selected={pendingCustomRange}
             onSelect={(value) => {
               setPendingCustomRange(value);

@@ -1,5 +1,12 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -50,11 +57,37 @@ class GatewayWebSocketAdapter {
         socket.addEventListener(type, listener);
       }
     }
+    if (socket.readyState !== 1) {
+      this.pendingMessages = [];
+      this.readyState = 3;
+      this.emitLocal("close", { type: "close", code: 1006, reason: "" });
+      return;
+    }
+    socket.addEventListener("close", () => {
+      this.readyState = 3;
+    });
     socket.serializeAttachment(this.attachment);
     for (const queued of this.pendingMessages) {
-      socket.send(queued);
+      try {
+        socket.send(queued);
+      } catch {
+        this.readyState = 3;
+        break;
+      }
     }
     this.pendingMessages = [];
+  }
+
+  private emitLocal(type: string, event: unknown): void {
+    const set = this.listeners.get(type);
+    if (!set) return;
+    for (const listener of set) {
+      try {
+        listener(event);
+      } catch {
+        // Isolate individual socket listener failures.
+      }
+    }
   }
 
   serializeAttachment(value: unknown): void {
@@ -78,7 +111,15 @@ class GatewayWebSocketAdapter {
     this.upstream?.addEventListener(type, listener);
   }
 
+  removeEventListener(type: string, listener: (event: unknown) => void): void {
+    this.listeners.get(type)?.delete(listener);
+    this.upstream?.removeEventListener(type, listener);
+  }
+
   send(data: string | Uint8Array | ArrayBuffer): void {
+    if (this.readyState !== 1) {
+      return;
+    }
     if (this.upstream) {
       this.upstream.send(data);
       return;
@@ -87,12 +128,24 @@ class GatewayWebSocketAdapter {
   }
 
   close(code?: number, reason?: string): void {
+    if (this.readyState === 3) return;
     this.readyState = 3;
-    this.upstream?.close(code, reason);
+    if (this.upstream) {
+      this.upstream.close(code, reason);
+      return;
+    }
+    this.pendingMessages = [];
+    this.emitLocal("close", {
+      type: "close",
+      code: code ?? 1000,
+      reason: reason ?? "",
+    });
   }
 }
 
-let activePendingSocket: GatewayWebSocketAdapter | null = null;
+const pendingSocketStorage = new AsyncLocalStorage<{
+  adapter: GatewayWebSocketAdapter | null;
+}>();
 let runtimeShimsInstalled = false;
 
 export function installGatewayWebSocketShims(): void {
@@ -106,8 +159,11 @@ export function installGatewayWebSocketShims(): void {
       1: GatewayWebSocketAdapter;
 
       constructor() {
-        const server = activePendingSocket ?? new GatewayWebSocketAdapter();
-        activePendingSocket = null;
+        const store = pendingSocketStorage.getStore();
+        const server = store?.adapter ?? new GatewayWebSocketAdapter();
+        if (store) {
+          store.adapter = null;
+        }
         this[0] = server;
         this[1] = server;
       }
@@ -138,12 +194,14 @@ class SiteDoRuntime {
   readonly siteKey: string;
   private readonly db: DatabaseSync;
   private readonly doInstance: IngestDurableObject;
+  private readonly baseEnv: Partial<Env>;
   private readonly doEnv: Env;
   private readonly sockets = new Set<GatewayWebSocketAdapter>();
   private txDepth = 0;
   private concurrencyChain: Promise<unknown> = Promise.resolve();
   private alarmTimer: ReturnType<typeof setTimeout> | null = null;
   private alarmAtMs: number | null = null;
+  private lastUsedAt = Date.now();
 
   constructor(
     siteKey: string,
@@ -152,6 +210,7 @@ class SiteDoRuntime {
     baseEnv: Partial<Env>,
   ) {
     this.siteKey = siteKey;
+    this.baseEnv = baseEnv;
     this.db = new DatabaseSync(dbPath);
     this.db.exec(`
       PRAGMA journal_mode = WAL;
@@ -172,17 +231,16 @@ class SiteDoRuntime {
 
     const storageSql = {
       exec: (query: string, ...bindings: unknown[]) => {
-        const normalized = query.trimStart().toUpperCase();
         const stmt = this.db.prepare(query);
         const sanitized = bindings.map((item) =>
           typeof item === "boolean" ? (item ? 1 : 0) : (item ?? null),
         ) as Array<string | number | bigint | Uint8Array | null>;
-        if (
-          normalized.startsWith("SELECT") ||
-          normalized.startsWith("PRAGMA") ||
-          normalized.startsWith("WITH") ||
-          normalized.startsWith("EXPLAIN")
-        ) {
+        const cols = typeof stmt.columns === "function" ? stmt.columns() : null;
+        const returnsRows = cols
+          ? cols.length > 0
+          : /^(?:SELECT|PRAGMA|WITH|EXPLAIN)\b/i.test(query.trimStart()) ||
+            /\bRETURNING\b/i.test(query);
+        if (returnsRows) {
           const rows = stmt
             .all(...sanitized)
             .map((row) => ({ ...row }) as Record<string, unknown>);
@@ -316,27 +374,74 @@ class SiteDoRuntime {
     }
     const firedAt = this.alarmAtMs;
     this.alarmAtMs = null;
-    this.db.prepare("DELETE FROM _gateway_alarm WHERE id = 1").run();
     try {
       await this.doInstance.alarm();
+      if (this.alarmAtMs === null) {
+        this.db.prepare("DELETE FROM _gateway_alarm WHERE id = 1").run();
+      }
     } catch (error) {
       console.error(
         `[gateway:${this.siteKey}] alarm error (scheduled=${firedAt}):`,
         error,
       );
+      if (this.alarmAtMs === null) {
+        const retryAt = Date.now() + 60_000;
+        this.alarmAtMs = retryAt;
+        try {
+          this.db
+            .prepare(
+              "INSERT INTO _gateway_alarm (id, alarm_at) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET alarm_at = excluded.alarm_at",
+            )
+            .run(retryAt);
+          this.scheduleAlarmTimer(retryAt);
+        } catch (persistError) {
+          console.error(
+            `[gateway:${this.siteKey}] failed to persist alarm retry:`,
+            persistError,
+          );
+        }
+      }
     }
   }
 
+  get pendingAlarmAtMs(): number | null {
+    return this.alarmAtMs;
+  }
+
+  isIdle(now: number, maxIdleMs: number): boolean {
+    return (
+      this.sockets.size === 0 &&
+      this.alarmAtMs === null &&
+      now - this.lastUsedAt >= maxIdleMs
+    );
+  }
+
+  touch(): void {
+    this.lastUsedAt = Date.now();
+  }
+
   applyOverrides(overrides?: DoRequestOverrides): void {
-    if (!overrides) return;
-    if (overrides.visitorDailySalt) {
+    if (overrides?.visitorDailySalt) {
       this.doEnv.VISITOR_DAILY_SALT_DERIVED = overrides.visitorDailySalt;
+    } else if (this.baseEnv.VISITOR_DAILY_SALT_DERIVED !== undefined) {
+      this.doEnv.VISITOR_DAILY_SALT_DERIVED =
+        this.baseEnv.VISITOR_DAILY_SALT_DERIVED;
+    } else {
+      delete this.doEnv.VISITOR_DAILY_SALT_DERIVED;
     }
-    if (overrides.sessionWindowMinutes) {
+    if (overrides?.sessionWindowMinutes) {
       this.doEnv.SESSION_WINDOW_MINUTES = overrides.sessionWindowMinutes;
+    } else if (this.baseEnv.SESSION_WINDOW_MINUTES !== undefined) {
+      this.doEnv.SESSION_WINDOW_MINUTES = this.baseEnv.SESSION_WINDOW_MINUTES;
+    } else {
+      delete this.doEnv.SESSION_WINDOW_MINUTES;
     }
-    if (overrides.e2e) {
+    if (overrides?.e2e) {
       this.doEnv.GA888_E2E = overrides.e2e;
+    } else if (this.baseEnv.GA888_E2E !== undefined) {
+      this.doEnv.GA888_E2E = this.baseEnv.GA888_E2E;
+    } else {
+      delete this.doEnv.GA888_E2E;
     }
   }
 
@@ -344,6 +449,7 @@ class SiteDoRuntime {
     request: Request,
     overrides?: DoRequestOverrides,
   ): Promise<Response> {
+    this.touch();
     this.applyOverrides(overrides);
     return this.doInstance.fetch(request);
   }
@@ -353,17 +459,21 @@ class SiteDoRuntime {
     socket: GatewayWebSocket,
     overrides?: DoRequestOverrides,
   ): Promise<void> {
+    this.touch();
     this.applyOverrides(overrides);
     const adapter = new GatewayWebSocketAdapter();
-    activePendingSocket = adapter;
-    const response = await this.doInstance.fetch(
-      new Request(url.toString(), {
-        method: "GET",
-        headers: { upgrade: "websocket" },
-      }),
+    const store = { adapter: adapter as GatewayWebSocketAdapter | null };
+    const response = await pendingSocketStorage.run(store, () =>
+      this.doInstance.fetch(
+        new Request(url.toString(), {
+          method: "GET",
+          headers: { upgrade: "websocket" },
+        }),
+      ),
     );
-    activePendingSocket = null;
+    store.adapter = null;
     if (response.status !== 101) {
+      adapter.close(1011, "Upgrade rejected");
       socket.close(1011, "Upgrade rejected");
       return;
     }
@@ -427,7 +537,28 @@ export class GatewayDoHost {
   }
 
   private saveRegistry(): void {
-    writeFileSync(this.registryPath, JSON.stringify(this.registry, null, 2));
+    const tmpPath = `${this.registryPath}.tmp.${process.pid}.${Date.now()}`;
+    writeFileSync(tmpPath, JSON.stringify(this.registry, null, 2));
+    renameSync(tmpPath, this.registryPath);
+  }
+
+  private hasPendingAlarm(dbPath: string): boolean {
+    let probe: DatabaseSync | null = null;
+    try {
+      probe = new DatabaseSync(dbPath, { readOnly: true });
+      const row = probe
+        .prepare("SELECT alarm_at FROM _gateway_alarm WHERE id = 1")
+        .get() as { alarm_at?: number | null } | undefined;
+      return typeof row?.alarm_at === "number";
+    } catch {
+      return false;
+    } finally {
+      try {
+        probe?.close();
+      } catch {
+        // Ignore close errors on read-only probe.
+      }
+    }
   }
 
   restorePendingAlarms(): number {
@@ -435,17 +566,38 @@ export class GatewayDoHost {
     const files = new Set(readdirSync(this.ingestDir));
     for (const [siteKey, fileName] of Object.entries(this.registry)) {
       if (!files.has(fileName)) continue;
+      const dbPath = path.join(this.ingestDir, fileName);
+      if (!this.hasPendingAlarm(dbPath)) continue;
       const runtime = this.getRuntime(siteKey);
-      void runtime;
-      restored += 1;
+      if (runtime.pendingAlarmAtMs !== null) {
+        restored += 1;
+      }
     }
     return restored;
   }
 
+  evictIdleRuntimes(maxIdleMs = 15 * 60_000, maxRuntimes = 200): number {
+    if (this.runtimes.size <= maxRuntimes) return 0;
+    const now = Date.now();
+    let evicted = 0;
+    for (const [siteKey, runtime] of this.runtimes) {
+      if (this.runtimes.size <= maxRuntimes) break;
+      if (!runtime.isIdle(now, maxIdleMs)) continue;
+      runtime.close();
+      this.runtimes.delete(siteKey);
+      evicted += 1;
+    }
+    return evicted;
+  }
+
   getRuntime(siteKey: string): SiteDoRuntime {
     const existing = this.runtimes.get(siteKey);
-    if (existing) return existing;
+    if (existing) {
+      existing.touch();
+      return existing;
+    }
 
+    this.evictIdleRuntimes();
     const fileName = this.registry[siteKey] || this.siteFileName(siteKey);
     if (this.registry[siteKey] !== fileName) {
       this.registry[siteKey] = fileName;

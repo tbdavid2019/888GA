@@ -1,17 +1,4 @@
-import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@888ga/ui/alert-dialog";
-import { AutoResizer } from "@888ga/ui/auto-resizer";
 import { AutoTransition } from "@888ga/ui/auto-transition";
 import { Button } from "@888ga/ui/button";
 import {
@@ -28,9 +15,7 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@888ga/ui/field";
-import { Input } from "@888ga/ui/input";
 import { Label } from "@888ga/ui/label";
-import { OverlayScrollbar } from "@888ga/ui/overlay-scrollbar";
 import { PageHeading } from "@888ga/ui/page-heading";
 import { RadioGroup, RadioGroupItem } from "@888ga/ui/radio-group";
 import {
@@ -43,25 +28,15 @@ import {
 import { Slider } from "@888ga/ui/slider";
 import { Spinner } from "@888ga/ui/spinner";
 import {
-  RiArrowRightLine,
   RiBarChartBoxLine,
-  RiCloseLine,
-  RiCodeLine,
-  RiDeleteBinLine,
-  RiFileCopyLine,
-  RiGlobalLine,
   RiLinksLine,
   RiRouteLine,
   RiSave3Line,
-  RiSettings3Line,
-  RiShareForwardLine,
   RiSpeedUpLine,
-  RiTestTubeLine,
 } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { HighlightedCode } from "@/components/code/highlighted-code";
 import {
   BLOCKING_FIELD_IDS,
   type BlockingFieldId,
@@ -80,7 +55,10 @@ import {
 } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
+import { BasicSettingsSection } from "./basic-settings-section";
 import { BlockingRuleEditorCard } from "./blocking-rule-controls";
+import { DangerSettingsSection } from "./danger-settings-section";
+import { ProtectionSettingsSection } from "./protection-settings-section";
 import {
   BLOCKING_RULE_FIELD_DEFINITIONS,
   blockingEditorLines,
@@ -93,43 +71,7 @@ import {
   resolveSiteSlug,
   type SiteSettingsClientPageProps,
 } from "./settings-model";
-function SettingsSection({
-  id,
-  title,
-  description,
-  children,
-  danger = false,
-}: {
-  id: string;
-  title: string;
-  description: string;
-  children: ReactNode;
-  danger?: boolean;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className={cn(
-        "space-y-4",
-        danger && "border border-destructive/20 bg-destructive/[0.02] p-4",
-      )}
-    >
-      <div className="space-y-1 border-b pb-3">
-        <h2
-          id={id}
-          className={cn(
-            "text-base font-semibold",
-            danger && "text-destructive",
-          )}
-        >
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{children}</div>
-    </section>
-  );
-}
+import { SettingsSection } from "./settings-section";
 export function SettingsClientPage({
   locale,
   messages,
@@ -691,301 +633,32 @@ export function SettingsClientPage({
     <div className="space-y-6">
       <PageHeading title={copy.title} subtitle={copy.subtitle} />
 
-      <SettingsSection
-        id="site-settings-basic-info"
-        title={copy.sections.basic.title}
-        description={copy.sections.basic.description}
-      >
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiSettings3Line className="size-4" />
-              {copy.editTitle}
-            </CardTitle>
-            <CardDescription>{copy.editSubtitle}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col">
-            <form
-              className="flex h-full flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleSave();
-              }}
-            >
-              <div className="space-y-2">
-                <Label htmlFor="site-settings-name">{copy.nameLabel}</Label>
-                <Input
-                  id="site-settings-name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  minLength={2}
-                  disabled={
-                    saving ||
-                    trackingSaving ||
-                    transferring ||
-                    deleting ||
-                    loadingSettings
-                  }
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="site-settings-domain">{copy.domainLabel}</Label>
-                <Input
-                  id="site-settings-domain"
-                  value={domain}
-                  onChange={(event) => setDomain(event.target.value)}
-                  minLength={3}
-                  disabled={
-                    saving ||
-                    trackingSaving ||
-                    transferring ||
-                    deleting ||
-                    loadingSettings
-                  }
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="mt-auto self-start"
-                disabled={
-                  saving ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting ||
-                  loadingSettings ||
-                  !hasSiteInfoChanges
-                }
-              >
-                <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                  {saving ? (
-                    <span
-                      key="saving"
-                      className="inline-flex items-center gap-[var(--button-content-gap)]"
-                    >
-                      <Spinner data-icon="inline-start" />
-                      {copy.saving}
-                    </span>
-                  ) : (
-                    <span
-                      key="save"
-                      className="inline-flex items-center gap-[var(--button-content-gap)]"
-                    >
-                      <RiSave3Line data-icon="inline-start" />
-                      {copy.save}
-                    </span>
-                  )}
-                </AutoTransition>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiShareForwardLine className="size-4" />
-              {copy.publicSharingTitle}
-            </CardTitle>
-            <CardDescription>{copy.publicSharingSubtitle}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="site-settings-public-enabled">
-                {copy.publicEnabledLabel}
-              </Label>
-              <Select
-                value={publicEnabled ? "true" : "false"}
-                onValueChange={(value) => {
-                  const enabled = value === "true";
-                  setPublicEnabled(enabled);
-                  if (enabled && !publicSlug.trim()) {
-                    setPublicSlug(randomPublicSlug());
-                  }
-                }}
-                disabled={
-                  saving ||
-                  savingPublicSharing ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting
-                }
-              >
-                <SelectTrigger
-                  id="site-settings-public-enabled"
-                  className="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">{copy.booleanOn}</SelectItem>
-                  <SelectItem value="false">{copy.booleanOff}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="site-settings-public-slug">
-                {copy.publicSlugLabel}
-              </Label>
-              <Input
-                id="site-settings-public-slug"
-                value={publicSlug}
-                placeholder={copy.publicSlugPlaceholder}
-                onChange={(event) => setPublicSlug(event.target.value)}
-                disabled={
-                  saving ||
-                  savingPublicSharing ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                {copy.publicSlugHint}
-              </p>
-            </div>
-
-            <AutoResizer initial duration={0.24} ease={[0.22, 1, 0.36, 1]}>
-              <AutoTransition
-                initial={false}
-                duration={0.18}
-                type="fade"
-                presenceMode="wait"
-                transitionKey={publicEnabled ? "enabled" : "disabled"}
-              >
-                <div
-                  key={publicEnabled ? "enabled" : "disabled"}
-                  className="space-y-2"
-                >
-                  <Label htmlFor="site-settings-public-link">
-                    {copy.publicLinkLabel}
-                  </Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="site-settings-public-link"
-                      value={publicLink}
-                      placeholder={
-                        publicEnabled
-                          ? copy.publicLinkHint
-                          : copy.publicDisabledHint
-                      }
-                      readOnly
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        void handleCopyPublicLink();
-                      }}
-                      disabled={!publicLink}
-                    >
-                      <RiFileCopyLine data-icon="inline-start" />
-                      <span>
-                        {messages.teamManagement.publicLinks.copyLink}
-                      </span>
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {publicEnabled
-                      ? copy.publicLinkHint
-                      : copy.publicDisabledHint}
-                  </p>
-                </div>
-              </AutoTransition>
-            </AutoResizer>
-
-            <Button
-              type="button"
-              className="mt-auto self-start"
-              onClick={() => {
-                void handleSavePublicSharing();
-              }}
-              disabled={
-                saving ||
-                savingPublicSharing ||
-                trackingSaving ||
-                transferring ||
-                deleting ||
-                !hasPublicSharingChanges
-              }
-            >
-              <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                {savingPublicSharing ? (
-                  <span
-                    key="saving-public-sharing"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <Spinner data-icon="inline-start" />
-                    {copy.saving}
-                  </span>
-                ) : (
-                  <span
-                    key="save-public-sharing"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <RiSave3Line data-icon="inline-start" />
-                    {copy.save}
-                  </span>
-                )}
-              </AutoTransition>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="h-full lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiCodeLine className="size-4" />
-              {copy.scriptTitle}
-            </CardTitle>
-            <CardDescription>{copy.scriptSubtitle}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col gap-3">
-            <p className="text-xs text-muted-foreground">{copy.scriptHint}</p>
-            <div className="border bg-muted/30 p-3">
-              {loadingScript ? (
-                <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                  <Spinner className="size-4" />
-                  {copy.loadingScript}
-                </div>
-              ) : (
-                <OverlayScrollbar
-                  axis="horizontal"
-                  className="text-xs leading-relaxed text-foreground"
-                  contentClassName="w-max min-w-full"
-                >
-                  {scriptSnippet ? (
-                    <HighlightedCode
-                      source={scriptSnippet}
-                      className="font-mono whitespace-pre"
-                    />
-                  ) : (
-                    <code className="font-mono whitespace-pre">
-                      {copy.scriptUnavailable}
-                    </code>
-                  )}
-                </OverlayScrollbar>
-              )}
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-auto self-start"
-              onClick={() => {
-                void handleCopyScript();
-              }}
-              disabled={loadingScript || !scriptSnippet}
-            >
-              <RiFileCopyLine data-icon="inline-start" />
-              <span>{copy.copyScript}</span>
-            </Button>
-          </CardContent>
-        </Card>
-      </SettingsSection>
+      <BasicSettingsSection
+        messages={messages}
+        name={name}
+        setName={setName}
+        domain={domain}
+        setDomain={setDomain}
+        publicEnabled={publicEnabled}
+        setPublicEnabled={setPublicEnabled}
+        publicSlug={publicSlug}
+        setPublicSlug={setPublicSlug}
+        publicLink={publicLink}
+        scriptSnippet={scriptSnippet}
+        loadingSettings={loadingSettings}
+        loadingScript={loadingScript}
+        saving={saving}
+        savingPublicSharing={savingPublicSharing}
+        trackingSaving={trackingSaving}
+        transferring={transferring}
+        deleting={deleting}
+        hasSiteInfoChanges={hasSiteInfoChanges}
+        hasPublicSharingChanges={hasPublicSharingChanges}
+        handleSave={handleSave}
+        handleSavePublicSharing={handleSavePublicSharing}
+        handleCopyPublicLink={handleCopyPublicLink}
+        handleCopyScript={handleCopyScript}
+      />
 
       <SettingsSection
         id="site-settings-tracking"
@@ -1436,355 +1109,40 @@ export function SettingsClientPage({
         ))}
       </SettingsSection>
 
-      <SettingsSection
-        id="site-settings-protection"
-        title={copy.sections.protection.title}
-        description={copy.sections.protection.description}
-      >
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiTestTubeLine className="size-4" />
-              {copy.botProtectionEnabledLabel}
-            </CardTitle>
-            <CardDescription>{copy.botProtectionEnabledHint}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col gap-4">
-            {loadingSettings ? (
-              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <Spinner className="size-4" />
-                {copy.loadingSettings}
-              </div>
-            ) : null}
-            <div className="space-y-2">
-              <Label htmlFor="site-settings-bot-protection">
-                {copy.botProtectionEnabledLabel}
-              </Label>
-              <Select
-                value={botProtectionEnabled ? "true" : "false"}
-                onValueChange={(value) => {
-                  setBotProtectionEnabled(value === "true");
-                }}
-                disabled={
-                  saving ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting ||
-                  loadingSettings
-                }
-              >
-                <SelectTrigger
-                  id="site-settings-bot-protection"
-                  className="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">{copy.booleanOn}</SelectItem>
-                  <SelectItem value="false">{copy.booleanOff}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              type="button"
-              className="mt-auto self-start"
-              onClick={() => {
-                void handleSaveBotProtection();
-              }}
-              disabled={
-                saving ||
-                trackingSaving ||
-                transferring ||
-                deleting ||
-                loadingSettings ||
-                !hasBotProtectionChanges
-              }
-            >
-              <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                {savingBotProtection ? (
-                  <span
-                    key="saving-bot-protection"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <Spinner data-icon="inline-start" />
-                    {copy.savingTracking}
-                  </span>
-                ) : (
-                  <span
-                    key="save-bot-protection"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <RiSave3Line data-icon="inline-start" />
-                    {copy.saveTracking}
-                  </span>
-                )}
-              </AutoTransition>
-            </Button>
-          </CardContent>
-        </Card>
+      <ProtectionSettingsSection
+        messages={messages}
+        loadingSettings={loadingSettings}
+        botProtectionEnabled={botProtectionEnabled}
+        setBotProtectionEnabled={setBotProtectionEnabled}
+        hostingProxyBlockingEnabled={hostingProxyBlockingEnabled}
+        setHostingProxyBlockingEnabled={setHostingProxyBlockingEnabled}
+        saving={saving}
+        savingBotProtection={savingBotProtection}
+        savingHostingProxyBlocking={savingHostingProxyBlocking}
+        trackingSaving={trackingSaving}
+        transferring={transferring}
+        deleting={deleting}
+        hasBotProtectionChanges={hasBotProtectionChanges}
+        hasHostingProxyBlockingChanges={hasHostingProxyBlockingChanges}
+        handleSaveBotProtection={handleSaveBotProtection}
+        handleSaveHostingProxyBlocking={handleSaveHostingProxyBlocking}
+      />
 
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiGlobalLine className="size-4" />
-              {copy.hostingProxyBlockingEnabledLabel}
-            </CardTitle>
-            <CardDescription>
-              {copy.hostingProxyBlockingEnabledHint}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col gap-4">
-            {loadingSettings ? (
-              <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <Spinner className="size-4" />
-                {copy.loadingSettings}
-              </div>
-            ) : null}
-            <div className="space-y-2">
-              <Label htmlFor="site-settings-hosting-proxy-blocking">
-                {copy.hostingProxyBlockingEnabledLabel}
-              </Label>
-              <Select
-                value={hostingProxyBlockingEnabled ? "true" : "false"}
-                onValueChange={(value) => {
-                  setHostingProxyBlockingEnabled(value === "true");
-                }}
-                disabled={
-                  saving ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting ||
-                  loadingSettings
-                }
-              >
-                <SelectTrigger
-                  id="site-settings-hosting-proxy-blocking"
-                  className="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="true">{copy.booleanOn}</SelectItem>
-                  <SelectItem value="false">{copy.booleanOff}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              type="button"
-              className="mt-auto self-start"
-              onClick={() => {
-                void handleSaveHostingProxyBlocking();
-              }}
-              disabled={
-                saving ||
-                trackingSaving ||
-                transferring ||
-                deleting ||
-                loadingSettings ||
-                !hasHostingProxyBlockingChanges
-              }
-            >
-              <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                {savingHostingProxyBlocking ? (
-                  <span
-                    key="saving-hosting-proxy-blocking"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <Spinner data-icon="inline-start" />
-                    {copy.savingTracking}
-                  </span>
-                ) : (
-                  <span
-                    key="save-hosting-proxy-blocking"
-                    className="inline-flex items-center gap-[var(--button-content-gap)]"
-                  >
-                    <RiSave3Line data-icon="inline-start" />
-                    {copy.saveTracking}
-                  </span>
-                )}
-              </AutoTransition>
-            </Button>
-          </CardContent>
-        </Card>
-      </SettingsSection>
-
-      <SettingsSection
-        id="site-settings-danger"
-        title={copy.sections.danger.title}
-        description={copy.sections.danger.description}
-        danger
-      >
-        <Card className="h-full">
-          <CardHeader>
-            <CardTitle className="inline-flex items-center gap-2">
-              <RiArrowRightLine className="size-4" />
-              {copy.transferTitle}
-            </CardTitle>
-            <CardDescription>{copy.transferSubtitle}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex h-full flex-col">
-            <form
-              className="flex h-full flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleTransfer();
-              }}
-            >
-              <div className="space-y-2">
-                <Label htmlFor="site-settings-transfer-team">
-                  {copy.transferTeamLabel}
-                </Label>
-                <Select
-                  value={transferTeamId}
-                  onValueChange={setTransferTeamId}
-                >
-                  <SelectTrigger
-                    id="site-settings-transfer-team"
-                    className="w-full"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {teams.map((team) => (
-                      <SelectItem key={team.id} value={team.id}>
-                        {team.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button
-                type="submit"
-                className="mt-auto self-start"
-                disabled={
-                  saving ||
-                  trackingSaving ||
-                  transferring ||
-                  deleting ||
-                  transferTeamId === activeTeamId
-                }
-              >
-                <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                  {transferring ? (
-                    <span
-                      key="transferring"
-                      className="inline-flex items-center gap-[var(--button-content-gap)]"
-                    >
-                      <Spinner data-icon="inline-start" />
-                      {copy.transferring}
-                    </span>
-                  ) : (
-                    <span
-                      key="transfer"
-                      className="inline-flex items-center gap-[var(--button-content-gap)]"
-                    >
-                      <RiArrowRightLine data-icon="inline-start" />
-                      {copy.transfer}
-                    </span>
-                  )}
-                </AutoTransition>
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        <AlertDialog
-          open={deleteDialogOpen}
-          onOpenChange={(open) => {
-            if (deleting) return;
-            setDeleteDialogOpen(open);
-          }}
-        >
-          <Card className="h-full border-destructive/40">
-            <CardHeader>
-              <CardTitle className="inline-flex items-center gap-2">
-                <RiDeleteBinLine className="size-4" />
-                {copy.deleteTitle}
-              </CardTitle>
-              <CardDescription>{copy.deleteSubtitle}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex h-full items-end">
-              <AlertDialogTrigger asChild>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={
-                    saving || trackingSaving || transferring || deleting
-                  }
-                >
-                  <AutoTransition className="inline-flex items-center gap-[var(--button-content-gap)]">
-                    {deleting ? (
-                      <span
-                        key="deleting"
-                        className="inline-flex items-center gap-[var(--button-content-gap)]"
-                      >
-                        <Spinner data-icon="inline-start" />
-                        {copy.deleting}
-                      </span>
-                    ) : (
-                      <span
-                        key="delete"
-                        className="inline-flex items-center gap-[var(--button-content-gap)]"
-                      >
-                        <RiDeleteBinLine data-icon="inline-start" />
-                        {copy.delete}
-                      </span>
-                    )}
-                  </AutoTransition>
-                </Button>
-              </AlertDialogTrigger>
-            </CardContent>
-          </Card>
-
-          <AlertDialogContent size="sm">
-            <AlertDialogHeader>
-              <AlertDialogTitle icon={RiDeleteBinLine}>
-                {copy.deleteTitle}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {copy.deleteConfirm}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel
-                disabled={trackingSaving || transferring || deleting}
-              >
-                <RiCloseLine className="size-4" />
-                <span>{messages.teamSelect.cancel}</span>
-              </AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                disabled={trackingSaving || transferring || deleting}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void handleDelete();
-                }}
-              >
-                <AutoTransition className="inline-flex items-center gap-2">
-                  {deleting ? (
-                    <span
-                      key="deleting-dialog"
-                      className="inline-flex items-center gap-2"
-                    >
-                      <Spinner className="size-4" />
-                      {copy.deleting}
-                    </span>
-                  ) : (
-                    <span
-                      key="confirm-delete"
-                      className="inline-flex items-center gap-2"
-                    >
-                      <RiDeleteBinLine className="size-4" />
-                      {copy.delete}
-                    </span>
-                  )}
-                </AutoTransition>
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </SettingsSection>
+      <DangerSettingsSection
+        messages={messages}
+        teams={teams}
+        activeTeamId={activeTeamId}
+        transferTeamId={transferTeamId}
+        setTransferTeamId={setTransferTeamId}
+        deleteDialogOpen={deleteDialogOpen}
+        setDeleteDialogOpen={setDeleteDialogOpen}
+        saving={saving}
+        trackingSaving={trackingSaving}
+        transferring={transferring}
+        deleting={deleting}
+        handleTransfer={handleTransfer}
+        handleDelete={handleDelete}
+      />
     </div>
   );
 }

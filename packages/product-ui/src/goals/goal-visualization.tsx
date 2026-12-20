@@ -52,7 +52,7 @@ function ChangeRateInline({
   const Icon = change.direction === "up" ? RiArrowUpLine : RiArrowDownLine;
   return (
     <span
-      className={`inline-flex items-end gap-0.5 font-mono text-xs leading-none ${change.direction === "up" ? "text-emerald-600" : "text-rose-600"}`}
+      className={`inline-flex items-end gap-0.5 font-mono text-xs leading-none ${change.direction === "up" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}
     >
       <Icon className="size-3.5" />
       {change.text}

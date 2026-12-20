@@ -110,7 +110,11 @@ export const SidebarFooterMenus = memo(function SidebarFooterMenus({
             SIDEBAR_FOOTER_TRIGGER_BASE_CLASS,
             "left-2/3 group-data-[collapsible=icon]:left-0 group-data-[collapsible=icon]:top-20",
           )}
-          aria-label={messages.common.account}
+          aria-label={
+            unreadAttentionCount > 0
+              ? `${messages.common.account} (${unreadAttentionCount})`
+              : messages.common.account
+          }
         >
           <span className="relative inline-flex size-6 items-center justify-center">
             <span className="inline-flex size-6 items-center justify-center rounded-full border border-sidebar-border bg-transparent text-xs">

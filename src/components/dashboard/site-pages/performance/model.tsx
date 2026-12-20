@@ -442,7 +442,9 @@ export function PerformanceChangeRate({
     <span
       className={cn(
         "inline-flex shrink-0 items-end gap-0.5 font-mono text-xs leading-none tabular-nums",
-        improved ? "text-emerald-600" : "text-rose-600",
+        improved
+          ? "text-emerald-700 dark:text-emerald-400"
+          : "text-rose-700 dark:text-rose-400",
       )}
     >
       <ChangeIcon className="size-3.5" />

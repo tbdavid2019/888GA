@@ -9,6 +9,9 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
   const values = React.useMemo(
@@ -20,6 +23,7 @@ function Slider({
           : [min, max],
     [value, defaultValue, min, max],
   );
+  const isSingleThumb = values.length === 1;
 
   return (
     <SliderPrimitive.Root
@@ -47,7 +51,10 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="block size-4 shrink-0 rounded-none border border-primary bg-background shadow-xs transition-[color,box-shadow] hover:ring-2 hover:ring-ring/20 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+          id={isSingleThumb ? id : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          className="relative block size-4 shrink-0 rounded-none border border-primary bg-background shadow-xs transition-[color,box-shadow] after:absolute after:-inset-1.5 hover:ring-2 hover:ring-ring/20 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

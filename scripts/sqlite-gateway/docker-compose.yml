@@ -12,7 +12,9 @@ services:
       - PORT=8787
       - DATA_DIR=/data
       - REMOTE_SQLITE_TOKEN=${REMOTE_SQLITE_TOKEN}
+      - VISITOR_DAILY_SALT_DERIVED=${VISITOR_DAILY_SALT_DERIVED:-}
       - SESSION_WINDOW_MINUTES=${SESSION_WINDOW_MINUTES:-30}
+      - GA888_E2E=${GA888_E2E:-}
     volumes:
       - ./data:/data
     healthcheck:

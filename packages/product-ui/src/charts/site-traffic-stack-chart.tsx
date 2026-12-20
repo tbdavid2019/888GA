@@ -904,7 +904,7 @@ export const SiteTrafficStackChart = memo(function SiteTrafficStackChart({
               {hoveredPoint ? (
                 <span className="inline-flex items-center gap-1.5 text-primary font-medium">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-none bg-primary/60 opacity-75"></span>
+                    <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-none bg-primary/60 opacity-75"></span>
                     <span className="relative inline-flex h-2 w-2 rounded-none bg-primary"></span>
                   </span>
                   {tooltipFormatter.format(

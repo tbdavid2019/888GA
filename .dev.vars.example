@@ -1,2 +1,23 @@
+# Required secrets (use random values >= 32 chars with high entropy)
 MAIN_SECRET=
 BOOTSTRAP_ADMIN_PASSWORD=
+
+# Optional daily visitor salt override
+# DAILY_SALT_SECRET=
+# VISITOR_DAILY_SALT_DERIVED=
+
+# Optional dual-mode remote SQLite gateway
+# REMOTE_SQLITE_URL=https://sqlite-gateway.example.com
+# REMOTE_SQLITE_TOKEN=your_remote_sqlite_token_here
+# DATABASE_BACKEND=cf # cf | remote
+# INGEST_BACKEND=do   # do | remote
+
+# Optional Clef-Flash AI endpoints
+# CLEF_API_URL=
+# CLEF_FALLBACK_URL=
+# TYPESAFE_API_KEY=your_typesafe_api_key_here
+
+# Optional local/runtime flags
+# GA888_LOGIN_TURNSTILE_DISABLED=1
+# DEMO_MODE=1
+# DISABLE_CRON_TASKS=1

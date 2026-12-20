@@ -400,7 +400,7 @@ export function LoginForm({
     targetUsername = username,
     targetPassword = password,
   ) {
-    if (pending || redirecting) return;
+    if (pending || redirecting || passkeyPending) return;
     setPending(true);
     let loginSucceeded = false;
     try {
@@ -495,7 +495,8 @@ export function LoginForm({
     (turnstileStatus === "checking" ||
       turnstileStatus === "loading" ||
       turnstileStatus === "running");
-  const buttonDisabled = pending || redirecting || securityBlocking;
+  const buttonDisabled =
+    pending || redirecting || passkeyPending || securityBlocking;
   const buttonLabel = redirecting
     ? redirectingLabel
     : securityBlocking
@@ -610,7 +611,8 @@ export function LoginForm({
           <button
             type="button"
             onClick={handleFillDemo}
-            className="text-xs text-primary font-medium hover:underline hover:text-primary/80 transition-colors"
+            disabled={pending || redirecting || passkeyPending}
+            className="min-h-6 px-1 text-xs text-primary font-medium hover:underline hover:text-primary/80 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
           >
             {demoCopy.quickFill}
           </button>
@@ -621,7 +623,7 @@ export function LoginForm({
           variant="outline"
           className="w-full justify-between h-9 text-xs border-primary/30 bg-background/80 hover:bg-primary/10 hover:border-primary/50 text-foreground transition-all group"
           onClick={handleOneClickDemo}
-          disabled={pending || redirecting}
+          disabled={pending || redirecting || passkeyPending}
         >
           <span className="inline-flex items-center gap-1.5 font-medium">
             <RiSparklingLine className="size-3.5 text-primary group-hover:rotate-12 transition-transform" />

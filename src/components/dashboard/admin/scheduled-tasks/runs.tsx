@@ -55,7 +55,7 @@ export function formatDateOrDash(
     : "--";
 }
 export function statusTone(status: ScheduledTaskStatus) {
-  if (status === "success") return "text-emerald-600 dark:text-emerald-400";
+  if (status === "success") return "text-emerald-700 dark:text-emerald-400";
   if (status === "partial") return "text-amber-600 dark:text-amber-400";
   if (status === "failed") return "text-destructive";
   if (status === "running") return "text-sky-600 dark:text-sky-400";
@@ -268,7 +268,7 @@ export function ScheduledTaskRunsTable({
                   {numberFormat(locale, run.taskCount)}
                 </Badge>
                 {run.successCount > 0 ? (
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">
                     {labels.status.success}:
                     {numberFormat(locale, run.successCount)}
                   </span>

@@ -67,15 +67,6 @@ export function PayloadFilterButton({
         hasActiveFilters &&
           "!border-primary/60 !bg-primary/10 !text-primary hover:!bg-primary/15 hover:!text-primary aria-expanded:!bg-primary/15 dark:!border-primary/60 dark:!bg-primary/20 dark:hover:!bg-primary/25",
       )}
-      style={
-        hasActiveFilters
-          ? {
-              borderColor: "hsl(var(--primary) / 0.6)",
-              backgroundColor: "hsl(var(--primary) / 0.12)",
-              color: "hsl(var(--primary))",
-            }
-          : undefined
-      }
       onClick={onClick}
     >
       <RiFilter3Line data-icon="inline-start" />

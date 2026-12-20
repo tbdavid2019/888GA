@@ -1,3 +1,29 @@
+# 2026-12-20：v0.9.6 - Impeccable UI/UX 與 EGM 後端安全／正確性／文件漂移全面盤點修復
+
+日期：2026-12-20（Asia/Taipei）。
+
+## 變更
+
+- **SQLite Gateway 與雙模式後端安全／可靠性強化**：
+  - `scripts/sqlite-gateway/do-host.ts`：以 `AsyncLocalStorage` 取代全域 `activePendingSocket` 修正跨連線／跨站 WebSocket 競態；修正 `GatewayWebSocketAdapter` 提前關閉與事件清理；`triggerAlarm()` 改為執行成功後才清除 `_gateway_alarm` 並於失敗時排程 60s 重試；`applyOverrides()` 不再永久污染 `doEnv`；`storage.sql.exec` 支援 `RETURNING` 與前導註解；`sites-registry.json` 改為原子寫入並加入閒置 runtime 回收。
+  - `scripts/sqlite-gateway/server.ts`、`ws-server.ts`、`d1-shim.ts`、`backup.sh`、`docker-compose.yml`：補強 upgrade `URIError`／`socket.error` 防護與 `siteKey` 驗證、SHA-256 `timingSafeEqual`、413 限制、`/health` `SELECT 1` 探測、隨機備份檔名、優雅關機、UTF-8 Close reason 截斷、O(N) 緩衝與 `setReturnArrays(true)` `raw()` 支援。
+  - `src/lib/edge/backend/*`：過濾傳入 `x-888ga-*` 標頭並防範 `..` 路徑穿越、補上 30s timeout、`bigint` 序列化、完整 token cache key 與無效 backend mode 防呆。
+  - `src/lib/edge/ingest/*`、`collector/collect.ts`、`sites/settings-store.ts`、`src/server.ts`：修正 `handleIdentify` 寫入 `buffered_visits.user_name` 時的 `NOT NULL` 約束錯誤、補齊 `AND site_id = ?`、修正 `cleanupBufferedRows` `OR` 括號優先序與 `flushHiddenFallbacks` 排序、收緊 bot/hosting 檢查為 `=== true` 並顯式持久化兩者、demo 模式 CSP `frame-ancestors 'self'`。
+- **UI/UX、無障礙、對比度、動態減弱與響應式改善**：
+  - 修正 `packages/ui/styles/tokens.css` 重複 `.dark` `--chart-secondary` 並微調淺色模式 `--primary`、`--muted-foreground`、`--destructive` 通過 WCAG AA 4.5:1。
+  - 移除 `sidebar.tsx`、`dashboard-header-controls.tsx`、`payload-filters.tsx` 中無效的 `hsl(var(--...))` OKLCH 包裝。
+  - 改善 `<main>` 語意地標、`Slider` 無障礙標籤與觸控熱區、`RadioGroupItem`/`JsonTree`/`DetailDrawer` 焦點與動態減弱、`AnalyticsTableColumnSettings` `useId()`、`<MotionConfig reducedMotion="user">`、手機版日期範圍對話框單月顯示、設定頁／登入頁／即時頁細節、OG meta 標籤與 `<h1>` 結構。
+- **文件與設定同步**：
+  - 更新 `scripts/generate-openapi.ts` / `docs/openapi.*`（移除 `https://insight.ravelloh.com` 預設值，對齊 `trackingStrength: "strong"`）。
+  - 於 `wrangler.toml` 註明預設綁定名稱與 `.github/workflows/deploy.yml` 線上部署連動，不任意更名。
+  - 更新四語系 README（含修正 `README.ja.md` 之 `GA888_*` 前綴、180 天保留期、移除不存在的 `DASHBOARD_SESSION_SECRET`）與 `.dev.vars.example`。
+- **大型檔案拆解、相依與測試同步、實機掃描**：
+  - 拆解 `durable-object.ts` → `event-handlers.ts`（61→30 KiB）、`editors.tsx` → `time-value-editor.tsx` + `condition-intrinsic-controls.tsx`（77→42 KiB）、`settings-client-page.tsx` → `settings-section.tsx` / `basic-settings-section.tsx` / `protection-settings-section.tsx` / `danger-settings-section.tsx`（61→38 KiB）。
+  - 移除未匯入的 `@fontsource-variable/jetbrains-mono` 並更新 `pnpm-lock.yaml`；`gateway.test.ts` 改為直接載入 `docs/schema.sql`。
+  - 以實機 `impeccable detect`（桌機 + 390×844 手機）抓出並修復 19 處 `text-emerald-600`（`#009966` 3.7:1）低對比與手機版 `unbalanced-heading`（`PageHeading` 加 `text-balance`）。
+
+---
+
 # 2026-12-16：v0.9.4 - 預設關閉機器人與託管/代理攔截以完整納入真實流量
 
 日期：2026-12-16（Asia/Taipei）。

@@ -41,7 +41,9 @@ export function changeRateClass(
 ): string {
   if (value === null) return "text-muted-foreground";
   const isImprovement = lowerIsBetter ? value <= 0 : value >= 0;
-  return isImprovement ? "text-emerald-600" : "text-rose-600";
+  return isImprovement
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-rose-700 dark:text-rose-400";
 }
 export { epochSecondsToMs } from "@/lib/dashboard/format";
 export function safeSlug(value: string): string {

@@ -3309,15 +3309,15 @@ function responseExampleFor(schemaName: string | null, operationId: string) {
       trackEngagement: true,
       trackWebVitals: true,
       autoTrackOutboundLinks: true,
-      trackingStrength: "smart",
+      trackingStrength: "strong",
       allowedDomains: ["example.com"],
       excludedPaths: ["/admin"],
     }),
     TrackingScriptResponse: success({
       siteId: sampleSiteId,
-      src: "https://insight.ravelloh.com/script.js?siteId=550e8400-e29b-41d4-a716-446655440000",
+      src: "https://analytics.example.com/script.js?siteId=550e8400-e29b-41d4-a716-446655440000",
       snippet:
-        '<script async src="https://insight.ravelloh.com/script.js?siteId=550e8400-e29b-41d4-a716-446655440000"></script>',
+        '<script async src="https://analytics.example.com/script.js?siteId=550e8400-e29b-41d4-a716-446655440000"></script>',
     }),
     PrivacySettingsResponse: success({
       respectDoNotTrack: true,
@@ -3590,7 +3590,7 @@ function requestExamplesFor(schemaName: string | null) {
           trackQuery: false,
           trackHash: true,
           trackWebVitals: true,
-          trackingStrength: "smart",
+          trackingStrength: "strong",
           allowedDomains: ["example.com"],
           excludedPaths: ["/admin"],
         },
@@ -3770,10 +3770,10 @@ function buildSpec(): OpenAPISpec {
     },
     externalDocs: {
       description: "888GA API documentation",
-      url: "https://insight.ravelloh.com/docs",
+      url: "https://github.com/tbdavid2019/888GA",
     },
     servers: [
-      { url: "https://insight.ravelloh.com", description: "Production" },
+      { url: "https://analytics.example.com", description: "Production" },
     ],
     security: [{ BearerAuth: [] }],
     tags: [

@@ -107,6 +107,12 @@ export function DetailDrawer({
     layerIdRef.current = `detail-drawer-${nextDetailDrawerInstanceId}`;
   }
   const layerId = layerIdRef.current;
+  const dialogSurfaceRef = useRef<HTMLDivElement | null>(null);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const { framesAbove, isTopmost } = useOverlayStackState(layerId);
   const stackDepth = framesAbove;
   const stackLift = -Math.min(stackDepth, MAX_STACK_LIFT_DEPTH) * STACK_LIFT_PX;
@@ -283,6 +289,76 @@ export function DetailDrawer({
 
   useEffect(() => {
     if (!rendered) return;
+    const prev = document.activeElement;
+    if (prev instanceof HTMLElement && prev !== document.body) {
+      previousActiveElementRef.current = prev;
+    }
+    const surface = dialogSurfaceRef.current;
+    if (surface && !surface.contains(document.activeElement)) {
+      surface.focus({ preventScroll: true });
+    }
+    return () => {
+      const toRestore = previousActiveElementRef.current;
+      previousActiveElementRef.current = null;
+      if (toRestore && toRestore.isConnected) {
+        toRestore.focus({ preventScroll: true });
+      }
+    };
+  }, [rendered]);
+
+  useEffect(() => {
+    if (!rendered || !isTopmost) return;
+    const handleTabTrap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const surface = dialogSurfaceRef.current;
+      if (!surface) return;
+      const focusables = Array.from(
+        surface.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        surface.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (
+          active === first ||
+          active === surface ||
+          !surface.contains(active)
+        ) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !surface.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleTabTrap);
+    return () => document.removeEventListener("keydown", handleTabTrap);
+  }, [isTopmost, rendered]);
+
+  useEffect(() => {
+    if (!rendered || !isClosing || !prefersReducedMotion) return;
+    resetScrollPosition();
+    setRendered(false);
+    isPreparingCloseRef.current = false;
+    onOpenChange(false);
+  }, [
+    isClosing,
+    onOpenChange,
+    prefersReducedMotion,
+    rendered,
+    resetScrollPosition,
+  ]);
+
+  useEffect(() => {
+    if (!rendered) return;
 
     if (detailDrawerBodyLockCount === 0) {
       detailDrawerPreviousBodyOverflow = document.body.style.overflow;
@@ -447,25 +523,33 @@ export function DetailDrawer({
                     className="relative min-w-0 flex-1"
                   >
                     <div
+                      ref={dialogSurfaceRef}
+                      tabIndex={-1}
                       className={cn(
                         isCloseInteractionDisabled
                           ? "pointer-events-none"
                           : "pointer-events-auto",
-                        "relative min-h-[132vh] min-w-0 transform-gpu overflow-hidden rounded-sm border border-border/80 bg-background shadow-[0_-24px_70px_rgba(0,0,0,0.35)]",
+                        "relative min-h-[132vh] min-w-0 transform-gpu overflow-hidden rounded-sm border border-border/80 bg-background shadow-[0_-24px_70px_rgba(0,0,0,0.35)] outline-none",
                       )}
                       style={{
-                        transform: isClosing
-                          ? `translate3d(0, ${closeTranslateYRef.current - stackLift}px, 0)`
-                          : openAnimationStarted
-                            ? `translate3d(0, ${stackLift}px, 0)`
-                            : "translate3d(0, 112vh, 0)",
-                        transition: isClosing
-                          ? `transform ${closeDurationRef.current}ms ${CLOSE_TRANSITION_EASING}`
-                          : openAnimationStarted
-                            ? DETAIL_DRAWER_OPEN_TRANSITION
-                            : undefined,
+                        transform: prefersReducedMotion
+                          ? `translate3d(0, ${stackLift}px, 0)`
+                          : isClosing
+                            ? `translate3d(0, ${closeTranslateYRef.current - stackLift}px, 0)`
+                            : openAnimationStarted
+                              ? `translate3d(0, ${stackLift}px, 0)`
+                              : "translate3d(0, 112vh, 0)",
+                        transition: prefersReducedMotion
+                          ? "none"
+                          : isClosing
+                            ? `transform ${closeDurationRef.current}ms ${CLOSE_TRANSITION_EASING}`
+                            : openAnimationStarted
+                              ? DETAIL_DRAWER_OPEN_TRANSITION
+                              : undefined,
                         willChange:
-                          isClosing || !isReady ? "transform" : "auto",
+                          !prefersReducedMotion && (isClosing || !isReady)
+                            ? "transform"
+                            : "auto",
                       }}
                       onTransitionEnd={(event) => {
                         if (

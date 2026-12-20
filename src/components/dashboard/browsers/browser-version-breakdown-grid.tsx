@@ -126,7 +126,9 @@ function percentageChangeFormat(
 function percentageChangeClass(current: number, comparison: number): string {
   const change = relativeChange(current, comparison);
   if (change === null) return "text-muted-foreground";
-  return change >= 0 ? "text-emerald-600" : "text-rose-600";
+  return change >= 0
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-rose-700 dark:text-rose-400";
 }
 const BrowserVersionDonutCard = memo(function BrowserVersionDonutCard({
   locale,

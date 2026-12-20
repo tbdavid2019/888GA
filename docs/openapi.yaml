@@ -16,9 +16,9 @@ info:
     url: https://github.com/tbdavid2019/888GA/blob/main/LICENSE
 externalDocs:
   description: 888GA API documentation
-  url: https://insight.ravelloh.com/docs
+  url: https://github.com/tbdavid2019/888GA
 servers:
-  - url: https://insight.ravelloh.com
+  - url: https://analytics.example.com
     description: Production
 security:
   - BearerAuth: []

@@ -3765,7 +3765,7 @@ describe("IngestDurableObject", () => {
           normalized.includes("duration_source = ?") &&
           normalized.includes("exit_reason = ?") &&
           normalized.includes(
-            "WHERE visit_id = ? AND status IN ('open', 'hidden_pending')",
+            "WHERE visit_id = ? AND site_id = ? AND status IN ('open', 'hidden_pending')",
           )
         ) {
           originalExec(

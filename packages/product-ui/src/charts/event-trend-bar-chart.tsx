@@ -498,7 +498,7 @@ export const EventTrendLegend = memo(function EventTrendLegend({
                 className="inline-flex items-center gap-1.5 font-medium text-primary"
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-none bg-primary/60 opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-none bg-primary/60 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-none bg-primary" />
                 </span>
                 {dateFormatter.format(

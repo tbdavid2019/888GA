@@ -172,8 +172,9 @@ export function JsonTree({ value, depth = 0, labels, label }: JsonTreeProps) {
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="group inline-flex size-4 shrink-0 items-center justify-center rounded-none text-left transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+              className="group relative inline-flex size-4 shrink-0 items-center justify-center rounded-none text-left transition-colors after:absolute after:-inset-1.5 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
               onClick={toggle}
+              aria-expanded={expanded}
               aria-label={expanded ? labels.collapseField : labels.expandField}
             >
               <RiArrowDownSLine

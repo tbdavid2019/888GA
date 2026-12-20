@@ -50,14 +50,20 @@ function Page() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-2">
           <div className="flex w-full items-center justify-center py-8 text-4xl text-primary">
-            <Link href="https://github.com/tbdavid2019/888GA" target="_blank">
+            <Link
+              href="https://github.com/tbdavid2019/888GA"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {t.appName}
             </Link>
           </div>
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="inline-flex items-center gap-2 text-xl">
-              <RiLoginBoxLine className="size-5" />
-              {t.login.title}
+              <h1 className="inline-flex items-center gap-2 text-xl font-medium">
+                <RiLoginBoxLine className="size-5" />
+                {t.login.title}
+              </h1>
             </CardTitle>
             <AuthPageActions
               locale={locale}

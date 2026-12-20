@@ -21,6 +21,7 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
 
 import globalStylesheetUrl from "@/app/globals.css?url";
 import { AppToaster } from "@/components/app-toaster";
@@ -36,7 +37,7 @@ import Link from "@/lib/router";
 const THEME_INIT_SCRIPT = `(function(){try{var k='888ga-theme';var t=localStorage.getItem(k)||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`;
 const ESBUILD_NAME_HELPER_SCRIPT = `(function(){if(typeof globalThis.__name!=="function"){globalThis.__name=function(target){return target}}})()`;
 const DEMO_ANALYTICS_SCRIPT_SRC =
-  "https://insight.ravelloh.com/script.js?siteId=04de9d96-fcec-41b1-b259-56e0dbaa2c5e";
+  (import.meta.env.VITE_DEMO_ANALYTICS_SCRIPT_SRC as string | undefined) || "";
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -44,6 +45,18 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: APP_NAME },
       { name: "description", content: `${APP_NAME} analytics dashboard` },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content: `${APP_NAME} privacy-first web analytics dashboard`,
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: APP_NAME },
+      {
+        name: "twitter:description",
+        content: `${APP_NAME} privacy-first web analytics dashboard`,
+      },
     ],
     links: [
       { rel: "icon", href: "/favicon.ico" },
@@ -74,16 +87,18 @@ function RootDocument() {
             <AppQueryProvider>
               <TimeZoneProvider>
                 <ThemeProvider>
-                  <TooltipProvider>
-                    <Outlet />
-                  </TooltipProvider>
-                  <AppToaster />
+                  <MotionConfig reducedMotion="user">
+                    <TooltipProvider>
+                      <Outlet />
+                    </TooltipProvider>
+                    <AppToaster />
+                  </MotionConfig>
                 </ThemeProvider>
               </TimeZoneProvider>
             </AppQueryProvider>
           </LayerManagerProvider>
         </GlobalScrollbars>
-        {import.meta.env.VITE_DEMO_MODE === "1" ? (
+        {import.meta.env.VITE_DEMO_MODE === "1" && DEMO_ANALYTICS_SCRIPT_SRC ? (
           <script defer src={DEMO_ANALYTICS_SCRIPT_SRC} />
         ) : null}
         <Scripts />
@@ -219,12 +234,14 @@ function ErrorPageLayout({
         <CardHeader className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <CardTitle className="inline-flex items-center gap-2 text-lg">
-              <RiFileWarningLine
-                className={
-                  status === 500 ? "size-4 text-destructive" : "size-4"
-                }
-              />
-              {title}
+              <h1 className="inline-flex items-center gap-2 text-lg font-medium">
+                <RiFileWarningLine
+                  className={
+                    status === 500 ? "size-4 text-destructive" : "size-4"
+                  }
+                />
+                {title}
+              </h1>
             </CardTitle>
             <Badge variant="destructive">{status}</Badge>
           </div>

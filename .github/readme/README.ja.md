@@ -214,22 +214,21 @@ Cloudflare のビルド環境では、プロジェクト変数とシークレッ
 
 | 名前 | 上書き対象 |
 | --- | --- |
-| `INSIGHTFLARE_WORKER_NAME` | Worker 名 |
-| `INSIGHTFLARE_D1_DATABASE` | D1 データベース名 |
-| `INSIGHTFLARE_D1_DATABASE_ID` | `DB` バインディングの D1 データベース ID |
-| `INSIGHTFLARE_SITE_SETTINGS_KV_ID` | `SITE_SETTINGS_KV` の KV 名前空間 ID |
-| `INSIGHTFLARE_ARCHIVE_BUCKET_NAME` | `ARCHIVE_BUCKET` の R2 バケット |
-| `INSIGHTFLARE_ARCHIVE_PREVIEW_BUCKET_NAME` | R2 プレビュー用バケット |
+| `GA888_WORKER_NAME` | Worker 名 |
+| `GA888_D1_DATABASE` | D1 データベース名 |
+| `GA888_D1_DATABASE_ID` | `DB` バインディングの D1 データベース ID |
+| `GA888_SITE_SETTINGS_KV_ID` | `SITE_SETTINGS_KV` の KV 名前空間 ID |
+| `GA888_ARCHIVE_BUCKET_NAME` | `ARCHIVE_BUCKET` の R2 バケット |
+| `GA888_ARCHIVE_PREVIEW_BUCKET_NAME` | R2 プレビュー用バケット |
 | `SESSION_WINDOW_MINUTES` | セッションウィンドウ（分） |
-| `SCRIPT_CACHE_TTL_SECONDS` | `/script.js` の CDN キャッシュ TTL |
+| `SCRIPT_CACHE_TTL_SECONDS` | `/script.js` の内部 Worker Cache API TTL |
 | `PARQUET_WASM_URL` | Parquet WASM の URL |
-| `INSIGHTFLARE_EDGE_URL` | 888GA サービスのベース URL |
 
-`INSIGHTFLARE_VAR_<NAME>` により、任意の `[vars]` エントリも設定できます。たとえば `INSIGHTFLARE_VAR_FEATURE_FLAG=1` は `FEATURE_FLAG = "1"` になります。`--env production` でデプロイする場合、`INSIGHTFLARE_PRODUCTION_D1_DATABASE_ID` や `INSIGHTFLARE_PRODUCTION_VAR_INSIGHTFLARE_EDGE_URL` のような環境固有の名前は `[env.production]` を対象にします。
+`GA888_VAR_<NAME>` により、任意の `[vars]` エントリも設定できます。たとえば `GA888_VAR_FEATURE_FLAG=1` は `FEATURE_FLAG = "1"` になります。`--env production` でデプロイする場合、`GA888_PRODUCTION_D1_DATABASE_ID` や `GA888_PRODUCTION_VAR_FEATURE_FLAG` のような環境固有の名前は `[env.production]` を対象にします。
 
 ### コールドアーカイブ用の R2 バケットを設定する
 
-R2 へのコールドアーカイブを有効にする場合にのみ、R2 バケットを手動で作成する必要があります。既定ではトラフィックデータを 1 年間保持します。期限切れのデータは圧縮して保存されるため傾向やデータを表示できますが、フィルタリングはできません。R2 は任意であり、Deploy Button では既定で R2 バインディングを必要としません。R2 を有効にすると、1 年より古いデータに対して詳細なクエリを実行できます。
+R2 へのコールドアーカイブを有効にする場合にのみ、R2 バケットを手動で作成する必要があります。既定ではトラフィックデータを 180 日間保持します。期限切れのデータは圧縮して保存されるため傾向やデータを表示できますが、フィルタリングはできません。R2 は任意であり、Deploy Button では既定で R2 バインディングを必要としません。R2 を有効にすると、180 日より古いデータに対して詳細なクエリを実行できます。
 
 Cloudflare で `888ga-archive` という名前のバケットを作成し、次のように `wrangler.toml` の `[[r2_buckets]]` を有効化してください。
 
@@ -387,16 +386,20 @@ window.ga888.identify("user-456", { name: "Bob" });
 | 名前 | 意味 |
 | --- | --- |
 | `SESSION_WINDOW_MINUTES` | セッションウィンドウ（既定値 `30` 分） |
-| `SCRIPT_CACHE_TTL_SECONDS` | `/script.js` の CDN キャッシュ TTL |
+| `SCRIPT_CACHE_TTL_SECONDS` | `/script.js` の内部 Worker Cache API TTL（レスポンス自体は `private, no-store`） |
 | `PARQUET_WASM_URL` | Parquet WASM のダウンロード URL |
-| `INSIGHTFLARE_EDGE_URL` | 888GA サービスのベース URL |
-| `MAIN_SECRET`（Secret） | ルートシークレット |
+| `REMOTE_SQLITE_URL` | 任意の外部 SQLite ゲートウェイ (`scripts/sqlite-gateway`) URL |
+| `REMOTE_SQLITE_TOKEN`（Secret） | 外部 SQLite ゲートウェイ認証用 Bearer トークン |
+| `DATABASE_BACKEND` / `INGEST_BACKEND` | `cf`/`do`（既定）または `remote` |
+| `VISITOR_DAILY_SALT_DERIVED`（Secret） | リモート ingest 用の事前導出ソルト |
+| `MAIN_SECRET`（Secret） | ルートシークレット（32文字以上・高エントロピー推奨） |
 | `BOOTSTRAP_ADMIN_PASSWORD`（Secret） | 初期管理者パスワード |
 | `DAILY_SALT_SECRET`（Secret） | `MAIN_SECRET` の旧来フォールバック |
-| `DASHBOARD_SESSION_SECRET`（Secret） | 任意のセッション署名オーバーライド |
 
 ---
 
 ## ライセンス
 
-[MIT](/LICENSE) Copyright 2026 RavelloH
+[MIT](/LICENSE)  
+Derived from [RavelloH/InsightFlare](https://github.com/RavelloH/InsightFlare) (Copyright 2026 RavelloH).  
+888GA fork maintained by [tbdavid2019](https://github.com/tbdavid2019).

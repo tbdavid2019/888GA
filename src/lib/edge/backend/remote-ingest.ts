@@ -50,9 +50,15 @@ function toTargetRequestUrl(
       : input instanceof URL
         ? input
         : new URL(input.url, "https://ingest.internal");
-  return new URL(
+  const base = new URL(baseUrl);
+  const expectedPrefix = `${base.pathname.replace(/\/+$/, "")}/v1/do/${encodeURIComponent(siteKey)}/`;
+  const targetUrl = new URL(
     `${baseUrl}/v1/do/${encodeURIComponent(siteKey)}${sourceUrl.pathname}${sourceUrl.search}`,
   );
+  if (!targetUrl.pathname.startsWith(expectedPrefix)) {
+    throw new Error("Invalid remote Durable Object request path.");
+  }
+  return targetUrl;
 }
 
 function cloneForwardHeaders(
@@ -64,10 +70,23 @@ function cloneForwardHeaders(
     : HOP_HEADERS_FOR_STANDARD_FETCH;
   const headers = new Headers();
   sourceHeaders.forEach((value, key) => {
-    if (blocked.has(key.toLowerCase())) return;
+    const lower = key.toLowerCase();
+    if (blocked.has(lower) || lower.startsWith("x-888ga-")) return;
     headers.set(key, value);
   });
   return headers;
+}
+
+const REMOTE_INGEST_TIMEOUT_MS = 30_000;
+
+function withDefaultTimeout(
+  signal?: AbortSignal | null,
+): AbortSignal | undefined {
+  if (signal) return signal;
+  return typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+    ? AbortSignal.timeout(REMOTE_INGEST_TIMEOUT_MS)
+    : undefined;
 }
 
 async function applyGatewayHeaders(
@@ -151,7 +170,7 @@ export function createRemoteIngestNamespace(
             method,
             headers,
             body,
-            signal,
+            signal: withDefaultTimeout(signal),
           });
         },
       } as unknown as DurableObjectStub;

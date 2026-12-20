@@ -198,13 +198,16 @@ export function generateDemoTeamInvites(teamId: string) {
 }
 export function getDemoSiteConfig() {
   return {
-    trackingStrength: "smart" as const,
+    trackingStrength: "strong" as const,
     trackQueryParams: true,
     trackHash: true,
+    autoTrackOutboundLinks: true,
     domainWhitelist: [] as string[],
     pathBlacklist: [] as string[],
     ignoreDoNotTrack: true,
     performanceSampleRate: 100,
+    botProtectionEnabled: false,
+    hostingProxyBlockingEnabled: false,
   };
 }
 export function getDemoScriptSnippet(siteId: string) {

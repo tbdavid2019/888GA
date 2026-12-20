@@ -4,7 +4,14 @@ export interface RemoteD1Config {
 }
 
 type SerializedBinding =
-  string | number | boolean | null | { readonly __b64: string };
+  | string
+  | number
+  | boolean
+  | null
+  | { readonly __b64: string }
+  | { readonly __bigint: string };
+
+const REMOTE_D1_TIMEOUT_MS = 30_000;
 
 interface RemoteD1ErrorPayload {
   error?: string;
@@ -30,6 +37,9 @@ function serializeBinding(value: unknown): SerializedBinding {
   ) {
     return value;
   }
+  if (typeof value === "bigint") {
+    return { __bigint: value.toString() };
+  }
   if (value instanceof ArrayBuffer) {
     return { __b64: bytesToBase64(new Uint8Array(value)) };
   }
@@ -48,6 +58,11 @@ async function postRemoteD1<T>(
   path: string,
   body: unknown,
 ): Promise<T> {
+  const signal =
+    typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+      ? AbortSignal.timeout(REMOTE_D1_TIMEOUT_MS)
+      : undefined;
   const response = await fetch(`${config.baseUrl}${path}`, {
     method: "POST",
     headers: {
@@ -55,6 +70,7 @@ async function postRemoteD1<T>(
       "content-type": "application/json",
     },
     body: JSON.stringify(body),
+    signal,
   });
   const text = await response.text();
   let parsed: unknown = null;

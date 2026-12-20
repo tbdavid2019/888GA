@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -42,6 +42,7 @@ mainDb.exec(`
 const baseEnv: Partial<Env> = {
   MAIN_SECRET: process.env.MAIN_SECRET,
   DAILY_SALT_SECRET: process.env.DAILY_SALT_SECRET,
+  VISITOR_DAILY_SALT_DERIVED: process.env.VISITOR_DAILY_SALT_DERIVED,
   SESSION_WINDOW_MINUTES: process.env.SESSION_WINDOW_MINUTES,
   GA888_E2E: process.env.GA888_E2E,
 };
@@ -49,14 +50,26 @@ const baseEnv: Partial<Env> = {
 const doHost = new GatewayDoHost(DATA_DIR, mainDb, baseEnv);
 const restoredSites = doHost.restorePendingAlarms();
 
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
+const TOKEN_DIGEST = createHash("sha256").update(TOKEN, "utf8").digest();
+
 function isAuthorized(headerValue: string | string[] | undefined): boolean {
   const raw = Array.isArray(headerValue) ? headerValue[0] : headerValue;
   if (!raw || !raw.startsWith("Bearer ")) return false;
   const candidate = raw.slice("Bearer ".length).trim();
-  const expectedBuf = Buffer.from(TOKEN, "utf8");
-  const candidateBuf = Buffer.from(candidate, "utf8");
-  if (expectedBuf.length !== candidateBuf.length) return false;
-  return timingSafeEqual(expectedBuf, candidateBuf);
+  const candidateDigest = createHash("sha256")
+    .update(candidate, "utf8")
+    .digest();
+  return timingSafeEqual(TOKEN_DIGEST, candidateDigest);
 }
 
 function writeJson(
@@ -79,7 +92,8 @@ async function readBody(req: http.IncomingMessage): Promise<Buffer> {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buf.length;
     if (total > MAX_BODY_BYTES) {
-      throw new Error("Request body exceeds 16 MiB limit.");
+      req.resume();
+      throw new HttpError(413, "Request body exceeds 16 MiB limit.");
     }
     chunks.push(buf);
   }
@@ -100,6 +114,8 @@ function headerString(
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+const VALID_SITE_KEY_RE = /^[\w.:-]{1,128}$/;
+
 function extractDoRoute(
   pathname: string,
 ): { siteKey: string; subpath: string } | null {
@@ -109,8 +125,17 @@ function extractDoRoute(
   if (slashIndex <= 0) return null;
   const rawSiteKey = rest.slice(0, slashIndex);
   const subpath = rest.slice(slashIndex) || "/";
+  let siteKey: string;
+  try {
+    siteKey = decodeURIComponent(rawSiteKey);
+  } catch {
+    throw new HttpError(400, "Invalid siteKey encoding");
+  }
+  if (!VALID_SITE_KEY_RE.test(siteKey)) {
+    throw new HttpError(400, "Invalid siteKey format");
+  }
   return {
-    siteKey: decodeURIComponent(rawSiteKey),
+    siteKey,
     subpath,
   };
 }
@@ -135,6 +160,13 @@ async function handleHttpRequest(
   const url = new URL(req.url || "/", "http://127.0.0.1");
 
   if (req.method === "GET" && url.pathname === "/health") {
+    try {
+      mainDb.prepare("SELECT 1").get();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      writeJson(res, 503, { ok: false, error: message });
+      return;
+    }
     const mainDbSize = existsSync(MAIN_DB_PATH)
       ? statSync(MAIN_DB_PATH).size
       : 0;
@@ -176,7 +208,11 @@ async function handleHttpRequest(
       const backupsDir = path.join(DATA_DIR, "backups");
       mkdirSync(backupsDir, { recursive: true });
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const destination = path.join(backupsDir, `main-${stamp}.sqlite`);
+      const suffix = Buffer.from(randomBytes(4)).toString("hex");
+      const destination = path.join(
+        backupsDir,
+        `main-${stamp}-${suffix}.sqlite`,
+      );
       mainDb.prepare("VACUUM INTO ?").run(destination);
       const sizeBytes = statSync(destination).size;
       writeJson(res, 200, { ok: true, path: destination, sizeBytes });
@@ -215,28 +251,45 @@ async function handleHttpRequest(
 
     writeJson(res, 404, { ok: false, error: "Not found" });
   } catch (error) {
+    const status = error instanceof HttpError ? error.status : 500;
     const message = error instanceof Error ? error.message : String(error);
-    writeJson(res, 500, { ok: false, error: message });
+    if (!res.headersSent) {
+      writeJson(res, status, { ok: false, error: message });
+    }
   }
 }
 
 const server = http.createServer((req, res) => {
   void handleHttpRequest(req, res).catch((error) => {
+    const status = error instanceof HttpError ? error.status : 500;
     const message = error instanceof Error ? error.message : String(error);
     if (!res.headersSent) {
-      writeJson(res, 500, { ok: false, error: message });
+      writeJson(res, status, { ok: false, error: message });
     }
   });
 });
 
 server.on("upgrade", (req, socket) => {
-  const url = new URL(req.url || "/", "http://127.0.0.1");
-  if (!isAuthorized(req.headers.authorization)) {
-    socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+  socket.on("error", () => {
+    // Prevent unhandled socket errors from crashing the gateway process.
+  });
+  let url: URL;
+  let doRoute: { siteKey: string; subpath: string } | null;
+  try {
+    url = new URL(req.url || "/", "http://127.0.0.1");
+    if (!isAuthorized(req.headers.authorization)) {
+      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    doRoute = extractDoRoute(url.pathname);
+  } catch (error) {
+    const status = error instanceof HttpError ? error.status : 400;
+    const label = status === 400 ? "400 Bad Request" : `${status} Error`;
+    socket.write(`HTTP/1.1 ${label}\r\n\r\n`);
     socket.destroy();
     return;
   }
-  const doRoute = extractDoRoute(url.pathname);
   if (!doRoute || doRoute.subpath !== "/ws") {
     socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
     socket.destroy();
@@ -257,11 +310,30 @@ server.on("upgrade", (req, socket) => {
     });
 });
 
+let shuttingDown = false;
 function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log(`[gateway] received ${signal}, shutting down cleanly...`);
+  const forceTimer = setTimeout(() => {
+    try {
+      doHost.closeAll();
+      mainDb.close();
+    } catch {
+      // Best-effort DB close before forced exit.
+    }
+    process.exit(0);
+  }, 5_000);
+  forceTimer.unref?.();
+  doHost.closeAll();
+  server.closeIdleConnections?.();
   server.close(() => {
-    doHost.closeAll();
-    mainDb.close();
+    clearTimeout(forceTimer);
+    try {
+      mainDb.close();
+    } catch {
+      // Ignore already-closed DB errors.
+    }
     process.exit(0);
   });
 }

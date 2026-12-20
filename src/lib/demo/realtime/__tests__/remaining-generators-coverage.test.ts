@@ -114,7 +114,7 @@ describe("mock remaining generator coverage", () => {
       }),
     ]);
     expect(getDemoSiteConfig()).toMatchObject({
-      trackingStrength: "smart",
+      trackingStrength: "strong",
       performanceSampleRate: 100,
     });
     expect(getDemoScriptSnippet("site with space")).toMatchObject({

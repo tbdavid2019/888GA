@@ -188,6 +188,11 @@
     transform: none !important;
     opacity: 1 !important;
   }
+
+  [data-analytics-row-enter] > td {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 
 [data-page-transition] {

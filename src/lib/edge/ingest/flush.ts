@@ -450,7 +450,7 @@ export async function cleanupBufferedRows(
       const conditions = candidates
         .map(
           () =>
-            "(visit_id = ? AND buffer_revision = ? AND dirty = 0 AND (status = 'timeout' OR (status NOT IN ('open', 'hidden_pending') AND ((COALESCE(duration_source, '') = 'hidden' OR COALESCE(exit_reason, '') = 'hidden_timeout') AND COALESCE(finalized_at, ended_at, started_at) < ?) OR (NOT (COALESCE(duration_source, '') = 'hidden' OR COALESCE(exit_reason, '') = 'hidden_timeout') AND COALESCE(finalized_at, ended_at, started_at) < ?))))",
+            "(visit_id = ? AND buffer_revision = ? AND dirty = 0 AND (status = 'timeout' OR (status NOT IN ('open', 'hidden_pending') AND (((COALESCE(duration_source, '') = 'hidden' OR COALESCE(exit_reason, '') = 'hidden_timeout') AND COALESCE(finalized_at, ended_at, started_at) < ?) OR (NOT (COALESCE(duration_source, '') = 'hidden' OR COALESCE(exit_reason, '') = 'hidden_timeout') AND COALESCE(finalized_at, ended_at, started_at) < ?)))))",
         )
         .join(" OR ");
       const bindings = candidates.flatMap((candidate) => [
@@ -905,6 +905,7 @@ async function flushHiddenFallbacks(
       WHERE status = 'hidden_pending'
         AND hidden_at IS NOT NULL
         AND hidden_at <= ?
+      ORDER BY hidden_at ASC, visit_id ASC
       LIMIT ?
     `,
     now - HIDDEN_LEAVE_GRACE_MS,

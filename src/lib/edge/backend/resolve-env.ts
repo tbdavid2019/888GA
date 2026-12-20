@@ -33,6 +33,11 @@ export function resolveBackendConfig(
   const hasRemoteCredentials = Boolean(remoteUrl && remoteToken);
 
   const requestedDb = trimmed(source.DATABASE_BACKEND).toLowerCase();
+  if (requestedDb && requestedDb !== "cf" && requestedDb !== "remote") {
+    throw new Error(
+      `Invalid DATABASE_BACKEND value "${requestedDb}". Expected "cf" or "remote".`,
+    );
+  }
   const databaseMode: DatabaseBackendMode =
     requestedDb === "cf"
       ? "cf"
@@ -43,6 +48,15 @@ export function resolveBackendConfig(
           : "cf";
 
   const requestedIngest = trimmed(source.INGEST_BACKEND).toLowerCase();
+  if (
+    requestedIngest &&
+    requestedIngest !== "do" &&
+    requestedIngest !== "remote"
+  ) {
+    throw new Error(
+      `Invalid INGEST_BACKEND value "${requestedIngest}". Expected "do" or "remote".`,
+    );
+  }
   const ingestMode: IngestBackendMode =
     requestedIngest === "do"
       ? "do"
@@ -86,7 +100,7 @@ export function resolveBackendEnv(env: Env): Env {
     return env;
   }
 
-  const cacheKey = `${config.databaseMode}:${config.ingestMode}:${config.remoteUrl}:${config.remoteToken.length}:${trimmed(env.MAIN_SECRET)}:${trimmed(env.DAILY_SALT_SECRET)}`;
+  const cacheKey = `${config.databaseMode}:${config.ingestMode}:${config.remoteUrl}:${config.remoteToken}:${trimmed(env.MAIN_SECRET)}:${trimmed(env.DAILY_SALT_SECRET)}`;
   const cached = RESOLVED_ENV_CACHE.get(env);
   if (cached && cached.key === cacheKey) {
     return cached.resolved;

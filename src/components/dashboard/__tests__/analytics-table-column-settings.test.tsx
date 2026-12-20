@@ -319,7 +319,7 @@ describe("useAnalyticsTableColumns", () => {
     expect(document.body.textContent).toContain("Visible columns");
 
     const optionalColumn = document.querySelector(
-      '#analytics-table-column-site[data-slot="checkbox"]',
+      '[id$="-site"][data-slot="checkbox"]',
     );
     act(() => {
       optionalColumn?.dispatchEvent(new MouseEvent("click", { bubbles: true }));

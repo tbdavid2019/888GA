@@ -585,7 +585,7 @@ export async function handleCollectRequest(
 
   if (
     classification.category === "bot" &&
-    decision.scriptSettings.botProtectionEnabled !== false
+    decision.scriptSettings.botProtectionEnabled === true
   ) {
     logger?.info("collect.bot_diverted");
     writeRequestAnalyticsPoint(
@@ -608,7 +608,7 @@ export async function handleCollectRequest(
 
   if (
     classification.category === "suspected_bot" &&
-    decision.scriptSettings.hostingProxyBlockingEnabled !== false &&
+    decision.scriptSettings.hostingProxyBlockingEnabled === true &&
     (classification.reasons.includes("hosting_asn") ||
       classification.reasons.includes("network_service_asn"))
   ) {

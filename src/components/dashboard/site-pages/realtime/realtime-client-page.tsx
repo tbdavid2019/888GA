@@ -108,6 +108,21 @@ export function RealtimeClientPage({
 
   const showRealtimeMetrics = realtime.hasConnected;
   const statusLabel = realtimeStatusText(messages, realtime.status);
+  const metricLabels = useMemo(() => {
+    const parts = `${messages.realtime.liveMetrics}`
+      .split("/")
+      .map((part) => part.trim());
+    return {
+      activeNow: parts[0] || messages.realtime.activeNow,
+      visitors: parts[1] || messages.common.visitors,
+      views: parts[2] || messages.common.views,
+    };
+  }, [
+    messages.common.views,
+    messages.common.visitors,
+    messages.realtime.activeNow,
+    messages.realtime.liveMetrics,
+  ]);
 
   return (
     <div className="space-y-6 pb-6">
@@ -152,24 +167,33 @@ export function RealtimeClientPage({
                       key="realtime-metrics-value"
                       className="inline-flex max-w-full items-end gap-2 font-semibold text-foreground"
                     >
+                      <span className="sr-only">{metricLabels.activeNow}:</span>
                       <AnimatedNumber
                         value={realtime.activeNow}
                         continuous={enableRollingNumber}
                         className="font-mono text-3xl leading-none tabular-nums md:text-4xl"
                         style={NUMBER_FLOW_BASELINE_STYLE}
                       />
-                      <span className="pb-0.5 font-mono text-xl leading-none text-muted-foreground/70 md:text-2xl">
+                      <span
+                        aria-hidden="true"
+                        className="pb-0.5 font-mono text-xl leading-none text-muted-foreground/70 md:text-2xl"
+                      >
                         /
                       </span>
+                      <span className="sr-only">{metricLabels.visitors}:</span>
                       <AnimatedNumber
                         value={realtime.visitorsLast30m}
                         continuous={enableRollingNumber}
                         className="font-mono text-3xl leading-none tabular-nums md:text-4xl"
                         style={NUMBER_FLOW_BASELINE_STYLE}
                       />
-                      <span className="pb-0.5 font-mono text-xl leading-none text-muted-foreground/70 md:text-2xl">
+                      <span
+                        aria-hidden="true"
+                        className="pb-0.5 font-mono text-xl leading-none text-muted-foreground/70 md:text-2xl"
+                      >
                         /
                       </span>
+                      <span className="sr-only">{metricLabels.views}:</span>
                       <AnimatedNumber
                         value={realtime.viewsLast30m}
                         continuous={enableRollingNumber}
@@ -197,6 +221,8 @@ export function RealtimeClientPage({
                 >
                   <span
                     key={`realtime-status-${realtime.status}`}
+                    role="status"
+                    aria-live="polite"
                     className="inline-flex items-center gap-2"
                   >
                     <RealtimeStatusDot status={realtime.status} />

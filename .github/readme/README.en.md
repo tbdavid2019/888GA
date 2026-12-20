@@ -9,7 +9,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Ftbdavid2019%2F888GA)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](/LICENSE)
-[![Release: v0.8.0](https://img.shields.io/badge/Release-v0.8.0-emerald.svg)](/changelog/v0.8.0.md)
+[![Release: v0.9.6](https://img.shields.io/badge/Release-v0.9.6-emerald.svg)](/changelog/v0.9.6.md)
 
 ---
 
@@ -46,7 +46,7 @@ We extend our sincere gratitude to the original author **RavelloH** for the visi
 
 While preserving the 100% serverless edge runtime, 888GA addresses critical real-world challenges in performance, readability, and operational intelligence:
 
-| Dimension | Upstream InsightFlare | 888GA Fork (v0.8.0) |
+| Dimension | Upstream InsightFlare | 888GA Fork (v0.9.6) |
 | :--- | :--- | :--- |
 | **Edge AI Decision Engine** | ❌ None (pure static counts / SQL queries) | ✅ **Clef-Flash System One** (<200ms latency, 3-tier resilient failover, automated site health diagnosis, incident triage, bot defense classification) |
 | **Typography & Fonts** | Remote `.woff` downloads, cramped 10-11px Latin fonts (blurry and crowded for CJK characters) | ✅ **100% Local Font Stack**: JetBrains Mono + Gen Jyuu Gothic (源柔黑體), zero remote font requests, no layout shift (CLS), 13px stroke legibility floor |
@@ -91,8 +91,15 @@ While preserving the 100% serverless edge runtime, 888GA addresses critical real
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Ftbdavid2019%2F888GA)
 
 **Required Secrets**:
-- `MAIN_SECRET`: Random string (> 16 chars) for visitor salting, session tokens, and key derivation.
+- `MAIN_SECRET`: Random high-entropy string (32+ chars recommended; entropy >= 3.5) for visitor salting, session tokens, and key derivation.
 - `BOOTSTRAP_ADMIN_PASSWORD`: Initial administrator password for account `admin`.
+
+**Optional Dual-Mode SQLite Gateway** (hybrid Edge + Node 24 WAL SQLite):
+- `REMOTE_SQLITE_URL`: HTTPS origin of the standalone `scripts/sqlite-gateway` service.
+- `REMOTE_SQLITE_TOKEN`: Shared Bearer token authenticating Worker -> gateway requests.
+- `DATABASE_BACKEND`: `cf` (default D1) or `remote`.
+- `INGEST_BACKEND`: `do` (default Durable Object) or `remote`.
+- `VISITOR_DAILY_SALT_DERIVED`: Pre-derived daily visitor salt for remote ingest without copying `MAIN_SECRET`.
 
 **Optional AI Settings**:
 - `CLEF_API_URL`: Primary Clef AI endpoint.
