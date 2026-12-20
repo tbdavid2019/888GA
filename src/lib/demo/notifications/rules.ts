@@ -43,12 +43,12 @@ export function demoLocale(value: unknown): Locale {
   return value === "zh" ? "zh" : "en";
 }
 function demoSiteDomain(siteId: string | null | undefined): string {
-  if (!siteId) return "flow.aiurl.tw";
+  if (!siteId) return "example.com";
   for (const team of getDemoTeams()) {
     const site = getDemoSites(team.id).find((item) => item.id === siteId);
     if (site) return site.domain;
   }
-  return "flow.aiurl.tw";
+  return "example.com";
 }
 function escapeDemoNotificationHtml(value: string): string {
   return value

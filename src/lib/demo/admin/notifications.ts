@@ -307,9 +307,9 @@ export function generateDemoNotificationMessages(
   const primarySite = sites[0] ?? null;
   const docsSite = sites[1] ?? primarySite;
   const apiSite = sites[2] ?? primarySite;
-  const primaryDomain = primarySite?.domain ?? "flow.aiurl.tw";
-  const docsDomain = docsSite?.domain ?? "docs.flow.aiurl.tw";
-  const apiDomain = apiSite?.domain ?? "api.flow.aiurl.tw";
+  const primaryDomain = primarySite?.domain ?? "example.com";
+  const docsDomain = docsSite?.domain ?? "docs.example.com";
+  const apiDomain = apiSite?.domain ?? "api.example.com";
   return [
     demoTypedNotificationMessage({
       id: "demo-notification-message-attention",

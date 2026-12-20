@@ -9,7 +9,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Ftbdavid2019%2F888GA)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](/LICENSE)
-[![Release: v0.9.6](https://img.shields.io/badge/Release-v0.9.6-emerald.svg)](/changelog/v0.9.6.md)
+[![Release: v0.9.7](https://img.shields.io/badge/Release-v0.9.7-emerald.svg)](/changelog/v0.9.7.md)
 
 ---
 
@@ -19,11 +19,10 @@
 
 ---
 
-## 🎮 Live Demo Sandbox (`demo` / `demo`)
+## 🎮 Demo Sandbox (`demo` / `demo`)
 
-Want to explore the capabilities of 888GA without setting up Cloudflare resources or a local database? Visit our live demo instance:
+Want to explore 888GA without setting up Cloudflare resources or a local database? Run the built-in read-only demo sandbox locally with `pnpm run dev:ui` (or on any deployed demo instance):
 
-- **Live Demo Site**: [https://flow.aiurl.tw](https://flow.aiurl.tw)
 - **Username**: `demo`
 - **Password**: `demo`
 

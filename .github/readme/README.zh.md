@@ -9,7 +9,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Ftbdavid2019%2F888GA)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](/LICENSE)
-[![Release: v0.9.6](https://img.shields.io/badge/Release-v0.9.6-emerald.svg)](/changelog/v0.9.6.md)
+[![Release: v0.9.7](https://img.shields.io/badge/Release-v0.9.7-emerald.svg)](/changelog/v0.9.7.md)
 
 ---
 
@@ -19,11 +19,10 @@
 
 ---
 
-## 🎮 在线测试站点与免配置 Demo (Live Demo Sandbox)
+## 🎮 免配置 Demo 沙盒 (`demo` / `demo`)
 
-想要在不修改任何数据库、无需部署云端资源的情况下体验 888GA？欢迎直接访问在线测试站点登录体验：
+想要在不修改任何数据库、无需部署云端资源的情况下体验 888GA？可通过 `pnpm run dev:ui` 启动本地只读演示沙盒（或登录任何已启用 Demo 模式的部署站点）：
 
-- **在线测试站点**：[https://flow.aiurl.tw](https://flow.aiurl.tw)
 - **演示账号**：`demo`
 - **演示密码**：`demo`
 

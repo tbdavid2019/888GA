@@ -1,3 +1,16 @@
+# 2026-12-20：v0.9.7 - 全面移除舊網域 `flow.aiurl.tw`
+
+日期：2026-12-20（Asia/Taipei）。
+
+## 變更
+
+- **移除所有 `flow.aiurl.tw` 舊網域參考**：
+  - 移除四語系 README（`README.en.md`、`README.zh-tw.md`、`README.zh.md`、`README.ja.md`）中的 `https://flow.aiurl.tw` 連結，改為說明以 `pnpm run dev:ui` 啟動本機唯讀示範沙盒。
+  - 將 `src/lib/demo/runtime/admin-routes.ts`、`src/lib/demo/admin/users.ts`、`src/lib/demo/admin/notifications.ts`、`src/lib/demo/notifications/rules.ts` 中的 `flow.aiurl.tw` 假資料替換為 `analytics.example.com` / `example.com`。
+  - 將 `src/lib/edge/resources/wiki-summary.ts` 的 `WIKIMEDIA_USER_AGENT` 改為 `https://github.com/tbdavid2019/888GA`。
+
+---
+
 # 2026-12-20：v0.9.6 - Impeccable UI/UX 與 EGM 後端安全／正確性／文件漂移全面盤點修復
 
 日期：2026-12-20（Asia/Taipei）。
