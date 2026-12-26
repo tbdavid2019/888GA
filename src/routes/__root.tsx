@@ -36,6 +36,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import Link from "@/lib/router";
 const THEME_INIT_SCRIPT = `(function(){try{var k='888ga-theme';var t=localStorage.getItem(k)||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light'}catch(e){}})()`;
 const ESBUILD_NAME_HELPER_SCRIPT = `(function(){if(typeof globalThis.__name!=="function"){globalThis.__name=function(target){return target}}})()`;
+const IME_GUARD_INIT_SCRIPT = `(function(){if(typeof document==='undefined'||window.__888gaImeGuard)return;window.__888gaImeGuard=true;var c=false,t=-Infinity;function b(e){return Boolean(c||(e&&(e.isComposing||e.keyCode===229))||Date.now()-t<120)}document.addEventListener('compositionstart',function(){c=true},true);document.addEventListener('compositionend',function(){c=false;t=Date.now()},true);document.addEventListener('focusout',function(){c=false},true);document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!b(e))return;var el=e.target;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.isContentEditable)){e.preventDefault();e.stopPropagation()}},true);document.addEventListener('submit',function(e){if(!b(e))return;e.preventDefault();e.stopImmediatePropagation()},true)})()`;
 const DEMO_ANALYTICS_SCRIPT_SRC =
   (import.meta.env.VITE_DEMO_ANALYTICS_SCRIPT_SRC as string | undefined) || "";
 export const Route = createRootRoute({
@@ -82,6 +83,7 @@ function RootDocument() {
       <body className="antialiased">
         <GlobalScrollbars>
           <ScriptOnce>{ESBUILD_NAME_HELPER_SCRIPT}</ScriptOnce>
+          <ScriptOnce>{IME_GUARD_INIT_SCRIPT}</ScriptOnce>
           <LayerManagerProvider>
             <LayerSystemFixture />
             <AppQueryProvider>

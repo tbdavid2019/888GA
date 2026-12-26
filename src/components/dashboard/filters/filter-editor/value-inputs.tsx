@@ -566,6 +566,8 @@ export function SearchableValueInput({
             max: displayMetadata?.max ?? numberMetadata?.max,
             step: displayMetadata?.step ?? numberMetadata?.step,
             onKeyDown: (event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229)
+                return;
               if (isList && event.key === "Enter") {
                 event.preventDefault();
                 addListValue(searchToken);

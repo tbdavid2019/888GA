@@ -400,6 +400,7 @@ export const CanIUseCompatCard = memo(function CanIUseCompatCard({
   }, []);
 
   function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (!dropdownOpen || filteredSuggestions.length === 0) return;
 
     if (e.key === "ArrowDown") {
