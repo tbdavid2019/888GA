@@ -1,3 +1,13 @@
+# 2026-12-30：v0.9.9 - minimatch 安全更新
+
+日期：2026-12-30（Asia/Taipei）。
+
+## 變更
+
+- **minimatch 11.0.10 → 11.0.31**（pnpm overrides）：修復新發布的 Dependabot 警示 GHSA-p9q2-3w37-w9wr（`>= 11.0.0, < 11.0.25`）。
+
+---
+
 # 2026-12-30：v0.9.8 - ua-parser-js 安全更新
 
 日期：2026-12-30（Asia/Taipei）。
