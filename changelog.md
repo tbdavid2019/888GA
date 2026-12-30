@@ -1,3 +1,13 @@
+# 2026-12-30：v0.9.8 - ua-parser-js 安全更新
+
+日期：2026-12-30（Asia/Taipei）。
+
+## 變更
+
+- **ua-parser-js 2.0.10 → 2.0.11**：修復 Dependabot 警示（`>= 2.0.0, <= 2.0.10`）；`record-normalize` 單元測試 21 項通過。
+
+---
+
 # 2026-12-20：v0.9.7 - 全面移除舊網域 `flow.aiurl.tw`
 
 日期：2026-12-20（Asia/Taipei）。
